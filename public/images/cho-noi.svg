@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520" viewBox="0 0 400 520">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7c2d12"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="520" fill="url(#g)" rx="16"/>
+  <circle cx="312" cy="124" r="64" fill="#fdba74" opacity="0.22"/>
+  <path d="M0 374 Q 120 301 240 364 T 400 332 L 400 520 L 0 520 Z" fill="#fdba74" opacity="0.16"/>
+  <text x="28" y="456" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800">Cần Thơ</text>
+  <text x="28" y="488" fill="#fdba74" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">Chợ nổi Cái Răng sáng sớm</text>
+</svg>

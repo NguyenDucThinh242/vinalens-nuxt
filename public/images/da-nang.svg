@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c4a6e"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)" rx="16"/>
+  <circle cx="312" cy="72" r="48" fill="#38bdf8" opacity="0.22"/>
+  <path d="M0 216 Q 120 174 240 210 T 400 192 L 400 300 L 0 300 Z" fill="#38bdf8" opacity="0.16"/>
+  <text x="28" y="236" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800">Đà Nẵng</text>
+  <text x="28" y="268" fill="#38bdf8" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">Lễ hội Pháo hoa Quốc tế</text>
+</svg>

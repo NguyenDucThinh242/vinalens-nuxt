@@ -1,0 +1,61 @@
+{
+  "general": {
+    "go_back": "Go Back",
+    "loading": "Loading..."
+  },
+  "theme": {
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System",
+    "toggle": "Toggle theme"
+  },
+  "nav": {
+    "home": "Home",
+    "categories": "Regions & Topics",
+    "favorites": "Saved",
+    "lens": "Lens Map"
+  },
+  "footer": {
+    "developed_by_author": "Crafted for {author}",
+    "change_language": "Change language"
+  },
+  "search": {
+    "placeholder": "Search destinations, festivals, culture...",
+    "placeholder_in_category": "Search in {category}...",
+    "no_results_for_query": "No results for",
+    "no_results_suggestion": "Try another keyword such as Ha Giang, Hoi An, Hue, or Phu Quoc.",
+    "view_all_results": "View all results",
+    "new_products": "Featured Vietnam Spots",
+    "no_products_matching": "No spots matching",
+    "no_products_found_matching": "No destinations found matching",
+    "no_products_found": "No destinations found",
+    "use_search_bar_above": "Use the search bar above to explore other destinations.",
+    "in": "in",
+    "reset_search": "Reset Search"
+  },
+  "filter": {
+    "all_categories": "All",
+    "newest": "Newest",
+    "title_az": "Title A → Z",
+    "region_az": "By Region"
+  },
+  "post": {
+    "region": "Region",
+    "location": "Location",
+    "author": "Author",
+    "category": "Category",
+    "featured_information": "Travel Highlights",
+    "save": "Save place",
+    "saved": "Saved",
+    "similar": "Similar destinations & experiences",
+    "open_lens": "Explore on Lens Map"
+  },
+  "favorites": {
+    "nothing_to_show_yet": "Nothing saved... yet!",
+    "wishlist_lives_here": "Destinations and cultural stories you heart will live here for your next trip."
+  },
+  "lens": {
+    "title": "Explore 6 Regions of Vietnam",
+    "subtitle": "Click a region on the interactive map or list to filter cultural and travel highlights."
+  }
+}

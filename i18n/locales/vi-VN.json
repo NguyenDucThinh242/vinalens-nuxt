@@ -1,0 +1,61 @@
+{
+  "general": {
+    "go_back": "Quay lại",
+    "loading": "Đang tải..."
+  },
+  "theme": {
+    "dark": "Tối",
+    "light": "Sáng",
+    "system": "Hệ thống",
+    "toggle": "Đổi giao diện"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "categories": "Chủ đề & Vùng",
+    "favorites": "Đã lưu",
+    "lens": "Bản đồ Lens"
+  },
+  "footer": {
+    "developed_by_author": "Phát triển cho {author}",
+    "change_language": "Đổi ngôn ngữ"
+  },
+  "search": {
+    "placeholder": "Tìm địa điểm, lễ hội, văn hoá Việt Nam...",
+    "placeholder_in_category": "Tìm trong {category}...",
+    "no_results_for_query": "Không có kết quả cho",
+    "no_results_suggestion": "Hãy thử kiểm tra lại chính tả hoặc tìm bằng từ khoá khác như Hà Giang, Hội An, Huế...",
+    "view_all_results": "Xem tất cả kết quả",
+    "new_products": "Gợi ý khám phá Việt Nam",
+    "no_products_matching": "Không tìm thấy bài viết khớp với",
+    "no_products_found_matching": "Không tìm thấy địa điểm khớp với",
+    "no_products_found": "Không có địa điểm nào",
+    "use_search_bar_above": "Bạn có thể dùng thanh tìm kiếm phía trên để thử từ khoá khác.",
+    "in": "tại",
+    "reset_search": "Đặt lại tìm kiếm"
+  },
+  "filter": {
+    "all_categories": "Tất cả",
+    "newest": "Mới nhất",
+    "title_az": "Tên A → Z",
+    "region_az": "Theo vùng miền"
+  },
+  "post": {
+    "region": "Vùng miền",
+    "location": "Địa điểm",
+    "author": "Tác giả",
+    "category": "Chuyên mục",
+    "featured_information": "Thông tin khám phá",
+    "save": "Lưu địa điểm",
+    "saved": "Đã lưu",
+    "similar": "Địa điểm & trải nghiệm tương tự",
+    "open_lens": "Xem trên Bản đồ Lens"
+  },
+  "favorites": {
+    "nothing_to_show_yet": "Chưa có địa điểm nào được lưu!",
+    "wishlist_lives_here": "Những địa điểm và lễ hội bạn thả tim sẽ xuất hiện tại đây để bạn dễ dàng lên lịch trình."
+  },
+  "lens": {
+    "title": "Bản đồ Khám phá 6 Vùng Việt Nam",
+    "subtitle": "Chọn một vùng trên bản đồ hoặc danh sách bên cạnh để lọc nhanh các địa điểm văn hoá & du lịch."
+  }
+}

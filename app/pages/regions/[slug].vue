@@ -1,0 +1,105 @@
+<!--app/pages/regions/[slug].vue-->
+<script setup lang="ts">
+import { findRegionBySlug } from '~/data/vietnamRegions';
+
+const route = useRoute();
+const localePath = useLocalePath();
+
+const region = computed(() => findRegionBySlug(route.params.slug.toString()));
+const regionPosts = ref<any[]>([]);
+
+useHead(() => ({
+  title: region.value ? region.value.name : 'Vùng Việt Nam',
+}));
+
+onMounted(async () => {
+  if (!region.value) return;
+  const res: any = await $fetch('/api/products', { query: { category: region.value.name } });
+  regionPosts.value = res.products.nodes || [];
+});
+</script>
+
+<template>
+  <div v-if="!region" class="max-w-3xl mx-auto p-8 text-center">
+    <h1 class="text-2xl font-bold mb-3">Không tìm thấy vùng này</h1>
+    <NuxtLink :to="localePath('/lens')" class="text-red-700 font-semibold hover:underline">← Quay lại Bản đồ 6 vùng</NuxtLink>
+  </div>
+
+  <div v-else class="max-w-screen-xl mx-auto px-4 lg:px-8 py-4 space-y-8">
+    <nav class="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+      <NuxtLink :to="localePath('/')" class="hover:text-neutral-900 dark:hover:text-white">Trang chủ</NuxtLink>
+      <span>/</span>
+      <NuxtLink :to="localePath('/lens')" class="hover:text-neutral-900 dark:hover:text-white">Điểm đến</NuxtLink>
+      <span>/</span>
+      <span class="text-neutral-900 dark:text-white font-semibold">{{ region.name }}</span>
+    </nav>
+
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl lg:text-4xl font-black tracking-tight text-neutral-900 dark:text-white">{{ region.name }}</h1>
+        <p class="text-sm lg:text-base text-neutral-600 dark:text-neutral-300 mt-2 max-w-2xl">{{ region.desc }}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <NuxtLink
+          :to="localePath('/lens')"
+          class="px-4 py-2 rounded-full text-xs font-bold border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
+          Bản đồ 6 vùng
+        </NuxtLink>
+        <NuxtLink
+          :to="localePath(`/create?region=${encodeURIComponent(region.name)}`)"
+          class="px-4 py-2 rounded-full text-xs font-bold bg-[#8b1d1d] hover:bg-red-800 text-white transition">
+          + Đăng ảnh vùng này
+        </NuxtLink>
+      </div>
+    </div>
+
+    <!-- Hero Split Card giống mẫu Đồng bằng sông Hồng -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <div class="lg:col-span-7 rounded-[28px] overflow-hidden bg-neutral-100 dark:bg-neutral-900 min-h-[260px]">
+        <img :src="region.heroImage" :alt="region.name" class="w-full h-full object-cover" />
+      </div>
+      <div class="lg:col-span-5 rounded-[28px] bg-[#f8f5f0] dark:bg-neutral-900 border border-neutral-200/70 dark:border-neutral-800 p-6 flex flex-col justify-center">
+        <h2 class="text-xl font-bold text-neutral-900 dark:text-white mb-3">{{ region.heritageTitle }}</h2>
+        <ul class="space-y-2.5 text-sm text-neutral-600 dark:text-neutral-300">
+          <li v-for="(pt, idx) in region.heritagePoints" :key="idx" class="flex items-start gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-red-700 mt-2 flex-shrink-0"></span>
+            <span>{{ pt }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Khám phá các tỉnh thành -->
+    <section>
+      <h2 class="text-2xl font-bold text-neutral-900 dark:text-white mb-4">Khám phá các tỉnh thành</h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <NuxtLink
+          v-for="prov in region.provinces"
+          :key="prov.slug"
+          :to="localePath(`/provinces/${prov.slug}`)"
+          class="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-900 shadow-sm">
+          <img :src="prov.image" :alt="prov.name" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-300" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/20 flex items-center justify-center p-4">
+            <span class="text-white text-xl lg:text-2xl font-bold text-center drop-shadow">{{ prov.name }}</span>
+          </div>
+          <span class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/25 backdrop-blur-sm text-white flex items-center justify-center text-xs group-hover:bg-white group-hover:text-black transition">
+            →
+          </span>
+        </NuxtLink>
+      </div>
+    </section>
+
+    <!-- Ghim Pinterest thuộc vùng này -->
+    <section v-if="regionPosts.length">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold text-neutral-900 dark:text-white">Ghim khám phá tại {{ region.name }}</h2>
+        <NuxtLink :to="localePath(`/?category=${encodeURIComponent(region.name)}`)" class="text-xs font-bold text-red-700 dark:text-red-400 hover:underline">
+          Lọc trên trang chủ →
+        </NuxtLink>
+      </div>
+      <div class="columns-2 md:columns-3 lg:columns-4 gap-4">
+        <ProductCard :products="regionPosts" />
+      </div>
+    </section>
+  </div>
+</template>

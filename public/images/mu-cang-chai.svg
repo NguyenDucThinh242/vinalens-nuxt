@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="620" viewBox="0 0 400 620">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#365314"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="620" fill="url(#g)" rx="16"/>
+  <circle cx="312" cy="148" r="64" fill="#facc15" opacity="0.22"/>
+  <path d="M0 446 Q 120 359 240 434 T 400 396 L 400 620 L 0 620 Z" fill="#facc15" opacity="0.16"/>
+  <text x="28" y="556" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800">Mù Cang Chải</text>
+  <text x="28" y="588" fill="#facc15" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">Mùa vàng ruộng bậc thang</text>
+</svg>

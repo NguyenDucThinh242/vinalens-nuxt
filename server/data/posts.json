@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "title": "Săn mây & chèo thuyền sông Nho Quế - Hà Giang",
+    "location": "Hà Giang",
+    "region": "Trung du & Miền núi Bắc Bộ",
+    "category": "for-you",
+    "image": "images/ha-giang.svg",
+    "author": "Minh Anh",
+    "desc": "Cung đường đèo Mã Pí Lèng hùng vĩ và dòng sông Nho Quế xanh ngọc bích giữa hẻm Tu Sản."
+  },
+  {
+    "id": 2,
+    "title": "Đêm rằm phố cổ Hội An thả đèn hoa đăng",
+    "location": "Quảng Nam",
+    "region": "Nam Trung Bộ",
+    "category": "van-hoa",
+    "image": "images/hoi-an.svg",
+    "author": "VinaLens Văn hoá",
+    "desc": "Không gian phố cổ lung linh ánh đèn lồng truyền thống, bài chòi và ẩm thực xứ Quảng."
+  },
+  {
+    "id": 3,
+    "title": "Mùa lúa chín vàng trên ruộng bậc thang Mù Cang Chải",
+    "location": "Yên Bái",
+    "region": "Trung du & Miền núi Bắc Bộ",
+    "category": "for-you",
+    "image": "images/mu-cang-chai.svg",
+    "author": "Hoàng Nam",
+    "desc": "Thời điểm đẹp nhất từ tháng 9 đến tháng 10 khi những thửa ruộng bậc thang nhuộm sắc vàng rực."
+  },
+  {
+    "id": 4,
+    "title": "Festival Huế - Di sản Cố đô & Nhã nhạc Cung đình",
+    "location": "Thừa Thiên Huế",
+    "region": "Bắc Trung Bộ",
+    "category": "su-kien",
+    "image": "images/hue.svg",
+    "author": "Sự kiện VN",
+    "desc": "Chuỗi lễ hội nghệ thuật đường phố, áo dài và trình diễn nhã nhạc cung đình Huế."
+  },
+  {
+    "id": 5,
+    "title": "Lễ hội Pháo hoa Quốc tế Đà Nẵng (DIFF)",
+    "location": "Đà Nẵng",
+    "region": "Nam Trung Bộ",
+    "category": "su-kien",
+    "image": "images/da-nang.svg",
+    "author": "Sự kiện VN",
+    "desc": "Màn trình diễn ánh sáng và âm nhạc bên bờ sông Hàn quy tụ nhiều đội thi quốc tế."
+  },
+  {
+    "id": 6,
+    "title": "Bình minh trên chợ nổi Cái Răng - Cần Thơ",
+    "location": "Cần Thơ",
+    "region": "Đồng bằng sông Cửu Long",
+    "category": "van-hoa",
+    "image": "images/cho-noi.svg",
+    "author": "Thảo Vy",
+    "desc": "Nét văn hoá thương hồ đặc trưng miền Tây với ghe xuồng tấp nập từ 5 giờ sáng."
+  },
+  {
+    "id": 7,
+    "title": "Không gian văn hoá Cồng chiêng Tây Nguyên",
+    "location": "Gia Lai / Đắk Lắk",
+    "region": "Tây Nguyên",
+    "category": "van-hoa",
+    "image": "images/tay-nguyen.svg",
+    "author": "VinaLens Văn hoá",
+    "desc": "Di sản văn hoá phi vật thể đại diện của nhân loại với lễ hội nhà rông và rượu cần."
+  },
+  {
+    "id": 8,
+    "title": "Khám phá hang Sửng Sốt & vịnh Hạ Long",
+    "location": "Quảng Ninh",
+    "region": "Đồng bằng sông Hồng",
+    "category": "for-you",
+    "image": "images/ha-long.svg",
+    "author": "Quốc Bảo",
+    "desc": "Hành trình chèo kayak xuyên qua hàng nghìn đảo đá vôi kỳ vĩ."
+  },
+  {
+    "id": 9,
+    "title": "Đà Lạt mùa hoa dã quỳ nở rộ cuối thu",
+    "location": "Lâm Đồng",
+    "region": "Tây Nguyên",
+    "category": "for-you",
+    "image": "images/da-lat.svg",
+    "author": "Linh Chi",
+    "desc": "Những con dốc phủ sương sớm và sắc vàng hoa dã quỳ khắp triền đồi."
+  },
+  {
+    "id": 10,
+    "title": "Ngắm hoàng hôn rực rỡ tại Phú Quốc",
+    "location": "Kiên Giang",
+    "region": "Đồng bằng sông Cửu Long",
+    "category": "su-kien",
+    "image": "images/phu-quoc.svg",
+    "author": "Hải Đăng",
+    "desc": "Trải nghiệm chợ đêm, lặn ngắm san hô và lễ hội âm nhạc bãi biển."
+  }
+]

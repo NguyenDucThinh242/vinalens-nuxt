@@ -1,6 +1,4 @@
-name = "commerce"
+name = "vinalens"
 compatibility_date = "2025-01-01"
-
-[[kv_namespaces]]
-binding = "CACHE"
-id = "4327844b603247c388d716abd2575eb4"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"

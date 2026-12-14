@@ -61,5 +61,9 @@ export default defineNuxtConfig({
     },
   },
 
+  nitro: {
+    preset: "cloudflare_pages",
+  },
+
   compatibilityDate: "2025-01-01",
 });

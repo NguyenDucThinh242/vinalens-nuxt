@@ -66,7 +66,7 @@ onClickOutside(onClickOutsideRef, () => {
       :to="localePath('/')"
       class="flex items-center gap-2 flex-shrink-0 transition active:scale-95">
       <img
-        src="/logo-icon.jpg"
+        src="/logo-icon.png"
         alt="VINALENS"
         class="h-10 w-10 sm:h-11 sm:w-11 object-cover rounded-full border border-neutral-200 dark:border-neutral-700 bg-white" />
       <span class="hidden sm:inline font-black tracking-tight text-lg text-[#53713a] dark:text-[#a3c585]">

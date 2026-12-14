@@ -2,19 +2,23 @@
 <script setup>
 const router = useRouter();
 const route = useRoute();
+const { t } = useI18n();
 
 const selectedSort = ref(
   route.query.fieldby === 'TITLE'
     ? 'TITLE'
     : route.query.fieldby === 'REGION'
       ? 'REGION'
-      : 'NEWEST'
+      : route.query.fieldby === 'RANDOM'
+        ? 'RANDOM'
+        : 'NEWEST'
 );
 
 const options = computed(() => [
-  { value: 'NEWEST', label: $t('filter.newest') },
-  { value: 'TITLE', label: $t('filter.title_az') },
-  { value: 'REGION', label: $t('filter.region_az') },
+  { value: 'NEWEST', label: t('filter.newest') },
+  { value: 'RANDOM', label: t('filter.random') },
+  { value: 'TITLE', label: t('filter.title_az') },
+  { value: 'REGION', label: t('filter.region_az') },
 ]);
 
 const setSort = (value) => {
@@ -25,14 +29,22 @@ const setSort = (value) => {
     case 'NEWEST':
       delete query.orderby;
       delete query.fieldby;
+      delete query.shuffle;
+      break;
+    case 'RANDOM':
+      delete query.orderby;
+      query.fieldby = 'RANDOM';
+      query.shuffle = Date.now().toString().slice(-4);
       break;
     case 'TITLE':
       query.orderby = 'ASC';
       query.fieldby = 'TITLE';
+      delete query.shuffle;
       break;
     case 'REGION':
       query.orderby = 'ASC';
       query.fieldby = 'REGION';
+      delete query.shuffle;
       break;
   }
   router.push({ query });
@@ -57,16 +69,16 @@ onClickOutside(dropdownRef, () => (isDropdownVisible.value = false));
     <Transition name="dropdown">
       <div
         v-if="isDropdownVisible"
-        class="absolute top-full left-0 z-10 mt-3 lg:mt-[18px] rounded-2xl text-base font-semibold bg-white dark:bg-[#262626] shadow-[0_0_8px_rgba(0,0,0,.1)]">
-        <div class="m-2 w-48">
+        class="absolute top-full right-0 z-20 mt-3 lg:mt-[18px] rounded-2xl text-sm font-semibold bg-white dark:bg-[#262626] shadow-[0_4px_20px_rgba(0,0,0,.14)] border border-black/5 dark:border-white/10">
+        <div class="m-2 w-56">
           <div
             v-for="(option, i) in options"
             :key="i"
             @click="setSort(option.value)"
-            class="rounded-[10px] px-3 py-2 transition-all duration-300 hover:bg-[#e9e9e9] hover:dark:bg-[#3c3c3c]">
-            <div class="flex items-center justify-between">
-              <div class="mr-1 w-full">{{ option.label }}</div>
-              <UIcon v-if="selectedSort === option.value" name="i-iconamoon-check-circle-1-fill" size="24" />
+            class="rounded-[10px] px-3 py-2.5 transition-all duration-200 hover:bg-[#e9e9e9] hover:dark:bg-[#3c3c3c]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-full">{{ option.label }}</div>
+              <UIcon v-if="selectedSort === option.value" name="i-iconamoon-check-circle-1-fill" size="20" class="flex-shrink-0" />
             </div>
           </div>
         </div>

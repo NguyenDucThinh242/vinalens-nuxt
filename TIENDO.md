@@ -11,18 +11,17 @@
 - **Bước 1 (Kiểm tra):** Đã cập nhật `VietnamMapSvg.vue` và `settings.vue` từ `vinalens-sua.zip`, chép `vinalens-setup.sql` & `vinalens-sua.zip` vào thư mục dự án, và kiểm tra bảng/policy/storage trên Supabase.
 - **Bước 2 (Database Supabase):** Đã chạy `vinalens-setup.sql` (chưa chạy dòng cấp admin cuối file), tạo bảng `admins`, trigger `guard_category`, bucket `post-images` (5MB, public đọc ảnh) và các policy `vl_post_*`, `vl_img_*`.
 - **Bước 3 (Chạy thử 2 tài khoản):** Đã thử đăng ký Tài khoản A (API trả về HTTP 200, báo xác nhận email). Đã bỏ qua phần kiểm thử email theo yêu cầu người dùng để tiết kiệm token.
-- **Chỉnh sửa giao diện bổ sung:** Logo tròn mới (`public/logo-icon.jpg`), thanh sidebar nút Home màu `#53713a`, tab `About Us` bên cạnh 3 tab chính.
-- **Bước 4 (Git & GitHub):** Đã thêm `.wrangler` vào `.gitignore`, xác nhận `git status` không dính `.env` và `node_modules`, commit & đẩy lên `https://github.com/NguyenDucThinh242/vinalens-nuxt.git`.
-- **Bước 5 (Chuẩn bị & build Cloudflare Pages):**
-  - Đã sửa `wrangler.toml`: `name = "vinalens"`, bỏ KV ID mẫu cũ, thêm `compatibility_flags = ["nodejs_compat"]`, `pages_build_output_dir = "dist"`.
-  - Đã thêm `nitro: { preset: "cloudflare_pages" }` vào `nuxt.config.ts`.
-  - Đã chạy `pnpm build` thành công (mã thoát `0`, tạo `dist/_worker.js`, `dist/_routes.json`, tổng dung lượng 2.01 MB / 609 kB gzip).
+- **Chỉnh sửa giao diện bổ sung:**
+  - Cắt vuông chính giữa logo mới (`public/logo-icon.png`) để lấp đầy khung tròn và tạo `public/favicon.png`, `public/favicon.ico` thay thế icon đỏ cũ trên tab trình duyệt.
+  - Sửa `ButtonSortBy.vue`: mở menu lọc sang trái (`right-0`) để không bị lệch/cắt ở mép phải, dùng `useI18n()` hiển thị tiếng Việt, và thêm tuỳ chọn **Ngẫu nhiên (Xáo bài)** (`field=RANDOM`) trong cả `ButtonSortBy.vue`, `index.vue` và `supabasePosts.ts`.
+  - Bổ sung quyền Admin trong `settings.vue` và `create.vue` (kiểm tra qua `supabase.rpc('is_admin')`): Admin thấy và sửa/xoá được toàn bộ bài ghim trên web thay vì chỉ bài tự đăng.
+  - Thanh sidebar nút Home màu `#53713a`, tab `About Us` bên cạnh 3 tab chính.
+- **Bước 4 & 5 (GitHub & Cloudflare Pages):** Đã cấu hình `wrangler.toml`, `nuxt.config.ts`, chạy `pnpm build` thành công và đẩy code lên GitHub (`https://github.com/NguyenDucThinh242/vinalens-nuxt.git`) để Cloudflare Pages tự deploy lên `https://vinalens.pages.dev/`.
 
-## 2. Việc còn lại (Thao tác trên web Cloudflare & Supabase để hoàn tất Bước 5)
-1. **Kết nối GitHub trên Cloudflare Pages** (chọn repo `NguyenDucThinh242/vinalens-nuxt`, build command `pnpm build`, output `dist`, thêm biến `NUXT_PUBLIC_SUPABASE_URL` và `NUXT_PUBLIC_SUPABASE_KEY`).
-2. **Cấu hình URL trên Supabase** (`Authentication > URL Configuration`: thêm địa chỉ web thật và `<link-web>/confirm`).
-3. **Thử trực tiếp trên link thật** (đăng ký, đăng nhập, đổi avatar, đăng bài nhiều ảnh, lưu bài).
-4. *(Khi muốn cấp quyền Admin cho tài khoản của bạn)*: Đăng ký tài khoản trên web xong → vào Supabase SQL Editor chạy dòng cuối trong `vinalens-setup.sql` với email của bạn.
+## 2. Việc còn lại (Thao tác nhanh cho chủ web)
+1. *(Khuyên dùng)* Đăng ký tài khoản của bạn trên `https://vinalens.pages.dev/login`, sau đó vào **Supabase Dashboard → SQL Editor** chạy dòng cuối trong `vinalens-setup.sql` (thay email của bạn) để cấp quyền **Admin** — từ đó bấm ⚙️ (`/settings`) bạn sẽ quản lý/sửa/xoá/chuyển chuyên mục được toàn bộ bài ghim.
+2. Đăng thêm ảnh thật cho các bài hoặc tạo bài ghim mới qua nút `+` (`/create`) để thay dần 10 bài SVG mẫu ban đầu.
+3. Thử đăng ký, đăng nhập, đổi avatar, đăng ảnh và xáo bài trên `https://vinalens.pages.dev/`.
 
 ## 3. Cách chạy trên máy
 ```powershell

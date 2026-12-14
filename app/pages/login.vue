@@ -86,7 +86,7 @@ const handleSubmit = async () => {
   <div class="min-h-[calc(100vh-140px)] flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-[32px] bg-white dark:bg-neutral-900 border border-black/10 dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.08)] p-6 lg:p-8">
       <div class="flex flex-col items-center text-center mb-6">
-        <img src="/logo-icon.jpg" alt="VINALENS" class="w-14 h-14 object-cover rounded-full mb-3 shadow border border-neutral-200 dark:border-neutral-700" />
+        <img src="/logo-icon.png" alt="VINALENS" class="w-16 h-16 object-cover rounded-full mb-3 shadow border border-neutral-200 dark:border-neutral-700 bg-white" />
         <h1 class="text-2xl font-black tracking-tight">
           Chào mừng đến <span class="text-alizarin-crimson-700">VINALENS</span>
         </h1>

@@ -37,7 +37,8 @@
     "all_categories": "All",
     "newest": "Newest",
     "title_az": "Title A → Z",
-    "region_az": "By Region"
+    "region_az": "By Region",
+    "random": "Random Shuffle"
   },
   "post": {
     "region": "Region",

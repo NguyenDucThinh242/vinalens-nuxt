@@ -28,6 +28,7 @@ const activePreviewIndex = ref(0);
 const uploading = ref(false);
 const submitting = ref(false);
 const errorMsg = ref('');
+const isAdmin = ref(false);
 
 const allProvinces = computed(() =>
   VIETNAM_REGIONS.flatMap((r) => r.provinces.map((p) => ({ province: p.name, region: r.name })))
@@ -41,6 +42,9 @@ watch(province, (newProv) => {
 });
 
 onMounted(async () => {
+  const { data: adminFlag } = await supabase.rpc('is_admin');
+  isAdmin.value = Boolean(adminFlag);
+
   if (editId.value) {
     const { data } = await supabase.from('posts').select('*').eq('id', editId.value).maybeSingle();
     if (data) {
@@ -143,7 +147,7 @@ const handleSubmit = async () => {
       'Thành viên VINALENS';
 
     if (editId.value) {
-      const { error } = await supabase
+      let query = supabase
         .from('posts')
         .update({
           title: title.value.trim(),
@@ -156,8 +160,13 @@ const handleSubmit = async () => {
           image_effect: imageEffect.value,
           description: description.value.trim(),
         })
-        .eq('id', editId.value)
-        .eq('user_id', userId.value);
+        .eq('id', editId.value);
+
+      if (!isAdmin.value && userId.value) {
+        query = query.eq('user_id', userId.value);
+      }
+
+      const { error } = await query;
 
       if (error) throw error;
       push.success('Đã cập nhật bài đăng thành công!');

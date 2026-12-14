@@ -37,7 +37,8 @@
     "all_categories": "Tất cả",
     "newest": "Mới nhất",
     "title_az": "Tên A → Z",
-    "region_az": "Theo vùng miền"
+    "region_az": "Theo vùng miền",
+    "random": "Ngẫu nhiên (Xáo bài)"
   },
   "post": {
     "region": "Vùng miền",

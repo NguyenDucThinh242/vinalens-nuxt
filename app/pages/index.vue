@@ -70,6 +70,15 @@ const variables = computed(() => ({
   province: route.query.province,
 }));
 
+function shuffleArray<T>(list: T[]): T[] {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+  }
+  return copy;
+}
+
 async function fetchPosts() {
   if (activeTabKey.value === 'about-us') return;
   isLoading.value = true;
@@ -77,7 +86,8 @@ async function fetchPosts() {
     const response = await $fetch('/api/products', {
       query: variables.value,
     });
-    productsData.value = response.products.nodes;
+    const nodes = response.products.nodes;
+    productsData.value = variables.value.field === 'RANDOM' ? shuffleArray(nodes) : nodes;
     hasFetched.value = true;
   } finally {
     isLoading.value = false;
@@ -127,9 +137,9 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       <div class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-10 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center gap-5">
           <img
-            src="/logo-icon.jpg"
+            src="/logo-icon.png"
             alt="VINALENS"
-            class="w-20 h-20 rounded-full object-cover border-2 border-[#53713a] shadow-sm flex-shrink-0" />
+            class="w-20 h-20 rounded-full object-cover border-2 border-[#53713a] shadow-sm flex-shrink-0 bg-white" />
           <div>
             <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#53713a]/15 text-[#53713a] dark:bg-[#53713a]/30 dark:text-[#a3c585] mb-2">
               VỀ CHÚNG TÔI · ABOUT US

@@ -18,6 +18,7 @@ const userEmail = computed(() => (user.value as any)?.email || session.value?.us
 const displayName = ref('');
 const saving = ref(false);
 const avatarUrl = ref('');
+const isAdmin = ref(false);
 
 const changeAvatar = async (e: Event) => {
   const input = e.target as HTMLInputElement;
@@ -41,9 +42,16 @@ const myPosts = ref<any[]>([]);
 
 const loadData = async () => {
   if (!userId.value) return;
+  const { data: adminFlag } = await supabase.rpc('is_admin');
+  isAdmin.value = Boolean(adminFlag);
+
+  const postsQuery = isAdmin.value
+    ? supabase.from('posts').select('*').order('created_at', { ascending: false })
+    : supabase.from('posts').select('*').eq('user_id', userId.value).order('created_at', { ascending: false });
+
   const [{ data: profile }, { data: posts }] = await Promise.all([
     supabase.from('profiles').select('display_name, avatar_url').eq('id', userId.value).maybeSingle(),
-    supabase.from('posts').select('*').eq('user_id', userId.value).order('created_at', { ascending: false }),
+    postsQuery,
   ]);
   displayName.value = profile?.display_name || userEmail.value.split('@')[0] || '';
   avatarUrl.value = profile?.avatar_url || '';
@@ -71,7 +79,11 @@ const updateProfile = async () => {
 };
 
 const deletePost = async (id: number) => {
-  const { error } = await supabase.from('posts').delete().eq('id', id).eq('user_id', userId.value);
+  let query = supabase.from('posts').delete().eq('id', id);
+  if (!isAdmin.value && userId.value) {
+    query = query.eq('user_id', userId.value);
+  }
+  const { error } = await query;
   if (error) {
     push.error('Không thể xoá bài đăng này.');
     return;
@@ -122,7 +134,9 @@ const handleSignOut = async () => {
         </NuxtLink>
         <div class="p-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800">
           <div class="text-2xl font-black">{{ myPosts.length }}</div>
-          <div class="text-xs text-neutral-500 dark:text-neutral-400 font-semibold">Bài ghim bạn đã đăng</div>
+          <div class="text-xs text-neutral-500 dark:text-neutral-400 font-semibold">
+            {{ isAdmin ? 'Tổng bài ghim đang quản lý' : 'Bài ghim bạn đã đăng' }}
+          </div>
         </div>
       </div>
 
@@ -152,7 +166,10 @@ const handleSignOut = async () => {
     <!-- Quản lý bài đăng của bạn -->
     <div class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-8">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-bold">Quản lý bài đăng của bạn</h2>
+        <div class="flex items-center gap-2">
+          <h2 class="text-xl font-bold">{{ isAdmin ? 'Quản lý toàn bộ bài đăng (Admin)' : 'Quản lý bài đăng của bạn' }}</h2>
+          <span v-if="isAdmin" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#53713a] text-white">ADMIN</span>
+        </div>
         <NuxtLink
           :to="localePath('/create')"
           class="px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">

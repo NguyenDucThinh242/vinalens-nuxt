@@ -5,6 +5,10 @@ const { name, description } = site;
 
 useHead({
   htmlAttrs: { lang: 'vi' },
+  link: [
+    { rel: 'icon', type: 'image/png', href: '/favicon.png' },
+    { rel: 'shortcut icon', href: '/favicon.ico' },
+  ],
   titleTemplate: (chunk?: string) => (chunk ? `${chunk} - ${name}` : `${name} - Khám phá Du lịch & Văn hoá Việt Nam`),
 });
 

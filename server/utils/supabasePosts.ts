@@ -111,6 +111,12 @@ export async function fetchVinaPostsFromDb(
       filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title, 'vi'));
     } else if (field === 'REGION') {
       filtered = [...filtered].sort((a, b) => a.region.localeCompare(b.region, 'vi'));
+    } else if (field === 'RANDOM') {
+      filtered = [...filtered];
+      for (let i = filtered.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filtered[i], filtered[j]] = [filtered[j]!, filtered[i]!];
+      }
     } else {
       filtered = [...filtered].sort((a, b) => (order === 'ASC' ? a.id - b.id : b.id - a.id));
     }

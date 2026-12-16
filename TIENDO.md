@@ -16,13 +16,15 @@
   - Sửa `ButtonSortBy.vue`: mở menu lọc sang trái (`right-0`) để không bị lệch/cắt ở mép phải, dùng `useI18n()` hiển thị tiếng Việt, và thêm tuỳ chọn **Ngẫu nhiên (Xáo bài)** (`field=RANDOM`) trong cả `ButtonSortBy.vue`, `index.vue` và `supabasePosts.ts`.
   - Bổ sung quyền Admin trong `settings.vue` và `create.vue` (kiểm tra qua `supabase.rpc('is_admin')`): Admin thấy và sửa/xoá được toàn bộ bài ghim trên web thay vì chỉ bài tự đăng.
   - Thanh sidebar nút Home màu `#53713a`, tab `About Us` bên cạnh 3 tab chính.
-  - **Thay toàn bộ 10 khung SVG bằng ảnh thật 34 tỉnh/thành:** Xoá hết 10 file `.svg` trong `public/images/`, tải và nén 68 ảnh du lịch thực tế từ Wikimedia Commons (`public/images/provinces/<slug>-01.jpg` & `-02.jpg`) cho đủ 34 tỉnh/thành, cập nhật `vietnamRegions.ts`, `posts.json` (34 bài ghim), `categories.vue`, `categories.get.ts`, và tự động nâng cấp ảnh cũ trong `supabasePosts.ts`. Lưu sẵn `scripts/vinalens_downloader.py` và `supabase-real-images.sql`.
-  - **Nâng cấp giao diện theo `pinterest/DESIGN.md`, `taste-skill` & `web-design-guidelines`:** Thẻ ghim `ProductCard.vue` với nút Lưu đỏ Pinterest `#e60023`, hiệu ứng zoom ảnh mượt `1.02`, nút chuyển ảnh `‹`/`›` cho bài nhiều ảnh, nhãn tỉnh/thành trên hover, `focus-visible` chuẩn tiếp cận, và lối tắt `Bản đồ 6 vùng →` trên trang chủ.
+  - **Kho ảnh thật 34 tỉnh/thành (180 ảnh ngang & dọc):** Xoá hết 10 file `.svg` cũ, tải 180 ảnh du lịch thật (`public/images/provinces/`), mỗi ảnh đứng làm **1 khung ghim riêng** trong `posts.json` (không gộp `1/2`), tự động xáo ngẫu nhiên mỗi khi tải lại trang, giữ nguyên tỷ lệ gốc (không cắt khung).
+  - **Bản đồ & `/lens` theo 34 tỉnh:** `VietnamMapSvg.vue` tách thành 34 đa giác từng tỉnh bấm trực tiếp; `/lens` và `/provinces/[slug]` hiển thị 5+ ảnh và cẩm nang riêng của đúng tỉnh đang chọn.
+  - **Trang chi tiết ghim (`product/[id].vue`) & Lightbox (`ImageSliderWithModal.vue`):** Bố cục 2 khu vực chuẩn Pinterest (ảnh lớn không cắt + thanh Lưu/Tim/Chia sẻ/Ghi chú + cột `Khám phá thêm` bên cạnh), sửa modal phóng to lên tối đa `94vw × 86vh`.
+  - **Plugin & Skill đã cài toàn cục (`~/.gemini/config/plugins/`):** `taste-skill`, `21st` (9 skill + MCP), `awesome-design-md` (134 brand), `playwright-cli` (`@playwright/cli@0.1.26`), `replica-skill` (11 skill + `.py`), `web-design-guidelines`.
 - **Bước 4 & 5 (GitHub & Cloudflare Pages):** Đã cấu hình `wrangler.toml`, `nuxt.config.ts`, chạy `pnpm build` thành công và đẩy code lên GitHub (`https://github.com/NguyenDucThinh242/vinalens-nuxt.git`) để Cloudflare Pages tự deploy lên `https://vinalens.pages.dev/`.
 
 ## 2. Việc còn lại (Thao tác nhanh cho chủ web)
 1. *(Khuyên dùng)* Đăng ký tài khoản của bạn trên `https://vinalens.pages.dev/login`, sau đó vào **Supabase Dashboard → SQL Editor** chạy dòng cuối trong `vinalens-setup.sql` (thay email của bạn) để cấp quyền **Admin** — từ đó bấm ⚙️ (`/settings`) bạn sẽ quản lý/sửa/xoá/chuyển chuyên mục được toàn bộ bài ghim.
-2. *(Tuỳ chọn đồng bộ SQL)* Nếu muốn 34 bài ghim ảnh thật nằm trực tiếp trong bảng `posts` của Supabase, chạy thêm file `supabase-real-images.sql` trong Supabase SQL Editor.
+2. *(Tuỳ chọn đồng bộ SQL)* Nếu muốn toàn bộ 180 bài ảnh thật nằm trực tiếp trong bảng `posts` của Supabase, chạy file `supabase-real-images.sql` trong Supabase SQL Editor.
 3. Nếu muốn tải bộ **340 ảnh gốc (10 ảnh/tỉnh)** thành file ZIP riêng, chạy: `python scripts/vinalens_downloader.py`.
 
 ## 3. Cách chạy trên máy

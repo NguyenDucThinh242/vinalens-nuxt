@@ -71,19 +71,19 @@ const copyLink = async (e: Event, product: any) => {
   <article
     v-for="product in products"
     :key="product.databaseId"
-    class="break-inside-avoid mb-4 relative group select-none">
+    class="break-inside-avoid mb-4 sm:mb-5 relative group select-none">
     <NuxtLink
       :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
-      class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53713a] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950">
+      class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111111]">
       <div
-        class="relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-neutral-900 ring-1 ring-black/[0.05] dark:ring-white/[0.08]">
+        class="relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-[#1c1c1c]">
         <img
           :alt="product.name"
           loading="lazy"
           :title="product.name"
           :src="getImages(product)[getSlideIndex(product.databaseId)]"
           :class="[
-            'w-full h-auto block transition-transform duration-300 ease-out group-hover:scale-[1.02]',
+            'w-full h-auto min-h-[168px] sm:min-h-[212px] object-cover block transition-transform duration-300 ease-out group-hover:scale-[1.02]',
             getEffectFilterClass(product.imageEffect),
           ]" />
 
@@ -94,7 +94,7 @@ const copyLink = async (e: Event, product: any) => {
           @click="handleQuickSave($event, product)"
           :aria-label="isSaved(product.databaseId) ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm'"
           :class="[
-            'absolute top-2.5 right-2.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+            'absolute top-2 right-2 sm:top-2.5 sm:right-2.5 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
             isSaved(product.databaseId)
               ? 'bg-[#262622] text-white opacity-100'
               : 'bg-[#e60023] hover:bg-[#cc001f] text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',
@@ -140,13 +140,14 @@ const copyLink = async (e: Event, product: any) => {
           ]" />
       </div>
 
-      <div class="flex items-start justify-between gap-2 pt-2 px-0.5">
+      <div class="flex items-start justify-between gap-2 pt-2 px-1">
         <div class="min-w-0">
-          <h3 class="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-2 leading-snug">
+          <h3 class="text-[13px] sm:text-[14px] font-medium text-neutral-900 dark:text-neutral-100 line-clamp-1 leading-snug">
             {{ product.name }}
           </h3>
-          <p class="text-[11px] text-[#62625b] dark:text-neutral-400 mt-0.5 truncate">
-            {{ product.province || product.location }} · {{ product.author }}
+          <p class="text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 flex items-center gap-1.5 truncate">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#e60023]/75 flex-shrink-0" aria-hidden="true"></span>
+            <span class="truncate">{{ product.province || product.location }}</span>
           </p>
         </div>
 
@@ -155,8 +156,8 @@ const copyLink = async (e: Event, product: any) => {
           @click="toggleMenu($event, product.databaseId)"
           aria-label="Tuỳ chọn bài ghim"
           title="Tuỳ chọn"
-          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-600 dark:text-neutral-300 hover:bg-[#e5e5e0] dark:hover:bg-neutral-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53713a]">
-          <span aria-hidden="true" class="text-base leading-none font-bold tracking-tighter">•••</span>
+          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]">
+          <span aria-hidden="true" class="text-sm leading-none font-bold tracking-tighter">•••</span>
         </button>
       </div>
     </NuxtLink>

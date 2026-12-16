@@ -24,8 +24,8 @@ const chooseLocale = (code) => {
 </script>
 
 <template>
-  <footer class="my-5 flex items-center justify-between gap-3 px-5 text-[13px] font-semibold text-secondary-text dark:text-secondary-text-d">
-    <div class="truncate">
+  <footer class="my-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 lg:px-6 text-[13px] font-semibold text-secondary-text dark:text-secondary-text-d">
+    <div class="min-w-0">
       <span>VINALENS v{{ config.public.version }}</span>
       —
       {{ $t('footer.developed_by_author', { author: 'Du lịch & Văn hoá Việt Nam' }) }}

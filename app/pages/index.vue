@@ -102,35 +102,35 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 </script>
 
 <template>
-  <div class="px-3 lg:px-6 pt-1 pb-4">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-      <div class="flex items-center gap-2 sm:gap-4 overflow-x-auto pb-1">
+  <div class="px-3 sm:px-5 lg:px-7 pt-2 pb-6">
+    <div class="flex items-start justify-between gap-2 sm:gap-3 mb-4 sm:mb-6">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
         <button
           v-for="tab in tabs"
           :key="tab.key"
           type="button"
           @click="setTab(tab.key)"
           :class="[
-            'px-4 py-1.5 rounded-full font-extrabold text-sm whitespace-nowrap transition active:scale-95',
+            'px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold text-xs sm:text-sm whitespace-nowrap transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]',
             activeTabKey === tab.key && !activeRegionOrProvince
-              ? 'bg-[#f5b301] text-white shadow-sm'
-              : 'text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40',
+              ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111]'
+              : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 hover:text-neutral-900 dark:hover:text-white',
           ]">
           {{ tab.label }}
         </button>
 
         <div
           v-if="activeRegionOrProvince"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#53713a] text-white text-xs font-bold whitespace-nowrap">
-          <span>{{ activeRegionOrProvince }}</span>
-          <button type="button" @click="clearFilter" class="hover:opacity-75 ml-1" aria-label="Xoá lọc">✕</button>
+          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#e60023] text-white text-xs font-bold whitespace-nowrap max-w-full">
+          <span class="truncate">{{ activeRegionOrProvince }}</span>
+          <button type="button" @click="clearFilter" class="hover:opacity-75 ml-0.5 flex-shrink-0" aria-label="Xoá lọc">✕</button>
         </div>
       </div>
 
-      <div v-if="activeTabKey !== 'about-us'" class="flex items-center gap-2">
+      <div v-if="activeTabKey !== 'about-us'" class="flex items-center gap-2 flex-shrink-0">
         <NuxtLink
           :to="localePath('/lens')"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#f6f6f3] hover:bg-[#e5e5e0] dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-bold text-[#33332e] dark:text-neutral-200 transition">
+          class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#efefef] hover:bg-[#e2e2df] dark:bg-[#1e1e1e] dark:hover:bg-[#2a2a2a] text-xs font-bold text-neutral-800 dark:text-neutral-200 transition-colors">
           <span>Bản đồ 6 vùng</span>
           <span aria-hidden="true">→</span>
         </NuxtLink>
@@ -201,13 +201,13 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
     </div>
 
-    <div v-else-if="isLoading || !hasFetched" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+    <div v-else-if="isLoading || !hasFetched" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
       <ProductsSkeleton />
     </div>
 
     <div
       v-else-if="!productsEmpty"
-      class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 lg:gap-4">
+      class="columns-2 md:columns-3 xl:columns-4 gap-3 sm:gap-4 lg:gap-5">
       <ProductCard :products="products" />
     </div>
 

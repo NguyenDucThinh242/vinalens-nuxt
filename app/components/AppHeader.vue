@@ -60,50 +60,55 @@ onClickOutside(onClickOutsideRef, () => {
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-md px-3 lg:px-6 h-16 flex items-center gap-3 lg:gap-4">
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md px-3 sm:px-5 lg:px-7 h-14 sm:h-[68px] flex items-center gap-2.5 sm:gap-3.5">
     <NuxtLink
-      aria-label="VINALENS Home"
+      aria-label="VINALENS Trang chủ"
       :to="localePath('/')"
-      class="flex items-center gap-2 flex-shrink-0 transition active:scale-95">
+      class="flex items-center gap-2 flex-shrink-0 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023] rounded-full">
       <img
         src="/logo-icon.png"
         alt="VINALENS"
-        class="h-10 w-10 sm:h-11 sm:w-11 object-cover rounded-full border border-neutral-200 dark:border-neutral-700 bg-white" />
-      <span class="hidden sm:inline font-black tracking-tight text-lg text-[#53713a] dark:text-[#a3c585]">
-        VINA<span class="text-[#f5b301]">LENS</span>
+        width="40"
+        height="40"
+        class="h-9 w-9 sm:h-10 sm:w-10 object-cover rounded-full border border-neutral-200 dark:border-neutral-700 bg-white" />
+      <span class="hidden sm:inline font-black tracking-tight text-[17px] text-neutral-900 dark:text-white">
+        VINA<span class="text-[#e60023]">LENS</span>
       </span>
     </NuxtLink>
 
     <div class="flex flex-1 min-w-0">
       <div
         :class="[
-          'flex h-11 w-full items-center rounded-xl lg:rounded-full px-3.5 gap-2.5 transition-all',
+          'flex h-10 sm:h-11 w-full items-center rounded-full px-3.5 sm:px-4 gap-2.5 transition-colors focus-within:ring-2 focus-within:ring-neutral-900/20 dark:focus-within:ring-white/25',
           suggestionMenu
             ? 'bg-neutral-200/80 dark:bg-neutral-800'
-            : 'bg-neutral-100 hover:bg-neutral-200/70 dark:bg-neutral-900 dark:hover:bg-neutral-800',
+            : 'bg-[#efefef] hover:bg-[#e5e5e2] dark:bg-[#1e1e1e] dark:hover:bg-[#272727]',
         ]">
-        <UIcon name="i-iconamoon-search-bold" size="18" class="text-neutral-500 dark:text-neutral-400 flex-shrink-0" />
+        <UIcon name="i-iconamoon-search-bold" size="17" class="text-neutral-500 dark:text-neutral-400 flex-shrink-0" aria-hidden="true" />
         <input
           @focus="suggestionMenu = true"
           @click="suggestionMenu = true"
-          class="w-full bg-transparent text-sm font-medium text-neutral-900 dark:text-neutral-100 outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
-          type="text"
+          aria-label="Tìm kiếm địa điểm, lễ hội, văn hoá"
+          class="w-full min-w-0 bg-transparent text-[13px] sm:text-sm font-medium text-neutral-900 dark:text-neutral-100 outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
+          type="search"
           v-model="searchQuery"
           @keyup.enter="search"
-          placeholder="Tìm kiếm địa điểm, lễ hội, văn hoá..." />
+          placeholder="Tìm địa điểm, lễ hội…" />
         <button
           v-if="searchQuery"
           type="button"
+          aria-label="Xoá tìm kiếm"
           @click.stop="clearSearch"
-          class="flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white">
-          <UIcon v-if="!isLoading" name="i-iconamoon-close-circle-1-fill" size="20" />
-          <UIcon v-else name="i-svg-spinners-bars-rotate-fade" size="18" />
+          class="flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white flex-shrink-0">
+          <UIcon v-if="!isLoading" name="i-iconamoon-close-circle-1-fill" size="18" aria-hidden="true" />
+          <UIcon v-else name="i-svg-spinners-bars-rotate-fade" size="17" aria-hidden="true" />
         </button>
         <NuxtLink
           :to="localePath('/lens')"
+          aria-label="Mở bản đồ 6 vùng Việt Nam"
           title="Khám phá bằng Bản đồ 6 vùng Việt Nam"
-          class="flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white p-1 rounded-full">
-          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9">
+          class="flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white p-1 rounded-full flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53713a]">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
             <circle cx="12" cy="13" r="4" />
           </svg>
@@ -111,10 +116,11 @@ onClickOutside(onClickOutsideRef, () => {
       </div>
     </div>
 
-    <div class="flex items-center gap-2 flex-shrink-0">
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
       <NuxtLink
         v-if="currentUser"
         :to="localePath('/settings')"
+        aria-label="Tài khoản và quản lý bài đăng"
         title="Tài khoản & Quản lý bài đăng"
         class="w-9 h-9 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center justify-center shadow-sm transition active:scale-95">
         {{ userInitial }}
@@ -122,7 +128,7 @@ onClickOutside(onClickOutsideRef, () => {
       <NuxtLink
         v-else
         :to="localePath('/login')"
-        class="h-9 px-3.5 rounded-full bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition active:scale-95">
+        class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-[#e60023] hover:bg-[#cc001f] text-white font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023] focus-visible:ring-offset-2">
         Đăng nhập
       </NuxtLink>
     </div>
@@ -131,7 +137,7 @@ onClickOutside(onClickOutsideRef, () => {
   <div
     v-if="suggestionMenu"
     ref="onClickOutsideRef"
-    class="fixed top-16 left-0 md:left-[74px] right-0 z-50 bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 shadow-xl lg:rounded-b-3xl">
+    class="fixed top-14 sm:top-[68px] left-0 md:left-[72px] right-0 z-50 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 shadow-xl lg:rounded-b-3xl">
     <div class="max-h-[75vh] overflow-auto">
       <div v-if="isLoading" class="flex items-center justify-center h-64">
         <UIcon class="text-amber-500" name="i-svg-spinners-8-dots-rotate" size="28" />
@@ -163,5 +169,5 @@ onClickOutside(onClickOutsideRef, () => {
       </div>
     </div>
   </div>
-  <div v-if="suggestionMenu" class="fixed inset-0 top-16 z-20 bg-black/30 backdrop-blur-sm"></div>
+  <div v-if="suggestionMenu" class="fixed inset-0 top-14 sm:top-[68px] z-20 bg-black/30 backdrop-blur-sm"></div>
 </template>

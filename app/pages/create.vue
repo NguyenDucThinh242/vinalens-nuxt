@@ -231,7 +231,7 @@ const handleSubmit = async () => {
           </div>
 
           <!-- Thumbnail album nhiều ảnh -->
-          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <div class="flex flex-wrap items-center gap-2">
             <div
               v-for="(img, idx) in images"
               :key="idx"

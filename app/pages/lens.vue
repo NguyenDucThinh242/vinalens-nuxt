@@ -115,7 +115,7 @@ const heroImage = computed(
 
         <!-- Chọn nhanh vùng để thu gọn danh sách tỉnh + ô tìm nhanh -->
         <div class="mt-4 space-y-3">
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div class="flex flex-wrap items-center gap-1.5">
             <button
               v-for="reg in VIETNAM_REGIONS"
               :key="reg.slug"

@@ -1,11 +1,10 @@
 <!--app/components/ProductsSkeleton.vue-->
 <template>
-  <div v-for="i in 21" :key="i">
-    <div class="rounded-2xl overflow-hidden w-full pb-[133%] bg-neutral-200 dark:bg-neutral-800 skeleton"></div>
-    <div class="grid gap-1.5 pt-3 pb-4 px-1.5">
-      <div class="h-4 w-20 rounded bg-neutral-200/80 dark:bg-neutral-800/80 skeleton"></div>
-      <div class="h-4 w-44 rounded bg-neutral-200/60 dark:bg-neutral-800/60 skeleton"></div>
-      <div class="h-4 w-28 rounded bg-neutral-200/40 dark:bg-neutral-800/40 skeleton"></div>
+  <div v-for="i in 16" :key="i">
+    <div class="rounded-2xl overflow-hidden w-full pb-[128%] bg-neutral-200 dark:bg-neutral-800 skeleton"></div>
+    <div class="grid gap-1.5 pt-2.5 pb-3 px-1">
+      <div class="h-3.5 w-3/4 rounded bg-neutral-200/80 dark:bg-neutral-800/80 skeleton"></div>
+      <div class="h-3 w-1/3 rounded bg-neutral-200/50 dark:bg-neutral-800/50 skeleton"></div>
     </div>
   </div>
 </template>

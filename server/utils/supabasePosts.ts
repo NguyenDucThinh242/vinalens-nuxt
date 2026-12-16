@@ -105,10 +105,10 @@ export async function fetchVinaPostsFromDb(
 
     let baseList = cleanDbRows.length > 0 ? cleanDbRows.map(mapDbPost) : fallbackList;
 
-    // Nếu Supabase chưa nạp đủ 34 tỉnh/thành, tự bổ sung thêm các tỉnh còn thiếu từ bộ ảnh thật
-    if (baseList.length < 34) {
-      const existingProvs = new Set(baseList.map((p) => normalizeVi(p.province || p.location)));
-      const extras = fallbackList.filter((p) => !existingProvs.has(normalizeVi(p.province || p.location)));
+    // Bổ sung đầy đủ toàn bộ bộ ảnh thật 34 tỉnh/thành (mỗi ảnh một khung riêng, tránh trùng URL ảnh)
+    if (baseList.length < fallbackList.length) {
+      const existingImgs = new Set(baseList.map((p) => p.image?.sourceUrl));
+      const extras = fallbackList.filter((p) => !existingImgs.has(p.image?.sourceUrl));
       baseList = [...baseList, ...extras];
     }
 

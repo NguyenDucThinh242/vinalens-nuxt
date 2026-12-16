@@ -9,14 +9,14 @@ const selectedSort = ref(
     ? 'TITLE'
     : route.query.fieldby === 'REGION'
       ? 'REGION'
-      : route.query.fieldby === 'RANDOM'
-        ? 'RANDOM'
-        : 'NEWEST'
+      : route.query.fieldby === 'DATE'
+        ? 'NEWEST'
+        : 'RANDOM'
 );
 
 const options = computed(() => [
-  { value: 'NEWEST', label: t('filter.newest') },
   { value: 'RANDOM', label: t('filter.random') },
+  { value: 'NEWEST', label: t('filter.newest') },
   { value: 'TITLE', label: t('filter.title_az') },
   { value: 'REGION', label: t('filter.region_az') },
 ]);
@@ -27,8 +27,8 @@ const setSort = (value) => {
 
   switch (value) {
     case 'NEWEST':
-      delete query.orderby;
-      delete query.fieldby;
+      query.orderby = 'DESC';
+      query.fieldby = 'DATE';
       delete query.shuffle;
       break;
     case 'RANDOM':

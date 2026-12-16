@@ -65,7 +65,7 @@ const clearFilter = () => {
 const variables = computed(() => ({
   search: route.query.q,
   order: route.query.orderby?.toString().toUpperCase() || 'DESC',
-  field: route.query.fieldby?.toString().toUpperCase() || 'DATE',
+  field: route.query.fieldby?.toString().toUpperCase() || 'RANDOM',
   category: route.query.category,
   province: route.query.province,
 }));
@@ -207,7 +207,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 
     <div
       v-else-if="!productsEmpty"
-      class="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
+      class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 lg:gap-4">
       <ProductCard :products="products" />
     </div>
 

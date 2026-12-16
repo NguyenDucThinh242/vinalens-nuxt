@@ -16,7 +16,7 @@
   - Sửa `ButtonSortBy.vue`: mở menu lọc sang trái (`right-0`) để không bị lệch/cắt ở mép phải, dùng `useI18n()` hiển thị tiếng Việt, và thêm tuỳ chọn **Ngẫu nhiên (Xáo bài)** (`field=RANDOM`) trong cả `ButtonSortBy.vue`, `index.vue` và `supabasePosts.ts`.
   - Bổ sung quyền Admin trong `settings.vue` và `create.vue` (kiểm tra qua `supabase.rpc('is_admin')`): Admin thấy và sửa/xoá được toàn bộ bài ghim trên web thay vì chỉ bài tự đăng.
   - Thanh sidebar nút Home màu `#53713a`, tab `About Us` bên cạnh 3 tab chính.
-  - **Kho ảnh thật 34 tỉnh/thành (180 ảnh ngang & dọc chuẩn HD 720p–4K):** Xoá hết 10 file `.svg` cũ, lọc bỏ ảnh độ phân giải thấp và ảnh lệch chủ đề, nâng cấp toàn bộ **180 ảnh** trong `public/images/provinces/` lên chuẩn **720p–4K (`1280px – 3840px`, 171 ảnh đạt Full HD–4K)** qua `scripts/upgrade_hd_photos.py`, đồng bộ lại tiêu đề tiếng Việt sạch đẹp trong `server/data/posts.json` & `supabase-real-images.sql`.
+  - **Kho ảnh thật 34 tỉnh/thành & Lễ hội 6 vùng (240 ảnh ngang & dọc chuẩn HD 720p–4K):** Xoá hết 10 file `.svg` cũ, nâng cấp toàn bộ **180 ảnh** 34 tỉnh/thành (`public/images/provinces/`) và bổ sung thêm **60 ảnh lễ hội đặc sắc** (`public/images/festivals/`, **10 ảnh/vùng × 6 vùng**) qua `scripts/sync_60_festivals.py`, tất cả đạt chuẩn **720p–4K (`1280px – 3840px`)** và đồng bộ đầy đủ trong `server/data/posts.json` & `supabase-real-images.sql`.
   - **Bản đồ & `/lens` theo 34 tỉnh:** `VietnamMapSvg.vue` tách thành 34 đa giác từng tỉnh bấm trực tiếp; `/lens` và `/provinces/[slug]` hiển thị 5+ ảnh và cẩm nang riêng của đúng tỉnh đang chọn.
   - **Trang chi tiết ghim (`product/[id].vue`) & Lightbox (`ImageSliderWithModal.vue`):** Bố cục 2 khu vực chuẩn Pinterest (ảnh lớn không cắt + thanh Lưu/Tim/Chia sẻ/Ghi chú + cột `Khám phá thêm` bên cạnh), sửa modal phóng to lên tối đa `94vw × 86vh`.
   - **Plugin & Skill đã cài toàn cục (`~/.gemini/config/plugins/`):** `taste-skill`, `21st` (9 skill + MCP), `awesome-design-md` (134 brand), `playwright-cli` (`@playwright/cli@0.1.26`), `replica-skill` (11 skill + `.py`), `web-design-guidelines`.
@@ -24,7 +24,7 @@
 
 ## 2. Việc còn lại (Thao tác nhanh cho chủ web)
 1. *(Khuyên dùng)* Đăng ký tài khoản của bạn trên `https://vinalens.pages.dev/login`, sau đó vào **Supabase Dashboard → SQL Editor** chạy dòng cuối trong `vinalens-setup.sql` (thay email của bạn) để cấp quyền **Admin** — từ đó bấm ⚙️ (`/settings`) bạn sẽ quản lý/sửa/xoá/chuyển chuyên mục được toàn bộ bài ghim.
-2. *(Tuỳ chọn đồng bộ SQL)* Nếu muốn toàn bộ 180 bài ảnh thật nằm trực tiếp trong bảng `posts` của Supabase, chạy file `supabase-real-images.sql` trong Supabase SQL Editor.
+2. *(Tuỳ chọn đồng bộ SQL)* Nếu muốn toàn bộ 240 bài ảnh thật (180 cảnh đẹp 34 tỉnh + 60 lễ hội 6 vùng) nằm trực tiếp trong bảng `posts` của Supabase, chạy file `supabase-real-images.sql` trong Supabase SQL Editor.
 3. Nếu muốn tải bộ **340 ảnh gốc (10 ảnh/tỉnh)** thành file ZIP riêng, chạy: `python scripts/vinalens_downloader.py`.
 
 ## 3. Cách chạy trên máy

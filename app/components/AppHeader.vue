@@ -93,7 +93,7 @@ onClickOutside(onClickOutsideRef, () => {
           type="search"
           v-model="searchQuery"
           @keyup.enter="search"
-          placeholder="Tìm địa điểm, lễ hội…" />
+          placeholder="Tìm địa điểm…" />
         <button
           v-if="searchQuery"
           type="button"

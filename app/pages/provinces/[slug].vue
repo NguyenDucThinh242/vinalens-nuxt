@@ -36,22 +36,22 @@ onMounted(async () => {
       <span class="text-neutral-900 dark:text-white font-semibold">{{ found.province.name }}</span>
     </nav>
 
-    <!-- Hero Banner giống trang Cao Bằng -->
-    <div class="relative rounded-[32px] overflow-hidden bg-neutral-900 min-h-[280px] lg:min-h-[340px] flex items-end">
-      <img :src="found.province.image" :alt="found.province.name" class="absolute inset-0 w-full h-full object-cover opacity-75" />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20"></div>
+    <!-- Hero Banner -->
+    <div class="relative rounded-[32px] overflow-hidden bg-neutral-900 min-h-[280px] lg:min-h-[340px] flex items-end vl-hero-enter">
+      <img :src="found.province.image" :alt="found.province.name" class="absolute inset-0 w-full h-full object-cover opacity-80" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15"></div>
       <div class="relative z-10 p-6 lg:p-10 max-w-3xl text-white">
         <h1 class="text-3xl lg:text-5xl font-black tracking-tight mb-3">{{ found.province.name }}</h1>
         <p class="text-sm lg:text-base text-white/90 leading-relaxed mb-5">{{ found.province.tagline }}</p>
         <div class="flex flex-wrap gap-2.5">
           <NuxtLink
             :to="localePath(`/create?province=${encodeURIComponent(found.province.name)}&region=${encodeURIComponent(found.region.name)}`)"
-            class="px-5 py-2.5 rounded-full bg-[#8b1d1d] hover:bg-red-700 text-white text-xs font-bold transition">
+            class="px-5 py-2.5 rounded-full bg-[#e60023] hover:bg-[#cc001f] text-white text-xs sm:text-sm font-bold transition-colors active:scale-95">
             + Đăng ảnh cho {{ found.province.name }}
           </NuxtLink>
           <NuxtLink
             :to="localePath(`/?province=${encodeURIComponent(found.province.name)}`)"
-            class="px-5 py-2.5 rounded-full bg-white/90 hover:bg-white text-neutral-900 text-xs font-bold transition">
+            class="px-5 py-2.5 rounded-full bg-white/95 hover:bg-white text-[#111111] text-xs sm:text-sm font-bold transition-colors active:scale-95">
             Xem trên lưới trang chủ
           </NuxtLink>
         </div>
@@ -95,8 +95,8 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div class="lg:col-span-5 rounded-[24px] overflow-hidden bg-neutral-100 dark:bg-neutral-900 aspect-[4/3]">
-        <img :src="found.province.image" :alt="found.province.name" class="w-full h-full object-cover" />
+      <div class="lg:col-span-5 rounded-[24px] overflow-hidden bg-[#f6f6f3] dark:bg-neutral-900 aspect-[4/3]">
+        <img :src="found.province.galleryImages?.[1] || found.province.image" :alt="found.province.name" class="w-full h-full object-cover" />
       </div>
     </div>
 

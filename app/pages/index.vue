@@ -138,76 +138,87 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
     </div>
 
-    <!-- Tab About Us -->
-    <div v-if="activeTabKey === 'about-us'" class="max-w-4xl mx-auto py-4">
-      <div class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-10 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-          <img
-            src="/logo-icon.png"
-            alt="VINALENS"
-            class="w-20 h-20 rounded-full object-cover border-2 border-[#53713a] shadow-sm flex-shrink-0 bg-white" />
-          <div>
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#53713a]/15 text-[#53713a] dark:bg-[#53713a]/30 dark:text-[#a3c585] mb-2">
-              VỀ CHÚNG TÔI · ABOUT US
-            </span>
-            <h1 class="text-2xl lg:text-3xl font-black tracking-tight text-neutral-900 dark:text-white">
-              VINALENS — Khám phá Du lịch &amp; Văn hoá Việt Nam
+    <!-- Tab About Us (Taste Skill editorial split) -->
+    <div v-if="activeTabKey === 'about-us'" class="max-w-5xl mx-auto py-4 vl-hero-enter">
+      <div class="rounded-[32px] bg-[#fbfbf9] dark:bg-[#1a1a1a] border border-[#e5e5e0] dark:border-white/[0.08] p-6 sm:p-8 lg:p-12 space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center gap-3">
+              <img
+                src="/logo-icon.png"
+                alt="VINALENS"
+                width="48"
+                height="48"
+                class="w-12 h-12 rounded-full object-cover border border-[#dadad3] dark:border-neutral-700 bg-white flex-shrink-0" />
+              <span class="text-xs font-semibold uppercase tracking-widest text-[#62625b] dark:text-neutral-400">
+                240 Ảnh 720p–4K · 6 Vùng · 34 Tỉnh Thành
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#111111] dark:text-white leading-[1.15]">
+              Khám phá du lịch và văn hoá Việt Nam qua từng khung hình thật.
             </h1>
-            <p class="text-sm text-neutral-600 dark:text-neutral-300 mt-1">
-              Local Stories Through A Travel Lens — Nền tảng lưu giữ và chia sẻ khoảnh khắc 6 vùng, 34 tỉnh thành Việt Nam theo phong cách ghim ảnh trực quan.
+            <p class="text-base text-[#33332e] dark:text-neutral-300 leading-relaxed max-w-xl">
+              VINALENS lưu giữ bản đồ 34 tỉnh thành sau sáp nhập, 180 góc ảnh cảnh đẹp và 60 lễ hội đặc sắc 6 vùng miền theo bố cục ghim ảnh trực quan.
             </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <NuxtLink
+                :to="localePath('/lens')"
+                class="px-5 py-2.5 rounded-full bg-[#e60023] hover:bg-[#cc001f] text-white text-sm font-bold transition-colors active:scale-95">
+                Mở bản đồ 6 vùng
+              </NuxtLink>
+              <NuxtLink
+                :to="localePath('/create')"
+                class="px-5 py-2.5 rounded-full bg-[#e5e5e0] hover:bg-[#dadad3] dark:bg-neutral-800 dark:hover:bg-neutral-700 text-[#111111] dark:text-white text-sm font-bold transition-colors active:scale-95">
+                Đăng ảnh chia sẻ
+              </NuxtLink>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+            <div class="overflow-hidden rounded-2xl aspect-[3/4] bg-[#f6f6f3] dark:bg-neutral-900">
+              <img src="/images/provinces/tuyen-quang-02.jpg" alt="Hẻm Tu Sản Đồng Văn" class="w-full h-full object-cover" />
+            </div>
+            <div class="grid gap-3">
+              <div class="overflow-hidden rounded-2xl aspect-[4/3] bg-[#f6f6f3] dark:bg-neutral-900">
+                <img src="/images/provinces/hue-01.jpg" alt="Cố đô Huế" class="w-full h-full object-cover" />
+              </div>
+              <div class="overflow-hidden rounded-2xl aspect-[4/3] bg-[#f6f6f3] dark:bg-neutral-900">
+                <img src="/images/festivals/nam-trung-bo-tay-nguyen-01.jpg" alt="Lễ hội pháo hoa Đà Nẵng" class="w-full h-full object-cover" />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
-          <img src="/images/provinces/tuyen-quang-02.jpg" alt="Sông Nho Quế" class="w-full h-28 sm:h-36 object-cover rounded-2xl" />
-          <img src="/images/provinces/hue-01.jpg" alt="Cố đô Huế" class="w-full h-28 sm:h-36 object-cover rounded-2xl" />
-          <img src="/images/provinces/an-giang-01.jpg" alt="Phú Quốc" class="w-full h-28 sm:h-36 object-cover rounded-2xl" />
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="rounded-2xl bg-neutral-50 dark:bg-neutral-800/70 p-5 border border-neutral-200/70 dark:border-neutral-700">
-            <div class="text-lg font-extrabold text-[#53713a] dark:text-[#a3c585] mb-1">6 Vùng &amp; 34 Tỉnh</div>
-            <p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
-              Tra cứu trực quan từ bản đồ Việt Nam tương tác, đi sâu tới từng tỉnh thành với gợi ý thời điểm đẹp nhất, khí hậu và cách di chuyển.
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[#e5e5e0] dark:border-white/[0.08]">
+          <div class="rounded-2xl bg-white dark:bg-[#111111] p-5 border border-[#e5e5e0] dark:border-white/[0.08]">
+            <div class="text-base font-bold text-[#111111] dark:text-white mb-1.5">Bản đồ 34 tỉnh tương tác</div>
+            <p class="text-sm leading-relaxed text-[#62625b] dark:text-neutral-400">
+              Bấm trực tiếp từng tỉnh để xem bộ ảnh thật, thời điểm đẹp nhất, khí hậu và cách di chuyển.
             </p>
           </div>
-          <div class="rounded-2xl bg-neutral-50 dark:bg-neutral-800/70 p-5 border border-neutral-200/70 dark:border-neutral-700">
-            <div class="text-lg font-extrabold text-[#f5b301] mb-1">Cộng đồng Ghim ảnh</div>
-            <p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
-              Mỗi thành viên có thể tự tải nhiều ảnh lên, chọn hiệu ứng màu sắc phù hợp và lưu lại bộ sưu tập địa điểm yêu thích trên mọi thiết bị.
+          <div class="rounded-2xl bg-white dark:bg-[#111111] p-5 border border-[#e5e5e0] dark:border-white/[0.08]">
+            <div class="text-base font-bold text-[#111111] dark:text-white mb-1.5">Bộ sưu tập &amp; Ghi chú</div>
+            <p class="text-sm leading-relaxed text-[#62625b] dark:text-neutral-400">
+              Lưu lại các điểm đến yêu thích, tự đăng nhiều ảnh và tuỳ chỉnh bộ lọc màu sắc riêng.
             </p>
           </div>
-          <div class="rounded-2xl bg-neutral-50 dark:bg-neutral-800/70 p-5 border border-neutral-200/70 dark:border-neutral-700">
-            <div class="text-lg font-extrabold text-red-700 dark:text-red-400 mb-1">Văn hoá &amp; Sự kiện</div>
-            <p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
-              Tổng hợp các bản tin di sản, làng nghề truyền thống và lễ hội nổi bật trên khắp dải đất hình chữ S.
+          <div class="rounded-2xl bg-white dark:bg-[#111111] p-5 border border-[#e5e5e0] dark:border-white/[0.08]">
+            <div class="text-base font-bold text-[#111111] dark:text-white mb-1.5">60 Lễ hội 6 vùng miền</div>
+            <p class="text-sm leading-relaxed text-[#62625b] dark:text-neutral-400">
+              Cập nhật những mùa lễ hội, làng nghề và sự kiện văn hoá đặc sắc dọc khắp dải đất Việt.
             </p>
           </div>
-        </div>
-
-        <div class="flex flex-wrap gap-3 pt-2">
-          <NuxtLink
-            :to="localePath('/lens')"
-            class="px-5 py-2.5 rounded-full bg-[#53713a] hover:bg-[#445e2f] text-white text-xs font-bold transition">
-            Mở Bản đồ 6 vùng Việt Nam →
-          </NuxtLink>
-          <NuxtLink
-            :to="localePath('/create')"
-            class="px-5 py-2.5 rounded-full bg-[#f5b301] hover:bg-amber-500 text-white text-xs font-bold transition">
-            + Đăng ảnh chia sẻ ngay
-          </NuxtLink>
         </div>
       </div>
     </div>
 
-    <div v-else-if="isLoading || !hasFetched" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+    <div v-else-if="isLoading || !hasFetched" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
       <ProductsSkeleton />
     </div>
 
     <div
       v-else-if="!productsEmpty"
-      class="columns-2 md:columns-3 xl:columns-4 gap-3 sm:gap-4 lg:gap-5">
+      class="columns-2 md:columns-3 xl:columns-4 gap-3.5 sm:gap-4 lg:gap-5">
       <ProductCard :products="products" />
     </div>
 

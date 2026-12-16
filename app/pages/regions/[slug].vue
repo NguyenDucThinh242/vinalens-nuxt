@@ -47,14 +47,14 @@ onMounted(async () => {
         </NuxtLink>
         <NuxtLink
           :to="localePath(`/create?region=${encodeURIComponent(region.name)}`)"
-          class="px-4 py-2 rounded-full text-xs font-bold bg-[#8b1d1d] hover:bg-red-800 text-white transition">
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#e60023] hover:bg-[#cc001f] text-white transition-colors active:scale-95">
           + Đăng ảnh vùng này
         </NuxtLink>
       </div>
     </div>
 
-    <!-- Hero Split Card giống mẫu Đồng bằng sông Hồng -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+    <!-- Hero Split Card -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch vl-hero-enter">
       <div class="lg:col-span-7 rounded-[28px] overflow-hidden bg-neutral-100 dark:bg-neutral-900 min-h-[260px]">
         <img :src="region.heroImage" :alt="region.name" class="w-full h-full object-cover" />
       </div>

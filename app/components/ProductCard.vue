@@ -71,7 +71,7 @@ const copyLink = async (e: Event, product: any) => {
   <article
     v-for="product in products"
     :key="product.databaseId"
-    class="break-inside-avoid mb-4 sm:mb-5 relative group select-none">
+    class="break-inside-avoid mb-4 sm:mb-5 relative group select-none vl-card-lift">
     <NuxtLink
       :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
       class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111111]">
@@ -83,7 +83,7 @@ const copyLink = async (e: Event, product: any) => {
           :title="product.name"
           :src="getImages(product)[getSlideIndex(product.databaseId)]"
           :class="[
-            'w-full h-auto min-h-[168px] sm:min-h-[212px] object-cover block transition-transform duration-300 ease-out group-hover:scale-[1.02]',
+            'w-full h-auto min-h-[180px] sm:min-h-[224px] object-cover block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]',
             getEffectFilterClass(product.imageEffect),
           ]" />
 
@@ -140,14 +140,13 @@ const copyLink = async (e: Event, product: any) => {
           ]" />
       </div>
 
-      <div class="flex items-start justify-between gap-2 pt-2 px-1">
+      <div class="flex items-start justify-between gap-2 pt-2.5 px-0.5">
         <div class="min-w-0">
-          <h3 class="text-[13px] sm:text-[14px] font-medium text-neutral-900 dark:text-neutral-100 line-clamp-1 leading-snug">
+          <h3 class="text-[13.5px] sm:text-sm font-semibold text-[#111111] dark:text-neutral-100 line-clamp-1 leading-snug">
             {{ product.name }}
           </h3>
-          <p class="text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 flex items-center gap-1.5 truncate">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#e60023]/75 flex-shrink-0" aria-hidden="true"></span>
-            <span class="truncate">{{ product.province || product.location }}</span>
+          <p class="text-xs text-[#62625b] dark:text-neutral-400 mt-0.5 truncate">
+            {{ product.province || product.location }}
           </p>
         </div>
 
@@ -156,7 +155,7 @@ const copyLink = async (e: Event, product: any) => {
           @click="toggleMenu($event, product.databaseId)"
           aria-label="Tuỳ chọn bài ghim"
           title="Tuỳ chọn"
-          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]">
+          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-500 dark:text-neutral-400 hover:bg-[#efefef] dark:hover:bg-neutral-800 hover:text-[#111111] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]">
           <span aria-hidden="true" class="text-sm leading-none font-bold tracking-tighter">•••</span>
         </button>
       </div>

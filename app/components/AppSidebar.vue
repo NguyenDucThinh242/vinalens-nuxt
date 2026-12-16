@@ -39,6 +39,22 @@ const isActive = (path: string) => {
       </NuxtLink>
 
       <NuxtLink
+        :to="localePath('/brands')"
+        aria-label="Điểm đến du lịch và Doanh nghiệp"
+        title="Điểm đến & Doanh nghiệp đối tác"
+        :class="[
+          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+          isActive('/brands')
+            ? 'bg-white text-[#54713d] shadow-sm'
+            : 'text-white/90 hover:bg-white/15 hover:text-white',
+        ]">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+          <circle cx="12" cy="11" r="2.2" />
+        </svg>
+      </NuxtLink>
+
+      <NuxtLink
         :to="localePath('/lens')"
         aria-label="Bản đồ 6 vùng Việt Nam"
         title="Lens - Bản đồ 6 vùng Việt Nam"

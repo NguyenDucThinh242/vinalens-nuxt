@@ -33,8 +33,8 @@ useHead({
         </NuxtLink>
       </div>
       <button class="absolute top-5 right-5 group" title="Bỏ lưu" @click="removeFromList(product.databaseId)">
-        <div class="w-12 h-12 rounded-full flex justify-center items-center bg-alizarin-crimson-950/90 shadow-md">
-          <UIcon name="i-iconamoon-heart-fill" size="26" class="text-alizarin-crimson-500 group-hover:text-white transition pulse-heart" />
+        <div class="w-12 h-12 rounded-full flex justify-center items-center bg-[#54713d]/90 shadow-md">
+          <UIcon name="i-iconamoon-heart-fill" size="26" class="text-white group-hover:scale-110 transition pulse-heart" />
         </div>
       </button>
     </TransitionGroup>
@@ -42,8 +42,8 @@ useHead({
       v-else
       class="w-full flex flex-col items-center px-5 min-h-[calc(100vh-152px)] justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-neutral-100 via-white to-white dark:from-neutral-900 dark:via-black dark:to-black rounded-xl">
       <div
-        class="bg-alizarin-crimson-100 dark:bg-alizarin-crimson-950 rounded-full p-6 flex items-center shadow-2xl shadow-alizarin-crimson-300 dark:shadow-alizarin-crimson-950 justify-center">
-        <UIcon name="i-iconamoon-heart-fill" class="w-20 h-20 text-alizarin-crimson-400 dark:text-alizarin-crimson-700 pulse-heart" />
+        class="bg-[#54713d]/15 dark:bg-[#54713d]/30 rounded-full p-6 flex items-center shadow-2xl shadow-[#54713d]/20 justify-center">
+        <UIcon name="i-iconamoon-heart-fill" class="w-20 h-20 text-[#54713d] dark:text-[#8fb573] pulse-heart" />
       </div>
       <div class="font-extrabold text-3xl my-6">{{ $t('favorites.nothing_to_show_yet') }}</div>
       <div class="text-sm text-center mb-5 max-w-md">

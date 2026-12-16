@@ -102,7 +102,7 @@ img {
 }
 
 .selected {
-  @apply bg-red-600 lg:hover:bg-red-700 text-white dark:bg-alizarin-crimson-700 lg:hover:dark:bg-alizarin-crimson-800;
+  @apply bg-[#54713d] lg:hover:bg-[#435c30] text-white;
 }
 
 .slider-container {

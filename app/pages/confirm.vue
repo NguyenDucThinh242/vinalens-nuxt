@@ -19,7 +19,7 @@ watch(
 
 <template>
   <div class="min-h-[calc(100vh-140px)] flex flex-col items-center justify-center gap-4 p-6 text-center">
-    <UIcon name="i-svg-spinners-8-dots-rotate" size="36" class="text-alizarin-crimson-700" />
+    <UIcon name="i-svg-spinners-8-dots-rotate" size="36" class="text-[#54713d]" />
     <p class="text-sm font-semibold text-neutral-600 dark:text-neutral-300">Đang xác thực tài khoản VINALENS...</p>
   </div>
 </template>

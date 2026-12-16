@@ -172,7 +172,7 @@ const handleSignOut = async () => {
         </div>
         <NuxtLink
           :to="localePath('/create')"
-          class="px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
+          class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold transition">
           + Đăng ảnh mới
         </NuxtLink>
       </div>

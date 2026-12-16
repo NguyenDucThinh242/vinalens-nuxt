@@ -22,7 +22,7 @@ onMounted(async () => {
 <template>
   <div v-if="!region" class="max-w-3xl mx-auto p-8 text-center">
     <h1 class="text-2xl font-bold mb-3">Không tìm thấy vùng này</h1>
-    <NuxtLink :to="localePath('/lens')" class="text-red-700 font-semibold hover:underline">← Quay lại Bản đồ 6 vùng</NuxtLink>
+    <NuxtLink :to="localePath('/lens')" class="text-[#54713d] dark:text-[#8fb573] font-semibold hover:underline">← Quay lại Bản đồ 6 vùng</NuxtLink>
   </div>
 
   <div v-else class="max-w-screen-xl mx-auto px-4 lg:px-8 py-4 space-y-8">
@@ -47,7 +47,7 @@ onMounted(async () => {
         </NuxtLink>
         <NuxtLink
           :to="localePath(`/create?region=${encodeURIComponent(region.name)}`)"
-          class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#e60023] hover:bg-[#cc001f] text-white transition-colors active:scale-95">
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#54713d] hover:bg-[#435c30] text-white transition-colors active:scale-95">
           + Đăng ảnh vùng này
         </NuxtLink>
       </div>
@@ -62,7 +62,7 @@ onMounted(async () => {
         <h2 class="text-xl font-bold text-neutral-900 dark:text-white mb-3">{{ region.heritageTitle }}</h2>
         <ul class="space-y-2.5 text-sm text-neutral-600 dark:text-neutral-300">
           <li v-for="(pt, idx) in region.heritagePoints" :key="idx" class="flex items-start gap-2.5">
-            <span class="w-2 h-2 rounded-full bg-red-700 mt-2 flex-shrink-0"></span>
+            <span class="w-2 h-2 rounded-full bg-[#54713d] mt-2 flex-shrink-0"></span>
             <span>{{ pt }}</span>
           </li>
         </ul>
@@ -93,7 +93,7 @@ onMounted(async () => {
     <section v-if="regionPosts.length">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-xl font-bold text-neutral-900 dark:text-white">Ghim khám phá tại {{ region.name }}</h2>
-        <NuxtLink :to="localePath(`/?category=${encodeURIComponent(region.name)}`)" class="text-xs font-bold text-red-700 dark:text-red-400 hover:underline">
+        <NuxtLink :to="localePath(`/?category=${encodeURIComponent(region.name)}`)" class="text-xs font-bold text-[#54713d] dark:text-[#8fb573] hover:underline">
           Lọc trên trang chủ →
         </NuxtLink>
       </div>

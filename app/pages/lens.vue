@@ -99,7 +99,7 @@ const heroImage = computed(
       <div class="lg:col-span-5 rounded-[28px] bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 p-5 flex flex-col justify-between shadow-sm">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-800 dark:text-red-400">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#54713d] dark:text-[#8fb573]">
               <UIcon name="i-iconamoon-location-pin-fill" size="16" />
               <span>BẢN ĐỒ 34 TỈNH / THÀNH</span>
             </div>
@@ -147,7 +147,7 @@ const heroImage = computed(
               :class="[
                 'px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95',
                 selectedProvinceSlug === prov.slug
-                  ? 'bg-[#8b1d1d] text-white shadow-sm'
+                  ? 'bg-[#54713d] text-white shadow-sm'
                   : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700',
               ]">
               {{ prov.name }}
@@ -224,7 +224,7 @@ const heroImage = computed(
               </NuxtLink>
               <NuxtLink
                 :to="localePath(`/provinces/${currentProvince.slug}`)"
-                class="px-4 py-2 rounded-full bg-[#8b1d1d] hover:bg-red-700 text-white text-xs font-bold transition flex items-center gap-1">
+                class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold transition flex items-center gap-1">
                 <span>Hướng dẫn du lịch {{ currentProvince.name }}</span>
                 <span aria-hidden="true">→</span>
               </NuxtLink>

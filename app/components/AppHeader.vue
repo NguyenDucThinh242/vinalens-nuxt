@@ -64,16 +64,17 @@ onClickOutside(onClickOutsideRef, () => {
     <NuxtLink
       aria-label="VINALENS Trang chủ"
       :to="localePath('/')"
-      class="flex items-center gap-2 flex-shrink-0 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023] rounded-full">
+      class="flex items-center flex-shrink-0 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] rounded-full sm:bg-[#54713d] sm:dark:bg-transparent sm:px-3 sm:py-1">
       <img
         src="/logo-icon.png"
         alt="VINALENS"
-        width="40"
-        height="40"
-        class="h-9 w-9 sm:h-10 sm:w-10 object-cover rounded-full border border-neutral-200 dark:border-neutral-700 bg-white" />
-      <span class="hidden sm:inline font-black tracking-tight text-[17px] text-neutral-900 dark:text-white">
-        VINA<span class="text-[#e60023]">LENS</span>
-      </span>
+        width="38"
+        height="38"
+        class="sm:hidden h-9 w-9 object-contain" />
+      <img
+        src="/logo-full.png"
+        alt="VINALENS"
+        class="hidden sm:block h-8 lg:h-9 w-auto object-contain" />
     </NuxtLink>
 
     <div class="flex flex-1 min-w-0">
@@ -128,7 +129,7 @@ onClickOutside(onClickOutsideRef, () => {
       <NuxtLink
         v-else
         :to="localePath('/login')"
-        class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-[#e60023] hover:bg-[#cc001f] text-white font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023] focus-visible:ring-offset-2">
+        class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2">
         Đăng nhập
       </NuxtLink>
     </div>

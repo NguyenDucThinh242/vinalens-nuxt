@@ -37,7 +37,7 @@ const topics = [
     <section>
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-2xl font-black">6 Vùng Du lịch Việt Nam</h2>
-        <NuxtLink :to="localePath('/lens')" class="text-sm font-bold text-red-700 dark:text-red-400 hover:underline">
+        <NuxtLink :to="localePath('/lens')" class="text-sm font-bold text-[#54713d] dark:text-[#8fb573] hover:underline">
           Mở Bản đồ tương tác →
         </NuxtLink>
       </div>

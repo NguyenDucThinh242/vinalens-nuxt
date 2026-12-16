@@ -111,7 +111,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           type="button"
           @click="setTab(tab.key)"
           :class="[
-            'px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold text-xs sm:text-sm whitespace-nowrap transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]',
+            'px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold text-xs sm:text-sm whitespace-nowrap transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d]',
             activeTabKey === tab.key && !activeRegionOrProvince
               ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111]'
               : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 hover:text-neutral-900 dark:hover:text-white',
@@ -121,7 +121,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 
         <div
           v-if="activeRegionOrProvince"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#e60023] text-white text-xs font-bold whitespace-nowrap max-w-full">
+          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#54713d] text-white text-xs font-bold whitespace-nowrap max-w-full">
           <span class="truncate">{{ activeRegionOrProvince }}</span>
           <button type="button" @click="clearFilter" class="hover:opacity-75 ml-0.5 flex-shrink-0" aria-label="Xoá lọc">✕</button>
         </div>
@@ -138,72 +138,57 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
     </div>
 
-    <!-- Tab About Us (Taste Skill editorial split) -->
+    <!-- Tab About Us (Official VINALENS Hero Banner Format) -->
     <div v-if="activeTabKey === 'about-us'" class="max-w-5xl mx-auto py-4 vl-hero-enter">
-      <div class="rounded-[32px] bg-[#fbfbf9] dark:bg-[#1a1a1a] border border-[#e5e5e0] dark:border-white/[0.08] p-6 sm:p-8 lg:p-12 space-y-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div class="lg:col-span-7 space-y-4">
-            <div class="flex items-center gap-3">
-              <img
-                src="/logo-icon.png"
-                alt="VINALENS"
-                width="48"
-                height="48"
-                class="w-12 h-12 rounded-full object-cover border border-[#dadad3] dark:border-neutral-700 bg-white flex-shrink-0" />
-              <span class="text-xs font-semibold uppercase tracking-widest text-[#62625b] dark:text-neutral-400">
-                240 Ảnh 720p–4K · 6 Vùng · 34 Tỉnh Thành
-              </span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#111111] dark:text-white leading-[1.15]">
+      <div class="rounded-[28px] sm:rounded-[32px] bg-[#fbfbf9] dark:bg-[#1a1a1a] border border-[#e5e5e0] dark:border-white/[0.08] p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
+        <div class="overflow-hidden rounded-2xl sm:rounded-[24px] bg-[#54713d] shadow-md">
+          <img
+            src="/about-banner.jpg"
+            alt="VINALENS - Local Stories, Through A Brand Lens"
+            class="w-full h-auto aspect-[16/9] object-cover block" />
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 px-1">
+          <div class="space-y-2.5 max-w-2xl">
+            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#54713d] dark:text-[#8fb573]">
+              240 Ảnh 720p–4K · 6 Vùng · 34 Tỉnh Thành
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] dark:text-white leading-tight">
               Khám phá du lịch và văn hoá Việt Nam qua từng khung hình thật.
             </h1>
-            <p class="text-base text-[#33332e] dark:text-neutral-300 leading-relaxed max-w-xl">
+            <p class="text-sm sm:text-base text-[#33332e] dark:text-neutral-300 leading-relaxed">
               VINALENS lưu giữ bản đồ 34 tỉnh thành sau sáp nhập, 180 góc ảnh cảnh đẹp và 60 lễ hội đặc sắc 6 vùng miền theo bố cục ghim ảnh trực quan.
             </p>
-            <div class="flex flex-wrap gap-3 pt-2">
-              <NuxtLink
-                :to="localePath('/lens')"
-                class="px-5 py-2.5 rounded-full bg-[#e60023] hover:bg-[#cc001f] text-white text-sm font-bold transition-colors active:scale-95">
-                Mở bản đồ 6 vùng
-              </NuxtLink>
-              <NuxtLink
-                :to="localePath('/create')"
-                class="px-5 py-2.5 rounded-full bg-[#e5e5e0] hover:bg-[#dadad3] dark:bg-neutral-800 dark:hover:bg-neutral-700 text-[#111111] dark:text-white text-sm font-bold transition-colors active:scale-95">
-                Đăng ảnh chia sẻ
-              </NuxtLink>
-            </div>
           </div>
-
-          <div class="lg:col-span-5 grid grid-cols-2 gap-3">
-            <div class="overflow-hidden rounded-2xl aspect-[3/4] bg-[#f6f6f3] dark:bg-neutral-900">
-              <img src="/images/provinces/tuyen-quang-02.jpg" alt="Hẻm Tu Sản Đồng Văn" class="w-full h-full object-cover" />
-            </div>
-            <div class="grid gap-3">
-              <div class="overflow-hidden rounded-2xl aspect-[4/3] bg-[#f6f6f3] dark:bg-neutral-900">
-                <img src="/images/provinces/hue-01.jpg" alt="Cố đô Huế" class="w-full h-full object-cover" />
-              </div>
-              <div class="overflow-hidden rounded-2xl aspect-[4/3] bg-[#f6f6f3] dark:bg-neutral-900">
-                <img src="/images/festivals/nam-trung-bo-tay-nguyen-01.jpg" alt="Lễ hội pháo hoa Đà Nẵng" class="w-full h-full object-cover" />
-              </div>
-            </div>
+          <div class="flex flex-wrap gap-3 flex-shrink-0">
+            <NuxtLink
+              :to="localePath('/lens')"
+              class="px-5 py-2.5 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-sm font-bold transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2">
+              Mở bản đồ 6 vùng
+            </NuxtLink>
+            <NuxtLink
+              :to="localePath('/create')"
+              class="px-5 py-2.5 rounded-full bg-[#e5e5e0] hover:bg-[#dadad3] dark:bg-neutral-800 dark:hover:bg-neutral-700 text-[#111111] dark:text-white text-sm font-bold transition-colors active:scale-95">
+              Đăng ảnh chia sẻ
+            </NuxtLink>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[#e5e5e0] dark:border-white/[0.08]">
           <div class="rounded-2xl bg-white dark:bg-[#111111] p-5 border border-[#e5e5e0] dark:border-white/[0.08]">
-            <div class="text-base font-bold text-[#111111] dark:text-white mb-1.5">Bản đồ 34 tỉnh tương tác</div>
+            <div class="text-base font-bold text-[#54713d] dark:text-[#8fb573] mb-1.5">Bản đồ 34 tỉnh tương tác</div>
             <p class="text-sm leading-relaxed text-[#62625b] dark:text-neutral-400">
               Bấm trực tiếp từng tỉnh để xem bộ ảnh thật, thời điểm đẹp nhất, khí hậu và cách di chuyển.
             </p>
           </div>
           <div class="rounded-2xl bg-white dark:bg-[#111111] p-5 border border-[#e5e5e0] dark:border-white/[0.08]">
-            <div class="text-base font-bold text-[#111111] dark:text-white mb-1.5">Bộ sưu tập &amp; Ghi chú</div>
+            <div class="text-base font-bold text-[#54713d] dark:text-[#8fb573] mb-1.5">Bộ sưu tập &amp; Ghi chú</div>
             <p class="text-sm leading-relaxed text-[#62625b] dark:text-neutral-400">
               Lưu lại các điểm đến yêu thích, tự đăng nhiều ảnh và tuỳ chỉnh bộ lọc màu sắc riêng.
             </p>
           </div>
           <div class="rounded-2xl bg-white dark:bg-[#111111] p-5 border border-[#e5e5e0] dark:border-white/[0.08]">
-            <div class="text-base font-bold text-[#111111] dark:text-white mb-1.5">60 Lễ hội 6 vùng miền</div>
+            <div class="text-base font-bold text-[#54713d] dark:text-[#8fb573] mb-1.5">60 Lễ hội 6 vùng miền</div>
             <p class="text-sm leading-relaxed text-[#62625b] dark:text-neutral-400">
               Cập nhật những mùa lễ hội, làng nghề và sự kiện văn hoá đặc sắc dọc khắp dải đất Việt.
             </p>

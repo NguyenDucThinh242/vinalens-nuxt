@@ -354,7 +354,7 @@ const handleSubmit = async () => {
           <button
             type="submit"
             :disabled="submitting"
-            class="w-full h-12 rounded-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-bold text-sm transition active:scale-[0.99]">
+            class="w-full h-12 rounded-full bg-[#54713d] hover:bg-[#435c30] disabled:opacity-60 text-white font-bold text-sm transition active:scale-[0.99]">
             {{ submitting ? 'Đang lưu...' : editId ? 'Cập nhật bài ghim' : 'Đăng bài lên VINALENS' }}
           </button>
         </div>

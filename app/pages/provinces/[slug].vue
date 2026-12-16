@@ -22,7 +22,7 @@ onMounted(async () => {
 <template>
   <div v-if="!found" class="max-w-3xl mx-auto p-8 text-center">
     <h1 class="text-2xl font-bold mb-3">Không tìm thấy thông tin tỉnh thành này</h1>
-    <NuxtLink :to="localePath('/lens')" class="text-red-700 font-semibold hover:underline">← Quay lại Bản đồ 6 vùng</NuxtLink>
+    <NuxtLink :to="localePath('/lens')" class="text-[#54713d] dark:text-[#8fb573] font-semibold hover:underline">← Quay lại Bản đồ 6 vùng</NuxtLink>
   </div>
 
   <div v-else class="max-w-screen-xl mx-auto px-4 lg:px-8 py-4 space-y-8">
@@ -46,7 +46,7 @@ onMounted(async () => {
         <div class="flex flex-wrap gap-2.5">
           <NuxtLink
             :to="localePath(`/create?province=${encodeURIComponent(found.province.name)}&region=${encodeURIComponent(found.region.name)}`)"
-            class="px-5 py-2.5 rounded-full bg-[#e60023] hover:bg-[#cc001f] text-white text-xs sm:text-sm font-bold transition-colors active:scale-95">
+            class="px-5 py-2.5 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs sm:text-sm font-bold transition-colors active:scale-95">
             + Đăng ảnh cho {{ found.province.name }}
           </NuxtLink>
           <NuxtLink
@@ -125,7 +125,7 @@ onMounted(async () => {
         <h2 class="text-xl font-bold text-neutral-900 dark:text-white">Ghim ảnh tại {{ found.province.name }}</h2>
         <NuxtLink
           :to="localePath(`/create?province=${encodeURIComponent(found.province.name)}&region=${encodeURIComponent(found.region.name)}`)"
-          class="text-xs font-bold text-red-700 dark:text-red-400 hover:underline">
+          class="text-xs font-bold text-[#54713d] dark:text-[#8fb573] hover:underline">
           + Tự đăng ảnh mới
         </NuxtLink>
       </div>
@@ -134,7 +134,7 @@ onMounted(async () => {
       </div>
       <div v-else class="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center text-sm text-neutral-500">
         Chưa có bài ghim nào riêng cho {{ found.province.name }}. Bạn có thể bấm
-        <NuxtLink :to="localePath(`/create?province=${encodeURIComponent(found.province.name)}&region=${encodeURIComponent(found.region.name)}`)" class="font-bold text-red-700 dark:text-red-400 underline">
+        <NuxtLink :to="localePath(`/create?province=${encodeURIComponent(found.province.name)}&region=${encodeURIComponent(found.region.name)}`)" class="font-bold text-[#54713d] dark:text-[#8fb573] underline">
           Đăng ảnh cho {{ found.province.name }}
         </NuxtLink>
         để tự thêm ảnh bạn kiếm được!

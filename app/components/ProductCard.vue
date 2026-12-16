@@ -74,7 +74,7 @@ const copyLink = async (e: Event, product: any) => {
     class="break-inside-avoid mb-4 sm:mb-5 relative group select-none vl-card-lift">
     <NuxtLink
       :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
-      class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111111]">
+      class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111111]">
       <div
         class="relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-[#1c1c1c]">
         <img
@@ -97,7 +97,7 @@ const copyLink = async (e: Event, product: any) => {
             'absolute top-2 right-2 sm:top-2.5 sm:right-2.5 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
             isSaved(product.databaseId)
               ? 'bg-[#262622] text-white opacity-100'
-              : 'bg-[#e60023] hover:bg-[#cc001f] text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',
+              : 'bg-[#54713d] hover:bg-[#435c30] text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',
           ]">
           {{ isSaved(product.databaseId) ? 'Đã lưu' : 'Lưu' }}
         </button>
@@ -155,7 +155,7 @@ const copyLink = async (e: Event, product: any) => {
           @click="toggleMenu($event, product.databaseId)"
           aria-label="Tuỳ chọn bài ghim"
           title="Tuỳ chọn"
-          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-500 dark:text-neutral-400 hover:bg-[#efefef] dark:hover:bg-neutral-800 hover:text-[#111111] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]">
+          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-500 dark:text-neutral-400 hover:bg-[#efefef] dark:hover:bg-neutral-800 hover:text-[#111111] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d]">
           <span aria-hidden="true" class="text-sm leading-none font-bold tracking-tighter">•••</span>
         </button>
       </div>

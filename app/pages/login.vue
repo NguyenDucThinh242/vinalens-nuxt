@@ -86,9 +86,9 @@ const handleSubmit = async () => {
   <div class="min-h-[calc(100vh-140px)] flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-[32px] bg-white dark:bg-neutral-900 border border-black/10 dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.08)] p-6 lg:p-8">
       <div class="flex flex-col items-center text-center mb-6">
-        <img src="/logo-icon.png" alt="VINALENS" class="w-16 h-16 object-cover rounded-full mb-3 shadow border border-neutral-200 dark:border-neutral-700 bg-white" />
+        <img src="/logo-icon.png" alt="VINALENS" class="w-16 h-16 object-contain mb-3" />
         <h1 class="text-2xl font-black tracking-tight">
-          Chào mừng đến <span class="text-alizarin-crimson-700">VINALENS</span>
+          Chào mừng đến <span class="text-[#54713d] dark:text-[#8fb573]">VINALENS</span>
         </h1>
         <p class="text-sm text-[#5f5f5f] dark:text-[#a3a3a3] mt-1">
           Đăng nhập để lưu địa điểm yêu thích và chia sẻ khoảnh khắc Việt Nam
@@ -123,7 +123,7 @@ const handleSubmit = async () => {
             v-model="displayName"
             type="text"
             placeholder="Ví dụ: Minh Anh"
-            class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none focus:ring-2 focus:ring-alizarin-crimson-600 text-sm" />
+            class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none focus:ring-2 focus:ring-[#54713d] text-sm" />
         </div>
 
         <div>
@@ -134,7 +134,7 @@ const handleSubmit = async () => {
             required
             autocomplete="email"
             placeholder="you@example.com"
-            class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none focus:ring-2 focus:ring-alizarin-crimson-600 text-sm" />
+            class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none focus:ring-2 focus:ring-[#54713d] text-sm" />
         </div>
 
         <div v-if="mode !== 'magic'">
@@ -146,7 +146,7 @@ const handleSubmit = async () => {
             minlength="6"
             autocomplete="current-password"
             placeholder="Tối thiểu 6 ký tự"
-            class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none focus:ring-2 focus:ring-alizarin-crimson-600 text-sm" />
+            class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none focus:ring-2 focus:ring-[#54713d] text-sm" />
         </div>
 
         <div v-if="errorMsg" class="p-3 rounded-2xl bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 text-xs font-medium">
@@ -159,7 +159,7 @@ const handleSubmit = async () => {
         <button
           type="submit"
           :disabled="loading"
-          class="w-full h-12 rounded-full bg-alizarin-crimson-700 hover:bg-alizarin-crimson-600 disabled:opacity-60 text-white font-bold text-sm transition active:scale-[0.99] flex items-center justify-center gap-2">
+          class="w-full h-12 rounded-full bg-[#54713d] hover:bg-[#435c30] disabled:opacity-60 text-white font-bold text-sm transition active:scale-[0.99] flex items-center justify-center gap-2">
           <UIcon v-if="loading" name="i-svg-spinners-90-ring-with-bg" size="20" />
           <span v-else>
             {{ mode === 'login' ? 'Đăng nhập' : mode === 'register' ? 'Tạo tài khoản' : 'Gửi Magic Link' }}

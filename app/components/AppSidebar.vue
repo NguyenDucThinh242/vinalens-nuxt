@@ -21,17 +21,17 @@ const isActive = (path: string) => {
 <template>
   <aside
     aria-label="Điều hướng chính"
-    class="fixed md:sticky bottom-0 md:top-0 left-0 right-0 md:right-auto z-40 w-full md:w-[72px] min-h-[60px] pb-[env(safe-area-inset-bottom)] md:pb-5 md:h-screen bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md text-neutral-700 dark:text-neutral-300 border-t md:border-t-0 md:border-r border-neutral-200/80 dark:border-white/[0.08] flex md:flex-col items-center justify-around md:justify-between py-1.5 md:py-5 px-2 flex-shrink-0 transition-colors">
+    class="fixed md:sticky bottom-0 md:top-0 left-0 right-0 md:right-auto z-40 w-full md:w-[72px] min-h-[60px] pb-[env(safe-area-inset-bottom)] md:pb-5 md:h-screen bg-[#54713d] dark:bg-[#3f572c] text-white border-t md:border-t-0 md:border-r border-[#435c30] dark:border-[#2f4220] flex md:flex-col items-center justify-around md:justify-between py-1.5 md:py-5 px-2 flex-shrink-0 transition-colors">
     <div class="flex md:flex-col items-center justify-around md:justify-start w-full md:w-auto gap-1 md:gap-3">
       <NuxtLink
         :to="localePath('/')"
         aria-label="Trang chủ"
         title="Trang chủ"
         :class="[
-          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]',
+          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/')
-            ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-sm'
-            : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white',
+            ? 'bg-white text-[#54713d] shadow-sm'
+            : 'text-white/90 hover:bg-white/15 hover:text-white',
         ]">
         <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" aria-hidden="true">
           <path d="M12 3 3 10.5V20a1 1 0 0 0 1 1h5v-6h6v6h5a1 1 0 0 0 1-1v-9.5L12 3z" />
@@ -43,10 +43,10 @@ const isActive = (path: string) => {
         aria-label="Bản đồ 6 vùng Việt Nam"
         title="Lens - Bản đồ 6 vùng Việt Nam"
         :class="[
-          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]',
+          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/lens') || isActive('/regions') || isActive('/provinces')
-            ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-sm'
-            : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white',
+            ? 'bg-white text-[#54713d] shadow-sm'
+            : 'text-white/90 hover:bg-white/15 hover:text-white',
         ]">
         <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
@@ -60,10 +60,10 @@ const isActive = (path: string) => {
         aria-label="Đăng ảnh mới"
         title="Đăng ảnh & Quản lý bài"
         :class="[
-          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]',
+          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/create')
-            ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-sm'
-            : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white',
+            ? 'bg-white text-[#54713d] shadow-sm'
+            : 'text-white/90 hover:bg-white/15 hover:text-white',
         ]">
         <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -76,10 +76,10 @@ const isActive = (path: string) => {
         aria-label="Địa điểm đã lưu"
         title="Đã lưu"
         :class="[
-          'relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]',
+          'relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/favorites')
-            ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-sm'
-            : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white',
+            ? 'bg-white text-[#54713d] shadow-sm'
+            : 'text-white/90 hover:bg-white/15 hover:text-white',
         ]">
         <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -87,7 +87,7 @@ const isActive = (path: string) => {
         </svg>
         <span
           v-if="wishlist.length"
-          class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-[#e60023] ring-2 ring-white dark:ring-[#111111]"></span>
+          class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-[#fbe454] ring-2 ring-[#54713d] dark:ring-[#3f572c]"></span>
       </NuxtLink>
 
       <NuxtLink
@@ -95,10 +95,10 @@ const isActive = (path: string) => {
         aria-label="Chủ đề và vùng miền"
         title="Chủ đề & Vùng miền"
         :class="[
-          'hidden sm:flex w-10 h-10 sm:w-11 sm:h-11 rounded-2xl items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]',
+          'hidden sm:flex w-10 h-10 sm:w-11 sm:h-11 rounded-2xl items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/categories')
-            ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-sm'
-            : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white',
+            ? 'bg-white text-[#54713d] shadow-sm'
+            : 'text-white/90 hover:bg-white/15 hover:text-white',
         ]">
         <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -115,7 +115,7 @@ const isActive = (path: string) => {
         @click="toggleDark"
         :aria-label="isDark ? 'Chuyển sang Giao diện Sáng' : 'Chuyển sang Dark Mode'"
         :title="isDark ? 'Chuyển sang Giao diện Sáng' : 'Chuyển sang Dark Mode'"
-        class="w-10 h-10 rounded-2xl flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]">
+        class="w-10 h-10 rounded-2xl flex items-center justify-center text-white/90 hover:bg-white/15 hover:text-white transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
         <UIcon :name="isDark ? 'i-iconamoon-mode-light-fill' : 'i-iconamoon-mode-dark-fill'" size="20" aria-hidden="true" />
       </button>
 
@@ -124,10 +124,10 @@ const isActive = (path: string) => {
         aria-label="Quản lý bài đăng và cài đặt"
         title="Quản lý bài đăng & Cài đặt"
         :class="[
-          'w-10 h-10 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e60023]',
+          'w-10 h-10 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/settings')
-            ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-sm'
-            : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white',
+            ? 'bg-white text-[#54713d] shadow-sm'
+            : 'text-white/90 hover:bg-white/15 hover:text-white',
         ]">
         <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />

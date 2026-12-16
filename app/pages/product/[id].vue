@@ -134,7 +134,7 @@ const goBack = () => {
                 @click="activeImageIdx = idx"
                 :class="[
                   'w-14 h-14 rounded-xl overflow-hidden border-2 transition flex-shrink-0',
-                  activeImageIdx === idx ? 'border-[#e60023]' : 'border-transparent opacity-70 hover:opacity-100',
+                  activeImageIdx === idx ? 'border-[#54713d]' : 'border-transparent opacity-70 hover:opacity-100',
                 ]">
                 <img :src="img" :class="['w-full h-full object-cover', getEffectFilterClass(product.imageEffect)]" />
               </button>
@@ -156,7 +156,7 @@ const goBack = () => {
                     :class="[
                       'h-10 px-3 rounded-full flex items-center gap-1.5 text-sm font-bold transition active:scale-95',
                       liked
-                        ? 'bg-rose-50 text-[#e60023] dark:bg-rose-950/50'
+                        ? 'bg-[#54713d]/10 text-[#54713d] dark:bg-[#54713d]/25 dark:text-[#8fb573]'
                         : 'hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200',
                     ]">
                     <UIcon :name="liked ? 'i-iconamoon-heart-fill' : 'i-iconamoon-heart'" size="20" />
@@ -185,7 +185,7 @@ const goBack = () => {
                   @click="handleToggleSave"
                   :class="[
                     'h-11 px-5 rounded-full font-bold text-white text-sm flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm',
-                    isSaved ? 'bg-[#262622] dark:bg-white dark:text-neutral-900' : 'bg-[#e60023] hover:bg-[#cc001f]',
+                    isSaved ? 'bg-[#262622] dark:bg-white dark:text-neutral-900' : 'bg-[#54713d] hover:bg-[#435c30]',
                   ]">
                   <span>{{ isSaved ? 'Đã lưu' : 'Lưu' }}</span>
                 </button>
@@ -230,7 +230,7 @@ const goBack = () => {
                   <span class="font-bold text-[#53713a] dark:text-[#a3c585]">{{ provinceMeta.region.name }}</span>
                   <NuxtLink
                     :to="localePath(`/provinces/${provinceMeta.province.slug}`)"
-                    class="font-bold text-[#e60023] dark:text-rose-400 hover:underline">
+                    class="font-bold text-[#54713d] dark:text-[#8fb573] hover:underline">
                     Cẩm nang {{ provinceMeta.province.name }} →
                   </NuxtLink>
                 </div>
@@ -285,7 +285,7 @@ const goBack = () => {
                   class="flex-1 h-10 px-4 rounded-full bg-[#efefef] dark:bg-neutral-800 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#53713a]" />
                 <button
                   type="submit"
-                  class="h-10 px-4 rounded-full bg-[#e60023] hover:bg-[#cc001f] text-white text-xs font-bold transition active:scale-95">
+                  class="h-10 px-4 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold transition active:scale-95">
                   Gửi
                 </button>
               </form>

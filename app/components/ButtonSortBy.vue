@@ -66,7 +66,7 @@ onClickOutside(dropdownRef, () => (isDropdownVisible.value = false));
       aria-haspopup="menu"
       aria-label="Sắp xếp bài ghim"
       title="Sắp xếp bài ghim"
-      class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53713a]"
+      class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d]"
       :class="{
         'bg-[#111111] text-white hover:bg-black dark:bg-white dark:text-[#111111] hover:dark:bg-neutral-200': isDropdownVisible,
         'bg-[#efefef] text-neutral-800 hover:bg-[#e2e2df] dark:bg-[#1e1e1e] dark:text-neutral-200 hover:dark:bg-[#2a2a2a]': !isDropdownVisible,
@@ -86,9 +86,9 @@ onClickOutside(dropdownRef, () => (isDropdownVisible.value = false));
             role="menuitemradio"
             :aria-checked="selectedSort === option.value"
             @click="setSort(option.value)"
-            class="w-full text-left rounded-xl px-3 py-2.5 transition-colors hover:bg-[#f0f0ec] hover:dark:bg-[#3c3c3c] flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53713a]">
+            class="w-full text-left rounded-xl px-3 py-2.5 transition-colors hover:bg-[#f0f0ec] hover:dark:bg-[#3c3c3c] flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d]">
             <span class="truncate">{{ option.label }}</span>
-            <UIcon v-if="selectedSort === option.value" name="i-iconamoon-check-circle-1-fill" size="18" class="flex-shrink-0 text-[#e60023]" aria-hidden="true" />
+            <UIcon v-if="selectedSort === option.value" name="i-iconamoon-check-circle-1-fill" size="18" class="flex-shrink-0 text-[#54713d] dark:text-[#8fb573]" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -100,6 +100,25 @@ onMounted(async () => {
       </div>
     </div>
 
+    <!-- Bộ sưu tập ảnh của tỉnh -->
+    <section v-if="found.province.galleryImages?.length">
+      <h2 class="text-xl font-bold text-neutral-900 dark:text-white mb-3">
+        Khoảnh khắc đẹp tại {{ found.province.name }}
+      </h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <div
+          v-for="(img, idx) in found.province.galleryImages"
+          :key="img"
+          class="overflow-hidden rounded-2xl aspect-[4/3] bg-neutral-100 dark:bg-neutral-900">
+          <img
+            :src="img"
+            :alt="`${found.province.name} ${idx + 1}`"
+            loading="lazy"
+            class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+        </div>
+      </div>
+    </section>
+
     <!-- Ghim Pinterest của tỉnh này -->
     <section>
       <div class="flex items-center justify-between mb-4">

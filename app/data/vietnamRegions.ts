@@ -2,6 +2,7 @@ export interface ProvinceInfo {
   name: string;
   slug: string;
   image: string;
+  galleryImages: string[];
   tagline: string;
   bestTime: string;
   climate: string;
@@ -43,17 +44,21 @@ const p = (
   transport: string,
   about: string,
   highlights: Array<{ name: string; desc: string }>
-): ProvinceInfo => ({
-  name,
-  slug: slugifyVi(name),
-  image,
-  tagline,
-  bestTime,
-  climate,
-  transport,
-  about,
-  highlights,
-});
+): ProvinceInfo => {
+  const slug = slugifyVi(name);
+  return {
+    name,
+    slug,
+    image,
+    galleryImages: [1, 2, 3, 4, 5].map((n) => `/images/provinces/${slug}-0${n}.jpg`),
+    tagline,
+    bestTime,
+    climate,
+    transport,
+    about,
+    highlights,
+  };
+};
 
 export const VIETNAM_REGIONS: RegionInfo[] = [
   {

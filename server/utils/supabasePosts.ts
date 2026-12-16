@@ -95,10 +95,18 @@ export async function fetchVinaPostsFromDb(
       userId: null,
     }));
 
-    let baseList = !error && data && data.length > 0 ? data.map(mapDbPost) : fallbackList;
+    const cleanDbRows =
+      !error && data && data.length > 0
+        ? data.filter(
+            (row: any) =>
+              !(row.user_id == null && typeof row.image_url === 'string' && row.image_url.endsWith('.svg'))
+          )
+        : [];
 
-    // Nếu Supabase mới chỉ có 10 bài khởi tạo cũ, bổ sung thêm đủ 34 tỉnh/thành từ bộ ảnh thật
-    if (baseList.length < 20) {
+    let baseList = cleanDbRows.length > 0 ? cleanDbRows.map(mapDbPost) : fallbackList;
+
+    // Nếu Supabase chưa nạp đủ 34 tỉnh/thành, tự bổ sung thêm các tỉnh còn thiếu từ bộ ảnh thật
+    if (baseList.length < 34) {
       const existingProvs = new Set(baseList.map((p) => normalizeVi(p.province || p.location)));
       const extras = fallbackList.filter((p) => !existingProvs.has(normalizeVi(p.province || p.location)));
       baseList = [...baseList, ...extras];

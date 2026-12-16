@@ -20,7 +20,7 @@ const province = ref(route.query.province?.toString() || 'Hà Nội');
 const region = ref(route.query.region?.toString() || 'Đồng bằng sông Hồng');
 const category = ref<'for-you' | 'van-hoa' | 'su-kien'>('for-you');
 const imageEffect = ref('none');
-const images = ref<string[]>(['/images/ha-giang.svg']);
+const images = ref<string[]>(['/images/provinces/tuyen-quang-02.jpg']);
 const urlInput = ref('');
 const description = ref('');
 const activePreviewIndex = ref(0);
@@ -139,7 +139,7 @@ const handleSubmit = async () => {
 
   submitting.value = true;
   try {
-    const coverImage = images.value[0] || '/images/ha-giang.svg';
+    const coverImage = images.value[0] || '/images/provinces/tuyen-quang-02.jpg';
     const authorName =
       (user.value as any)?.user_metadata?.display_name ||
       session.value?.user?.user_metadata?.display_name ||
@@ -222,7 +222,7 @@ const handleSubmit = async () => {
         <div class="lg:col-span-5 space-y-4">
           <div class="relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 aspect-[3/4]">
             <img
-              :src="images[activePreviewIndex] || '/images/ha-giang.svg'"
+              :src="images[activePreviewIndex] || '/images/provinces/tuyen-quang-02.jpg'"
               alt="Xem trước"
               :class="['w-full h-full object-cover transition-all duration-300', getEffectFilterClass(imageEffect)]" />
             <span v-if="images.length > 1" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-xs font-bold">

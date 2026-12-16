@@ -128,6 +128,12 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
 
       <div v-if="activeTabKey !== 'about-us'" class="flex items-center gap-2">
+        <NuxtLink
+          :to="localePath('/lens')"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#f6f6f3] hover:bg-[#e5e5e0] dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-bold text-[#33332e] dark:text-neutral-200 transition">
+          <span>Bản đồ 6 vùng</span>
+          <span aria-hidden="true">→</span>
+        </NuxtLink>
         <ButtonSortBy />
       </div>
     </div>
@@ -151,6 +157,12 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
               Local Stories Through A Travel Lens — Nền tảng lưu giữ và chia sẻ khoảnh khắc 6 vùng, 34 tỉnh thành Việt Nam theo phong cách ghim ảnh trực quan.
             </p>
           </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <img src="/images/provinces/tuyen-quang-02.jpg" alt="Sông Nho Quế" class="w-full h-28 sm:h-36 object-cover rounded-2xl" />
+          <img src="/images/provinces/hue-01.jpg" alt="Cố đô Huế" class="w-full h-28 sm:h-36 object-cover rounded-2xl" />
+          <img src="/images/provinces/an-giang-01.jpg" alt="Phú Quốc" class="w-full h-28 sm:h-36 object-cover rounded-2xl" />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">

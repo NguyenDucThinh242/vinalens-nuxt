@@ -18,6 +18,28 @@ function normalizeVi(input: string): string {
     .trim();
 }
 
+const LEGACY_SVG_MAP: Record<string, string> = {
+  '/images/ha-giang.svg': '/images/provinces/tuyen-quang-02.jpg',
+  '/images/hoi-an.svg': '/images/provinces/da-nang-02.jpg',
+  '/images/mu-cang-chai.svg': '/images/provinces/lao-cai-01.jpg',
+  '/images/hue.svg': '/images/provinces/hue-01.jpg',
+  '/images/da-nang.svg': '/images/provinces/da-nang-01.jpg',
+  '/images/cho-noi.svg': '/images/provinces/can-tho-01.jpg',
+  '/images/tay-nguyen.svg': '/images/provinces/dak-lak-02.jpg',
+  '/images/ha-long.svg': '/images/provinces/quang-ninh-01.jpg',
+  '/images/da-lat.svg': '/images/provinces/lam-dong-01.jpg',
+  '/images/phu-quoc.svg': '/images/provinces/an-giang-01.jpg',
+};
+
+function resolveRealImage(url: string, provinceOrLocation: string): string {
+  if (!url || (url.startsWith('/images/') && url.endsWith('.svg'))) {
+    if (url && LEGACY_SVG_MAP[url]) return LEGACY_SVG_MAP[url]!;
+    const slug = normalizeVi(provinceOrLocation).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return slug ? `/images/provinces/${slug}-01.jpg` : '/images/provinces/ha-noi-01.jpg';
+  }
+  return url;
+}
+
 function mapDbPost(row: any): VinaPost & {
   images: string[];
   imageEffect: string;
@@ -25,8 +47,9 @@ function mapDbPost(row: any): VinaPost & {
   userId: string | null;
 } {
   const categoryLabel = CATEGORY_LABELS[row.category] || 'Khám phá';
+  const provinceName = row.province || row.location || '';
   const rawImages = Array.isArray(row.images) && row.images.length > 0 ? row.images : [row.image_url];
-  const images = rawImages.filter(Boolean);
+  const images = rawImages.filter(Boolean).map((u: string) => resolveRealImage(u, provinceName));
   const galleryNodes = images.map((url: string) => ({ sourceUrl: url }));
 
   return {
@@ -37,11 +60,11 @@ function mapDbPost(row: any): VinaPost & {
     name: row.title,
     title: row.title,
     location: row.location,
-    province: row.province || row.location,
+    province: provinceName,
     region: row.region,
     category: row.category,
     categoryLabel,
-    image: { sourceUrl: images[0] || row.image_url },
+    image: { sourceUrl: images[0] || resolveRealImage(row.image_url, provinceName) },
     images,
     imageEffect: row.image_effect || 'none',
     userId: row.user_id || null,
@@ -64,16 +87,22 @@ export async function fetchVinaPostsFromDb(
       .select('*')
       .order('id', { ascending: false });
 
-    const baseList =
-      !error && data && data.length > 0
-        ? data.map(mapDbPost)
-        : getVinaPosts().map((p) => ({
-            ...p,
-            images: [p.image.sourceUrl],
-            imageEffect: 'none',
-            province: p.location,
-            userId: null,
-          }));
+    const fallbackList = getVinaPosts().map((p) => ({
+      ...p,
+      images: p.images && p.images.length > 0 ? p.images : [p.image.sourceUrl],
+      imageEffect: 'none',
+      province: p.province || p.location,
+      userId: null,
+    }));
+
+    let baseList = !error && data && data.length > 0 ? data.map(mapDbPost) : fallbackList;
+
+    // Nếu Supabase mới chỉ có 10 bài khởi tạo cũ, bổ sung thêm đủ 34 tỉnh/thành từ bộ ảnh thật
+    if (baseList.length < 20) {
+      const existingProvs = new Set(baseList.map((p) => normalizeVi(p.province || p.location)));
+      const extras = fallbackList.filter((p) => !existingProvs.has(normalizeVi(p.province || p.location)));
+      baseList = [...baseList, ...extras];
+    }
 
     const q = normalizeVi(params?.search || '');
     const cat = normalizeVi(params?.category || '');

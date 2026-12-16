@@ -4,9 +4,11 @@ export interface VinaPostRaw {
   id: number;
   title: string;
   location: string;
+  province?: string;
   region: string;
   category: string;
   image: string;
+  images?: string[];
   author: string;
   desc: string;
 }
@@ -19,10 +21,14 @@ export interface VinaPost {
   name: string;
   title: string;
   location: string;
+  province?: string;
   region: string;
   category: string;
   categoryLabel: string;
   image: { sourceUrl: string };
+  images?: string[];
+  imageEffect?: string;
+  userId?: string | null;
   galleryImages: { nodes: Array<{ sourceUrl: string }> };
   author: string;
   desc: string;
@@ -54,6 +60,7 @@ function normalizeImageUrl(img: string): string {
 
 const allPosts: VinaPost[] = (postsRaw as VinaPostRaw[]).map((item) => {
   const imgUrl = normalizeImageUrl(item.image);
+  const imgs = Array.isArray(item.images) && item.images.length > 0 ? item.images.map(normalizeImageUrl) : [imgUrl];
   const categoryLabel = CATEGORY_LABELS[item.category] || 'Khám phá';
   const slug = toSlug(item.title);
   return {
@@ -64,11 +71,15 @@ const allPosts: VinaPost[] = (postsRaw as VinaPostRaw[]).map((item) => {
     name: item.title,
     title: item.title,
     location: item.location,
+    province: item.province || item.location,
     region: item.region,
     category: item.category,
     categoryLabel,
-    image: { sourceUrl: imgUrl },
-    galleryImages: { nodes: [{ sourceUrl: imgUrl }] },
+    image: { sourceUrl: imgs[0] || imgUrl },
+    images: imgs,
+    imageEffect: 'none',
+    userId: null,
+    galleryImages: { nodes: imgs.map((sourceUrl) => ({ sourceUrl })) },
     author: item.author,
     desc: item.desc,
     description: `<p>${item.desc}</p>`,
@@ -145,18 +156,18 @@ export function getVinaPostBySlugOrId(slug?: string, sku?: string): VinaPost | n
 
 export function getVinaCategories() {
   const topics = [
-    { id: 'cat-van-hoa', name: 'Bản tin văn hoá', slug: 'van-hoa', image: { sourceUrl: '/images/hoi-an.svg' } },
-    { id: 'cat-su-kien', name: 'Sự kiện nổi bật', slug: 'su-kien', image: { sourceUrl: '/images/da-nang.svg' } },
-    { id: 'cat-for-you', name: 'Khám phá', slug: 'for-you', image: { sourceUrl: '/images/ha-giang.svg' } },
+    { id: 'cat-van-hoa', name: 'Bản tin văn hoá', slug: 'van-hoa', image: { sourceUrl: '/images/provinces/hue-01.jpg' } },
+    { id: 'cat-su-kien', name: 'Sự kiện nổi bật', slug: 'su-kien', image: { sourceUrl: '/images/provinces/da-nang-01.jpg' } },
+    { id: 'cat-for-you', name: 'Khám phá', slug: 'for-you', image: { sourceUrl: '/images/provinces/tuyen-quang-02.jpg' } },
   ];
 
   const regionImages: Record<string, string> = {
-    'Trung du & Miền núi Bắc Bộ': '/images/mu-cang-chai.svg',
-    'Đồng bằng sông Hồng': '/images/ha-long.svg',
-    'Bắc Trung Bộ': '/images/hue.svg',
-    'Nam Trung Bộ': '/images/hoi-an.svg',
-    'Tây Nguyên': '/images/tay-nguyen.svg',
-    'Đồng bằng sông Cửu Long': '/images/cho-noi.svg',
+    'Trung du & Miền núi Bắc Bộ': '/images/provinces/lao-cai-01.jpg',
+    'Đồng bằng sông Hồng': '/images/provinces/ha-noi-01.jpg',
+    'Bắc Trung Bộ': '/images/provinces/quang-tri-01.jpg',
+    'Nam Trung Bộ': '/images/provinces/da-nang-02.jpg',
+    'Tây Nguyên': '/images/provinces/lam-dong-01.jpg',
+    'Đồng bằng sông Cửu Long': '/images/provinces/can-tho-01.jpg',
   };
 
   const regions = Object.entries(regionImages).map(([name, sourceUrl], idx) => ({

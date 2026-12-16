@@ -1,102 +1,512 @@
 [
   {
     "id": 1,
-    "title": "Săn mây & chèo thuyền sông Nho Quế - Hà Giang",
-    "location": "Hà Giang",
-    "region": "Trung du & Miền núi Bắc Bộ",
+    "title": "Tuyên Quang — Cao nguyên đá Đồng Văn, sông Nho Quế xanh ngọc và rừng nguyên si",
+    "location": "Tuyên Quang",
+    "province": "Tuyên Quang",
+    "region": "Trung du & miền núi Bắc Bộ",
     "category": "for-you",
-    "image": "images/ha-giang.svg",
+    "image": "images/provinces/tuyen-quang-01.jpg",
+    "images": [
+      "/images/provinces/tuyen-quang-01.jpg",
+      "/images/provinces/tuyen-quang-02.jpg"
+    ],
     "author": "Minh Anh",
-    "desc": "Cung đường đèo Mã Pí Lèng hùng vĩ và dòng sông Nho Quế xanh ngọc bích giữa hẻm Tu Sản."
+    "desc": "Cao nguyên đá Đồng Văn, sông Nho Quế xanh ngọc và rừng nguyên sinh Na Hang."
   },
   {
     "id": 2,
-    "title": "Đêm rằm phố cổ Hội An thả đèn hoa đăng",
-    "location": "Quảng Nam",
-    "region": "Nam Trung Bộ",
+    "title": "Cao Bằng — Thác Bản Giốc hùng vĩ, núi non trùng điệp và Công viên địa chất",
+    "location": "Cao Bằng",
+    "province": "Cao Bằng",
+    "region": "Trung du & miền núi Bắc Bộ",
     "category": "van-hoa",
-    "image": "images/hoi-an.svg",
+    "image": "images/provinces/cao-bang-01.jpg",
+    "images": [
+      "/images/provinces/cao-bang-01.jpg",
+      "/images/provinces/cao-bang-02.jpg"
+    ],
     "author": "VinaLens Văn hoá",
-    "desc": "Không gian phố cổ lung linh ánh đèn lồng truyền thống, bài chòi và ẩm thực xứ Quảng."
+    "desc": "Thác Bản Giốc hùng vĩ, núi non trùng điệp và Công viên địa chất toàn cầu UNESCO Non nước Cao Bằng."
   },
   {
     "id": 3,
-    "title": "Mùa lúa chín vàng trên ruộng bậc thang Mù Cang Chải",
-    "location": "Yên Bái",
-    "region": "Trung du & Miền núi Bắc Bộ",
-    "category": "for-you",
-    "image": "images/mu-cang-chai.svg",
+    "title": "Lào Cai — Ruộng bậc thang Mù Cang Chải – Sa Pa, đỉnh Fansipan và chợ phiên",
+    "location": "Lào Cai",
+    "province": "Lào Cai",
+    "region": "Trung du & miền núi Bắc Bộ",
+    "category": "su-kien",
+    "image": "images/provinces/lao-cai-01.jpg",
+    "images": [
+      "/images/provinces/lao-cai-01.jpg",
+      "/images/provinces/lao-cai-02.jpg"
+    ],
     "author": "Hoàng Nam",
-    "desc": "Thời điểm đẹp nhất từ tháng 9 đến tháng 10 khi những thửa ruộng bậc thang nhuộm sắc vàng rực."
+    "desc": "Ruộng bậc thang Mù Cang Chải – Sa Pa, đỉnh Fansipan và chợ phiên vùng cao."
   },
   {
     "id": 4,
-    "title": "Festival Huế - Di sản Cố đô & Nhã nhạc Cung đình",
-    "location": "Thừa Thiên Huế",
-    "region": "Bắc Trung Bộ",
-    "category": "su-kien",
-    "image": "images/hue.svg",
+    "title": "Lai Châu — Đèo Ô Quy Hồ, đỉnh Pu Ta Leng và bản Sin Suối Hồ",
+    "location": "Lai Châu",
+    "province": "Lai Châu",
+    "region": "Trung du & miền núi Bắc Bộ",
+    "category": "for-you",
+    "image": "images/provinces/lai-chau-01.jpg",
+    "images": [
+      "/images/provinces/lai-chau-01.jpg",
+      "/images/provinces/lai-chau-02.jpg"
+    ],
     "author": "Sự kiện VN",
-    "desc": "Chuỗi lễ hội nghệ thuật đường phố, áo dài và trình diễn nhã nhạc cung đình Huế."
+    "desc": "Đèo Ô Quy Hồ, đỉnh Pu Ta Leng và bản Sin Suối Hồ."
   },
   {
     "id": 5,
-    "title": "Lễ hội Pháo hoa Quốc tế Đà Nẵng (DIFF)",
-    "location": "Đà Nẵng",
-    "region": "Nam Trung Bộ",
-    "category": "su-kien",
-    "image": "images/da-nang.svg",
-    "author": "Sự kiện VN",
-    "desc": "Màn trình diễn ánh sáng và âm nhạc bên bờ sông Hàn quy tụ nhiều đội thi quốc tế."
+    "title": "Thái Nguyên — Đồi chè Tân Cương xanh mướt và hồ Núi Cốc thơ mộng",
+    "location": "Thái Nguyên",
+    "province": "Thái Nguyên",
+    "region": "Trung du & miền núi Bắc Bộ",
+    "category": "van-hoa",
+    "image": "images/provinces/thai-nguyen-01.jpg",
+    "images": [
+      "/images/provinces/thai-nguyen-01.jpg",
+      "/images/provinces/thai-nguyen-02.jpg"
+    ],
+    "author": "Thảo Vy",
+    "desc": "Đồi chè Tân Cương xanh mướt và hồ Núi Cốc thơ mộng."
   },
   {
     "id": 6,
-    "title": "Bình minh trên chợ nổi Cái Răng - Cần Thơ",
-    "location": "Cần Thơ",
-    "region": "Đồng bằng sông Cửu Long",
-    "category": "van-hoa",
-    "image": "images/cho-noi.svg",
-    "author": "Thảo Vy",
-    "desc": "Nét văn hoá thương hồ đặc trưng miền Tây với ghe xuồng tấp nập từ 5 giờ sáng."
+    "title": "Điện Biên — Cánh đồng Mường Thanh, đèo Pha Đin và hoa ban trắng tháng 3",
+    "location": "Điện Biên",
+    "province": "Điện Biên",
+    "region": "Trung du & miền núi Bắc Bộ",
+    "category": "su-kien",
+    "image": "images/provinces/dien-bien-01.jpg",
+    "images": [
+      "/images/provinces/dien-bien-01.jpg",
+      "/images/provinces/dien-bien-02.jpg"
+    ],
+    "author": "Quốc Bảo",
+    "desc": "Cánh đồng Mường Thanh, đèo Pha Đin và hoa ban trắng tháng 3."
   },
   {
     "id": 7,
-    "title": "Không gian văn hoá Cồng chiêng Tây Nguyên",
-    "location": "Gia Lai / Đắk Lắk",
-    "region": "Tây Nguyên",
-    "category": "van-hoa",
-    "image": "images/tay-nguyen.svg",
-    "author": "VinaLens Văn hoá",
-    "desc": "Di sản văn hoá phi vật thể đại diện của nhân loại với lễ hội nhà rông và rượu cần."
+    "title": "Lạng Sơn — Đỉnh Mẫu Sơn mờ sương, thành nhà Mạc và ẩm thực xứ Lạng",
+    "location": "Lạng Sơn",
+    "province": "Lạng Sơn",
+    "region": "Trung du & miền núi Bắc Bộ",
+    "category": "for-you",
+    "image": "images/provinces/lang-son-01.jpg",
+    "images": [
+      "/images/provinces/lang-son-01.jpg",
+      "/images/provinces/lang-son-02.jpg"
+    ],
+    "author": "Linh Chi",
+    "desc": "Đỉnh Mẫu Sơn mờ sương, thành nhà Mạc và ẩm thực xứ Lạng."
   },
   {
     "id": 8,
-    "title": "Khám phá hang Sửng Sốt & vịnh Hạ Long",
-    "location": "Quảng Ninh",
-    "region": "Đồng bằng sông Hồng",
+    "title": "Sơn La — Thảo nguyên Mộc Châu và thiên đường mây Tà Xùa",
+    "location": "Sơn La",
+    "province": "Sơn La",
+    "region": "Trung du & miền núi Bắc Bộ",
     "category": "for-you",
-    "image": "images/ha-long.svg",
-    "author": "Quốc Bảo",
-    "desc": "Hành trình chèo kayak xuyên qua hàng nghìn đảo đá vôi kỳ vĩ."
+    "image": "images/provinces/son-la-01.jpg",
+    "images": [
+      "/images/provinces/son-la-01.jpg",
+      "/images/provinces/son-la-02.jpg"
+    ],
+    "author": "Hải Đăng",
+    "desc": "Thảo nguyên Mộc Châu và thiên đường mây Tà Xùa."
   },
   {
     "id": 9,
-    "title": "Đà Lạt mùa hoa dã quỳ nở rộ cuối thu",
-    "location": "Lâm Đồng",
-    "region": "Tây Nguyên",
-    "category": "for-you",
-    "image": "images/da-lat.svg",
-    "author": "Linh Chi",
-    "desc": "Những con dốc phủ sương sớm và sắc vàng hoa dã quỳ khắp triền đồi."
+    "title": "Phú Thọ — Đất Tổ Đền Hùng, đồi chè Long Cốc và thung lũng Mai Châu – Hoà B",
+    "location": "Phú Thọ",
+    "province": "Phú Thọ",
+    "region": "Trung du & miền núi Bắc Bộ",
+    "category": "su-kien",
+    "image": "images/provinces/phu-tho-01.jpg",
+    "images": [
+      "/images/provinces/phu-tho-01.jpg",
+      "/images/provinces/phu-tho-02.jpg"
+    ],
+    "author": "Minh Anh",
+    "desc": "Đất Tổ Đền Hùng, đồi chè Long Cốc và thung lũng Mai Châu – Hoà Bình."
   },
   {
     "id": 10,
-    "title": "Ngắm hoàng hôn rực rỡ tại Phú Quốc",
-    "location": "Kiên Giang",
+    "title": "Hà Nội — Thủ đô nghìn năm văn hiến với 36 phố phường, Hồ Gươm và ẩm thực",
+    "location": "Hà Nội",
+    "province": "Hà Nội",
+    "region": "Đồng bằng sông Hồng",
+    "category": "for-you",
+    "image": "images/provinces/ha-noi-01.jpg",
+    "images": [
+      "/images/provinces/ha-noi-01.jpg",
+      "/images/provinces/ha-noi-02.jpg"
+    ],
+    "author": "VinaLens Văn hoá",
+    "desc": "Thủ đô nghìn năm văn hiến với 36 phố phường, Hồ Gươm và ẩm thực tinh tế."
+  },
+  {
+    "id": 11,
+    "title": "Quảng Ninh — Vịnh Hạ Long kỳ quan thiên nhiên thế giới, Yên Tử và đảo Cô Tô",
+    "location": "Quảng Ninh",
+    "province": "Quảng Ninh",
+    "region": "Đồng bằng sông Hồng",
+    "category": "van-hoa",
+    "image": "images/provinces/quang-ninh-01.jpg",
+    "images": [
+      "/images/provinces/quang-ninh-01.jpg",
+      "/images/provinces/quang-ninh-02.jpg"
+    ],
+    "author": "Hoàng Nam",
+    "desc": "Vịnh Hạ Long kỳ quan thiên nhiên thế giới, Yên Tử và đảo Cô Tô."
+  },
+  {
+    "id": 12,
+    "title": "Bắc Ninh — Miền Quan họ mượt mà với đình làng cổ, tranh Đông Hồ và chùa Dâu",
+    "location": "Bắc Ninh",
+    "province": "Bắc Ninh",
+    "region": "Đồng bằng sông Hồng",
+    "category": "van-hoa",
+    "image": "images/provinces/bac-ninh-01.jpg",
+    "images": [
+      "/images/provinces/bac-ninh-01.jpg",
+      "/images/provinces/bac-ninh-02.jpg"
+    ],
+    "author": "Sự kiện VN",
+    "desc": "Miền Quan họ mượt mà với đình làng cổ, tranh Đông Hồ và chùa Dâu."
+  },
+  {
+    "id": 13,
+    "title": "Hải Phòng — Thành phố hoa phượng đỏ, quần đảo Cát Bà – Lan Hạ và food tour n",
+    "location": "Hải Phòng",
+    "province": "Hải Phòng",
+    "region": "Đồng bằng sông Hồng",
+    "category": "for-you",
+    "image": "images/provinces/hai-phong-01.jpg",
+    "images": [
+      "/images/provinces/hai-phong-01.jpg",
+      "/images/provinces/hai-phong-02.jpg"
+    ],
+    "author": "Thảo Vy",
+    "desc": "Thành phố hoa phượng đỏ, quần đảo Cát Bà – Lan Hạ và food tour nức tiếng."
+  },
+  {
+    "id": 14,
+    "title": "Hưng Yên — Phố Hiến xưa, làng hương Cao Thôn và những vùng nhãn lồng trù ph",
+    "location": "Hưng Yên",
+    "province": "Hưng Yên",
+    "region": "Đồng bằng sông Hồng",
+    "category": "van-hoa",
+    "image": "images/provinces/hung-yen-01.jpg",
+    "images": [
+      "/images/provinces/hung-yen-01.jpg",
+      "/images/provinces/hung-yen-02.jpg"
+    ],
+    "author": "Quốc Bảo",
+    "desc": "Phố Hiến xưa, làng hương Cao Thôn và những vùng nhãn lồng trù phú."
+  },
+  {
+    "id": 15,
+    "title": "Ninh Bình — Quần thể danh thắng Tràng An, Tam Cốc – Bích Động và Hang Múa",
+    "location": "Ninh Bình",
+    "province": "Ninh Bình",
+    "region": "Đồng bằng sông Hồng",
+    "category": "su-kien",
+    "image": "images/provinces/ninh-binh-01.jpg",
+    "images": [
+      "/images/provinces/ninh-binh-01.jpg",
+      "/images/provinces/ninh-binh-02.jpg"
+    ],
+    "author": "Linh Chi",
+    "desc": "Quần thể danh thắng Tràng An, Tam Cốc – Bích Động và Hang Múa."
+  },
+  {
+    "id": 16,
+    "title": "Huế — Cố đô mộng mơ bên dòng sông Hương, Festival Huế và ẩm thực cung",
+    "location": "Huế",
+    "province": "Huế",
+    "region": "Bắc Trung Bộ",
+    "category": "van-hoa",
+    "image": "images/provinces/hue-01.jpg",
+    "images": [
+      "/images/provinces/hue-01.jpg",
+      "/images/provinces/hue-02.jpg"
+    ],
+    "author": "Hải Đăng",
+    "desc": "Cố đô mộng mơ bên dòng sông Hương, Festival Huế và ẩm thực cung đình."
+  },
+  {
+    "id": 17,
+    "title": "Quảng Trị — Vương quốc hang động Phong Nha – Kẻ Bàng, dòng Thạch Hãn và đảo",
+    "location": "Quảng Trị",
+    "province": "Quảng Trị",
+    "region": "Bắc Trung Bộ",
+    "category": "van-hoa",
+    "image": "images/provinces/quang-tri-01.jpg",
+    "images": [
+      "/images/provinces/quang-tri-01.jpg",
+      "/images/provinces/quang-tri-02.jpg"
+    ],
+    "author": "Minh Anh",
+    "desc": "Vương quốc hang động Phong Nha – Kẻ Bàng, dòng Thạch Hãn và đảo Cồn Cỏ."
+  },
+  {
+    "id": 18,
+    "title": "Thanh Hóa — Khu bảo tồn Pù Luông, biển Sầm Sơn và Thành Nhà Hồ",
+    "location": "Thanh Hóa",
+    "province": "Thanh Hóa",
+    "region": "Bắc Trung Bộ",
+    "category": "su-kien",
+    "image": "images/provinces/thanh-hoa-01.jpg",
+    "images": [
+      "/images/provinces/thanh-hoa-01.jpg",
+      "/images/provinces/thanh-hoa-02.jpg"
+    ],
+    "author": "VinaLens Văn hoá",
+    "desc": "Khu bảo tồn Pù Luông, biển Sầm Sơn và Thành Nhà Hồ."
+  },
+  {
+    "id": 19,
+    "title": "Nghệ An — Bãi biển Cửa Lò, đồi chè Thanh Chương và vườn quốc gia Pù Mát",
+    "location": "Nghệ An",
+    "province": "Nghệ An",
+    "region": "Bắc Trung Bộ",
+    "category": "for-you",
+    "image": "images/provinces/nghe-an-01.jpg",
+    "images": [
+      "/images/provinces/nghe-an-01.jpg",
+      "/images/provinces/nghe-an-02.jpg"
+    ],
+    "author": "Hoàng Nam",
+    "desc": "Bãi biển Cửa Lò, đồi chè Thanh Chương và vườn quốc gia Pù Mát."
+  },
+  {
+    "id": 20,
+    "title": "Hà Tĩnh — Bãi biển Thiên Cầm, hồ Kẻ Gỗ và di tích đại thi hào Nguyễn Du",
+    "location": "Hà Tĩnh",
+    "province": "Hà Tĩnh",
+    "region": "Bắc Trung Bộ",
+    "category": "for-you",
+    "image": "images/provinces/ha-tinh-01.jpg",
+    "images": [
+      "/images/provinces/ha-tinh-01.jpg",
+      "/images/provinces/ha-tinh-02.jpg"
+    ],
+    "author": "Sự kiện VN",
+    "desc": "Bãi biển Thiên Cầm, hồ Kẻ Gỗ và di tích đại thi hào Nguyễn Du."
+  },
+  {
+    "id": 21,
+    "title": "Đà Nẵng — Thành phố đáng sống với cầu Rồng, bán đảo Sơn Trà và phố cổ Hội",
+    "location": "Đà Nẵng",
+    "province": "Đà Nẵng",
+    "region": "Nam Trung Bộ & Tây Nguyên",
+    "category": "su-kien",
+    "image": "images/provinces/da-nang-01.jpg",
+    "images": [
+      "/images/provinces/da-nang-01.jpg",
+      "/images/provinces/da-nang-02.jpg"
+    ],
+    "author": "Thảo Vy",
+    "desc": "Thành phố đáng sống với cầu Rồng, bán đảo Sơn Trà và phố cổ Hội An."
+  },
+  {
+    "id": 22,
+    "title": "Quảng Ngãi — Đảo Lý Sơn kỳ vĩ với vách đá núi lửa và cao nguyên Măng Đen mờ s",
+    "location": "Quảng Ngãi",
+    "province": "Quảng Ngãi",
+    "region": "Nam Trung Bộ & Tây Nguyên",
+    "category": "for-you",
+    "image": "images/provinces/quang-ngai-01.jpg",
+    "images": [
+      "/images/provinces/quang-ngai-01.jpg",
+      "/images/provinces/quang-ngai-02.jpg"
+    ],
+    "author": "Quốc Bảo",
+    "desc": "Đảo Lý Sơn kỳ vĩ với vách đá núi lửa và cao nguyên Măng Đen mờ sương."
+  },
+  {
+    "id": 23,
+    "title": "Gia Lai — Biển Hồ Pleiku, văn hoá Cồng chiêng Tây Nguyên và bờ biển Quy Nh",
+    "location": "Gia Lai",
+    "province": "Gia Lai",
+    "region": "Nam Trung Bộ & Tây Nguyên",
+    "category": "van-hoa",
+    "image": "images/provinces/gia-lai-01.jpg",
+    "images": [
+      "/images/provinces/gia-lai-01.jpg",
+      "/images/provinces/gia-lai-02.jpg"
+    ],
+    "author": "Linh Chi",
+    "desc": "Biển Hồ Pleiku, văn hoá Cồng chiêng Tây Nguyên và bờ biển Quy Nhơn – Eo Gió."
+  },
+  {
+    "id": 24,
+    "title": "Đắk Lắk — Thủ phủ cà phê Buôn Ma Thuột, thác Dray Nur và gành Đá Đĩa Phú Y",
+    "location": "Đắk Lắk",
+    "province": "Đắk Lắk",
+    "region": "Nam Trung Bộ & Tây Nguyên",
+    "category": "for-you",
+    "image": "images/provinces/dak-lak-01.jpg",
+    "images": [
+      "/images/provinces/dak-lak-01.jpg",
+      "/images/provinces/dak-lak-02.jpg"
+    ],
+    "author": "Hải Đăng",
+    "desc": "Thủ phủ cà phê Buôn Ma Thuột, thác Dray Nur và gành Đá Đĩa Phú Yên."
+  },
+  {
+    "id": 25,
+    "title": "Khánh Hòa — Vịnh Nha Trang, vịnh Ninh Vân và cung đường biển Vĩnh Hy – Ninh",
+    "location": "Khánh Hòa",
+    "province": "Khánh Hòa",
+    "region": "Nam Trung Bộ & Tây Nguyên",
+    "category": "su-kien",
+    "image": "images/provinces/khanh-hoa-01.jpg",
+    "images": [
+      "/images/provinces/khanh-hoa-01.jpg",
+      "/images/provinces/khanh-hoa-02.jpg"
+    ],
+    "author": "Minh Anh",
+    "desc": "Vịnh Nha Trang, vịnh Ninh Vân và cung đường biển Vĩnh Hy – Ninh Thuận."
+  },
+  {
+    "id": 26,
+    "title": "Lâm Đồng — Thành phố sương mù Đà Lạt, đồi thông, hoa dã quỳ và biển Mũi Né",
+    "location": "Lâm Đồng",
+    "province": "Lâm Đồng",
+    "region": "Nam Trung Bộ & Tây Nguyên",
+    "category": "van-hoa",
+    "image": "images/provinces/lam-dong-01.jpg",
+    "images": [
+      "/images/provinces/lam-dong-01.jpg",
+      "/images/provinces/lam-dong-02.jpg"
+    ],
+    "author": "VinaLens Văn hoá",
+    "desc": "Thành phố sương mù Đà Lạt, đồi thông, hoa dã quỳ và biển Mũi Né nắng gió."
+  },
+  {
+    "id": 27,
+    "title": "TP. Hồ Chí Minh — Siêu đô thị năng động, Bưu điện Thành phố, biển Vũng Tàu và quần",
+    "location": "TP. Hồ Chí Minh",
+    "province": "TP. Hồ Chí Minh",
+    "region": "Đông Nam Bộ",
+    "category": "su-kien",
+    "image": "images/provinces/tp-ho-chi-minh-01.jpg",
+    "images": [
+      "/images/provinces/tp-ho-chi-minh-01.jpg",
+      "/images/provinces/tp-ho-chi-minh-02.jpg"
+    ],
+    "author": "Hoàng Nam",
+    "desc": "Siêu đô thị năng động, Bưu điện Thành phố, biển Vũng Tàu và quần đảo Côn Đảo."
+  },
+  {
+    "id": 28,
+    "title": "Đồng Nai — Vườn quốc gia Cát Tiên, hồ Trị An và thác Đá Hàn xanh mát",
+    "location": "Đồng Nai",
+    "province": "Đồng Nai",
+    "region": "Đông Nam Bộ",
+    "category": "for-you",
+    "image": "images/provinces/dong-nai-01.jpg",
+    "images": [
+      "/images/provinces/dong-nai-01.jpg",
+      "/images/provinces/dong-nai-02.jpg"
+    ],
+    "author": "Sự kiện VN",
+    "desc": "Vườn quốc gia Cát Tiên, hồ Trị An và thác Đá Hàn xanh mát."
+  },
+  {
+    "id": 29,
+    "title": "Tây Ninh — Núi Bà Đen nóc nhà Nam Bộ, Toà Thánh Tây Ninh và hồ Dầu Tiếng",
+    "location": "Tây Ninh",
+    "province": "Tây Ninh",
+    "region": "Đông Nam Bộ",
+    "category": "van-hoa",
+    "image": "images/provinces/tay-ninh-01.jpg",
+    "images": [
+      "/images/provinces/tay-ninh-01.jpg",
+      "/images/provinces/tay-ninh-02.jpg"
+    ],
+    "author": "Thảo Vy",
+    "desc": "Núi Bà Đen nóc nhà Nam Bộ, Toà Thánh Tây Ninh và hồ Dầu Tiếng."
+  },
+  {
+    "id": 30,
+    "title": "Cần Thơ — Thủ phủ miền Tây với chợ nổi Cái Răng, bến Ninh Kiều và nhà cổ B",
+    "location": "Cần Thơ",
+    "province": "Cần Thơ",
+    "region": "Đồng bằng sông Cửu Long",
+    "category": "van-hoa",
+    "image": "images/provinces/can-tho-01.jpg",
+    "images": [
+      "/images/provinces/can-tho-01.jpg",
+      "/images/provinces/can-tho-02.jpg"
+    ],
+    "author": "Quốc Bảo",
+    "desc": "Thủ phủ miền Tây với chợ nổi Cái Răng, bến Ninh Kiều và nhà cổ Bình Thuỷ."
+  },
+  {
+    "id": 31,
+    "title": "An Giang — Đảo ngọc Phú Quốc, rừng tràm Trà Sư và vùng Thất Sơn huyền bí",
+    "location": "An Giang",
+    "province": "An Giang",
     "region": "Đồng bằng sông Cửu Long",
     "category": "su-kien",
-    "image": "images/phu-quoc.svg",
+    "image": "images/provinces/an-giang-01.jpg",
+    "images": [
+      "/images/provinces/an-giang-01.jpg",
+      "/images/provinces/an-giang-02.jpg"
+    ],
+    "author": "Linh Chi",
+    "desc": "Đảo ngọc Phú Quốc, rừng tràm Trà Sư và vùng Thất Sơn huyền bí."
+  },
+  {
+    "id": 32,
+    "title": "Đồng Tháp — Làng hoa Sa Đéc rực rỡ, vườn quốc gia Tràm Chim và cù lao xanh",
+    "location": "Đồng Tháp",
+    "province": "Đồng Tháp",
+    "region": "Đồng bằng sông Cửu Long",
+    "category": "for-you",
+    "image": "images/provinces/dong-thap-01.jpg",
+    "images": [
+      "/images/provinces/dong-thap-01.jpg",
+      "/images/provinces/dong-thap-02.jpg"
+    ],
     "author": "Hải Đăng",
-    "desc": "Trải nghiệm chợ đêm, lặn ngắm san hô và lễ hội âm nhạc bãi biển."
+    "desc": "Làng hoa Sa Đéc rực rỡ, vườn quốc gia Tràm Chim và cù lao xanh."
+  },
+  {
+    "id": 33,
+    "title": "Vĩnh Long — Vương quốc gạch gốm Mang Thít, cù lao An Bình và xứ dừa Bến Tre",
+    "location": "Vĩnh Long",
+    "province": "Vĩnh Long",
+    "region": "Đồng bằng sông Cửu Long",
+    "category": "van-hoa",
+    "image": "images/provinces/vinh-long-01.jpg",
+    "images": [
+      "/images/provinces/vinh-long-01.jpg",
+      "/images/provinces/vinh-long-02.jpg"
+    ],
+    "author": "Minh Anh",
+    "desc": "Vương quốc gạch gốm Mang Thít, cù lao An Bình và xứ dừa Bến Tre."
+  },
+  {
+    "id": 34,
+    "title": "Cà Mau — Đất Mũi cực Nam Tổ quốc, rừng ngập mặn U Minh Hạ và vườn chim Bạ",
+    "location": "Cà Mau",
+    "province": "Cà Mau",
+    "region": "Đồng bằng sông Cửu Long",
+    "category": "for-you",
+    "image": "images/provinces/ca-mau-01.jpg",
+    "images": [
+      "/images/provinces/ca-mau-01.jpg",
+      "/images/provinces/ca-mau-02.jpg"
+    ],
+    "author": "VinaLens Văn hoá",
+    "desc": "Đất Mũi cực Nam Tổ quốc, rừng ngập mặn U Minh Hạ và vườn chim Bạc Liêu."
   }
 ]

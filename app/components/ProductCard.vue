@@ -25,7 +25,7 @@ const isSaved = (id: number) => wishlist.value.some((item) => item.databaseId ==
 const getImages = (product: any): string[] => {
   if (Array.isArray(product.images) && product.images.length > 0) return product.images;
   if (product.image?.sourceUrl) return [product.image.sourceUrl];
-  return ['/images/ha-giang.svg'];
+  return ['/images/provinces/ha-noi-01.jpg'];
 };
 
 const getSlideIndex = (productId: number) => activeSlide.value[productId] || 0;
@@ -34,6 +34,15 @@ const setSlide = (e: Event, productId: number, idx: number) => {
   e.preventDefault();
   e.stopPropagation();
   activeSlide.value[productId] = idx;
+};
+
+const stepSlide = (e: Event, product: any, delta: number) => {
+  e.preventDefault();
+  e.stopPropagation();
+  const total = getImages(product).length;
+  if (total <= 1) return;
+  const cur = getSlideIndex(product.databaseId);
+  activeSlide.value[product.databaseId] = (cur + delta + total) % total;
 };
 
 const handleQuickSave = async (e: Event, product: any) => {
@@ -62,38 +71,63 @@ const copyLink = async (e: Event, product: any) => {
   <article
     v-for="product in products"
     :key="product.databaseId"
-    class="break-inside-avoid mb-5 relative group select-none">
-    <NuxtLink :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)" class="block">
-      <div class="relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-900">
+    class="break-inside-avoid mb-4 relative group select-none">
+    <NuxtLink
+      :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
+      class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53713a] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950">
+      <div class="relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-neutral-900 ring-1 ring-black/[0.05] dark:ring-white/[0.08]">
         <img
           :alt="product.name"
           loading="lazy"
           :title="product.name"
           :src="getImages(product)[getSlideIndex(product.databaseId)]"
           :class="[
-            'w-full h-auto block object-cover transition-transform duration-300 group-hover:scale-[1.02]',
+            'w-full h-auto block object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]',
             getEffectFilterClass(product.imageEffect),
           ]" />
 
-        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-200 pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
 
         <span
           v-if="getImages(product).length > 1"
-          class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/65 text-white text-[11px] font-bold backdrop-blur-sm">
+          class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/65 text-white text-[11px] font-bold backdrop-blur-sm tabular-nums">
           {{ getSlideIndex(product.databaseId) + 1 }}/{{ getImages(product).length }}
         </span>
 
         <button
           type="button"
           @click="handleQuickSave($event, product)"
+          :aria-label="isSaved(product.databaseId) ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm'"
           :class="[
-            'absolute top-2.5 right-2.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow transition-all duration-200 active:scale-95',
+            'absolute top-2.5 right-2.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
             isSaved(product.databaseId)
-              ? 'bg-neutral-900 text-white opacity-100'
-              : 'bg-red-600 hover:bg-red-700 text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',
+              ? 'bg-[#262622] text-white opacity-100'
+              : 'bg-[#e60023] hover:bg-[#cc001f] text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',
           ]">
           {{ isSaved(product.databaseId) ? 'Đã lưu' : 'Lưu' }}
         </button>
+
+        <template v-if="getImages(product).length > 1">
+          <button
+            type="button"
+            aria-label="Ảnh trước"
+            @click="stepSlide($event, product, -1)"
+            class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-neutral-900 shadow flex items-center justify-center text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white">
+            ‹
+          </button>
+          <button
+            type="button"
+            aria-label="Ảnh tiếp theo"
+            @click="stepSlide($event, product, 1)"
+            class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-neutral-900 shadow flex items-center justify-center text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white">
+            ›
+          </button>
+        </template>
+
+        <span
+          class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/55 text-white text-[11px] font-semibold backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none truncate max-w-[78%]">
+          {{ product.province || product.location }}
+        </span>
       </div>
 
       <div v-if="getImages(product).length > 1" class="flex items-center justify-center gap-1.5 mt-2">
@@ -111,12 +145,12 @@ const copyLink = async (e: Event, product: any) => {
           ]" />
       </div>
 
-      <div class="flex items-start justify-between gap-2 pt-2 px-1">
+      <div class="flex items-start justify-between gap-2 pt-2 px-0.5">
         <div class="min-w-0">
-          <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-2 leading-snug">
+          <h3 class="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-2 leading-snug">
             {{ product.name }}
           </h3>
-          <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">
+          <p class="text-[11px] text-[#62625b] dark:text-neutral-400 mt-0.5 truncate">
             {{ product.province || product.location }} · {{ product.author }}
           </p>
         </div>
@@ -124,9 +158,10 @@ const copyLink = async (e: Event, product: any) => {
         <button
           type="button"
           @click="toggleMenu($event, product.databaseId)"
+          aria-label="Tuỳ chọn bài ghim"
           title="Tuỳ chọn"
-          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition">
-          <span class="text-base leading-none font-bold tracking-tighter">•••</span>
+          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-600 dark:text-neutral-300 hover:bg-[#e5e5e0] dark:hover:bg-neutral-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53713a]">
+          <span aria-hidden="true" class="text-base leading-none font-bold tracking-tighter">•••</span>
         </button>
       </div>
     </NuxtLink>

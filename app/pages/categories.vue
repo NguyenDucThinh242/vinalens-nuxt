@@ -9,9 +9,9 @@ useHead({
 });
 
 const topics = [
-  { name: 'FOR YOU', slug: '', image: '/images/ha-giang.svg', desc: 'Tổng hợp điểm đến đẹp nhất' },
-  { name: 'Bản tin văn hoá', slug: 'van-hoa', image: '/images/hoi-an.svg', desc: 'Di sản, làng nghề & phố cổ' },
-  { name: 'Sự kiện nổi bật', slug: 'su-kien', image: '/images/da-nang.svg', desc: 'Lễ hội & sự kiện khắp Việt Nam' },
+  { name: 'FOR YOU', slug: '', image: '/images/provinces/tuyen-quang-02.jpg', desc: 'Tổng hợp điểm đến đẹp nhất' },
+  { name: 'Bản tin văn hoá', slug: 'van-hoa', image: '/images/provinces/hue-01.jpg', desc: 'Di sản, làng nghề & phố cổ' },
+  { name: 'Sự kiện nổi bật', slug: 'su-kien', image: '/images/provinces/da-nang-01.jpg', desc: 'Lễ hội & sự kiện khắp Việt Nam' },
 ];
 </script>
 

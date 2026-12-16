@@ -1,72 +1,23 @@
 {
-  "Hải Phòng": {
-    "slug": "hai-phong",
+  "An Giang": {
+    "slug": "an-giang",
     "images": [
-      "/images/provinces/hai-phong-01.jpg",
-      "/images/provinces/hai-phong-02.jpg",
-      "/images/provinces/hai-phong-03.jpg",
-      "/images/provinces/hai-phong-04.jpg",
-      "/images/provinces/hai-phong-05.jpg"
+      "/images/provinces/an-giang-01.jpg",
+      "/images/provinces/an-giang-02.jpg",
+      "/images/provinces/an-giang-03.jpg",
+      "/images/provinces/an-giang-04.jpg",
+      "/images/provinces/an-giang-05.jpg"
     ]
   },
-  "Hà Tĩnh": {
-    "slug": "ha-tinh",
+  "Bắc Ninh": {
+    "slug": "bac-ninh",
     "images": [
-      "/images/provinces/ha-tinh-01.jpg",
-      "/images/provinces/ha-tinh-02.jpg",
-      "/images/provinces/ha-tinh-03.jpg",
-      "/images/provinces/ha-tinh-04.jpg",
-      "/images/provinces/ha-tinh-05.jpg"
-    ]
-  },
-  "Lai Châu": {
-    "slug": "lai-chau",
-    "images": [
-      "/images/provinces/lai-chau-01.jpg",
-      "/images/provinces/lai-chau-02.jpg",
-      "/images/provinces/lai-chau-03.jpg",
-      "/images/provinces/lai-chau-04.jpg",
-      "/images/provinces/lai-chau-05.jpg"
-    ]
-  },
-  "Điện Biên": {
-    "slug": "dien-bien",
-    "images": [
-      "/images/provinces/dien-bien-01.jpg",
-      "/images/provinces/dien-bien-02.jpg",
-      "/images/provinces/dien-bien-03.jpg",
-      "/images/provinces/dien-bien-04.jpg",
-      "/images/provinces/dien-bien-05.jpg"
-    ]
-  },
-  "Cà Mau": {
-    "slug": "ca-mau",
-    "images": [
-      "/images/provinces/ca-mau-01.jpg",
-      "/images/provinces/ca-mau-02.jpg",
-      "/images/provinces/ca-mau-03.jpg",
-      "/images/provinces/ca-mau-04.jpg",
-      "/images/provinces/ca-mau-05.jpg"
-    ]
-  },
-  "Hưng Yên": {
-    "slug": "hung-yen",
-    "images": [
-      "/images/provinces/hung-yen-01.jpg",
-      "/images/provinces/hung-yen-02.jpg",
-      "/images/provinces/hung-yen-03.jpg",
-      "/images/provinces/hung-yen-04.jpg",
-      "/images/provinces/hung-yen-05.jpg"
-    ]
-  },
-  "Thái Nguyên": {
-    "slug": "thai-nguyen",
-    "images": [
-      "/images/provinces/thai-nguyen-01.jpg",
-      "/images/provinces/thai-nguyen-02.jpg",
-      "/images/provinces/thai-nguyen-03.jpg",
-      "/images/provinces/thai-nguyen-04.jpg",
-      "/images/provinces/thai-nguyen-05.jpg"
+      "/images/provinces/bac-ninh-01.jpg",
+      "/images/provinces/bac-ninh-02.jpg",
+      "/images/provinces/bac-ninh-03.jpg",
+      "/images/provinces/bac-ninh-04.jpg",
+      "/images/provinces/bac-ninh-05.jpg",
+      "/images/provinces/bac-ninh-06.jpg"
     ]
   },
   "Cao Bằng": {
@@ -79,154 +30,24 @@
       "/images/provinces/cao-bang-05.jpg"
     ]
   },
-  "Sơn La": {
-    "slug": "son-la",
+  "Cà Mau": {
+    "slug": "ca-mau",
     "images": [
-      "/images/provinces/son-la-01.jpg",
-      "/images/provinces/son-la-02.jpg",
-      "/images/provinces/son-la-03.jpg",
-      "/images/provinces/son-la-04.jpg",
-      "/images/provinces/son-la-05.jpg"
+      "/images/provinces/ca-mau-01.jpg",
+      "/images/provinces/ca-mau-02.jpg",
+      "/images/provinces/ca-mau-03.jpg",
+      "/images/provinces/ca-mau-04.jpg",
+      "/images/provinces/ca-mau-05.jpg"
     ]
   },
-  "Hà Nội": {
-    "slug": "ha-noi",
+  "Cần Thơ": {
+    "slug": "can-tho",
     "images": [
-      "/images/provinces/ha-noi-01.jpg",
-      "/images/provinces/ha-noi-02.jpg",
-      "/images/provinces/ha-noi-03.jpg",
-      "/images/provinces/ha-noi-04.jpg",
-      "/images/provinces/ha-noi-05.jpg"
-    ]
-  },
-  "TP. Hồ Chí Minh": {
-    "slug": "tp-ho-chi-minh",
-    "images": [
-      "/images/provinces/tp-ho-chi-minh-01.jpg",
-      "/images/provinces/tp-ho-chi-minh-02.jpg",
-      "/images/provinces/tp-ho-chi-minh-03.jpg",
-      "/images/provinces/tp-ho-chi-minh-04.jpg",
-      "/images/provinces/tp-ho-chi-minh-05.jpg"
-    ]
-  },
-  "Đà Nẵng": {
-    "slug": "da-nang",
-    "images": [
-      "/images/provinces/da-nang-01.jpg",
-      "/images/provinces/da-nang-02.jpg",
-      "/images/provinces/da-nang-03.jpg",
-      "/images/provinces/da-nang-04.jpg",
-      "/images/provinces/da-nang-05.jpg"
-    ]
-  },
-  "Huế": {
-    "slug": "hue",
-    "images": [
-      "/images/provinces/hue-01.jpg",
-      "/images/provinces/hue-02.jpg",
-      "/images/provinces/hue-03.jpg",
-      "/images/provinces/hue-04.jpg",
-      "/images/provinces/hue-05.jpg"
-    ]
-  },
-  "Ninh Bình": {
-    "slug": "ninh-binh",
-    "images": [
-      "/images/provinces/ninh-binh-01.jpg",
-      "/images/provinces/ninh-binh-02.jpg",
-      "/images/provinces/ninh-binh-03.jpg",
-      "/images/provinces/ninh-binh-04.jpg",
-      "/images/provinces/ninh-binh-05.jpg"
-    ]
-  },
-  "Quảng Ninh": {
-    "slug": "quang-ninh",
-    "images": [
-      "/images/provinces/quang-ninh-01.jpg",
-      "/images/provinces/quang-ninh-02.jpg",
-      "/images/provinces/quang-ninh-03.jpg",
-      "/images/provinces/quang-ninh-04.jpg",
-      "/images/provinces/quang-ninh-05.jpg"
-    ]
-  },
-  "Tuyên Quang": {
-    "slug": "tuyen-quang",
-    "images": [
-      "/images/provinces/tuyen-quang-01.jpg",
-      "/images/provinces/tuyen-quang-02.jpg",
-      "/images/provinces/tuyen-quang-03.jpg",
-      "/images/provinces/tuyen-quang-04.jpg",
-      "/images/provinces/tuyen-quang-05.jpg"
-    ]
-  },
-  "Lào Cai": {
-    "slug": "lao-cai",
-    "images": [
-      "/images/provinces/lao-cai-01.jpg",
-      "/images/provinces/lao-cai-02.jpg",
-      "/images/provinces/lao-cai-03.jpg",
-      "/images/provinces/lao-cai-04.jpg",
-      "/images/provinces/lao-cai-05.jpg"
-    ]
-  },
-  "Phú Thọ": {
-    "slug": "phu-tho",
-    "images": [
-      "/images/provinces/phu-tho-01.jpg",
-      "/images/provinces/phu-tho-02.jpg",
-      "/images/provinces/phu-tho-03.jpg",
-      "/images/provinces/phu-tho-04.jpg",
-      "/images/provinces/phu-tho-05.jpg"
-    ]
-  },
-  "Bắc Ninh": {
-    "slug": "bac-ninh",
-    "images": [
-      "/images/provinces/bac-ninh-01.jpg",
-      "/images/provinces/bac-ninh-02.jpg",
-      "/images/provinces/bac-ninh-03.jpg",
-      "/images/provinces/bac-ninh-04.jpg",
-      "/images/provinces/bac-ninh-05.jpg"
-    ]
-  },
-  "Thanh Hóa": {
-    "slug": "thanh-hoa",
-    "images": [
-      "/images/provinces/thanh-hoa-01.jpg",
-      "/images/provinces/thanh-hoa-02.jpg",
-      "/images/provinces/thanh-hoa-03.jpg",
-      "/images/provinces/thanh-hoa-04.jpg",
-      "/images/provinces/thanh-hoa-05.jpg"
-    ]
-  },
-  "Nghệ An": {
-    "slug": "nghe-an",
-    "images": [
-      "/images/provinces/nghe-an-01.jpg",
-      "/images/provinces/nghe-an-02.jpg",
-      "/images/provinces/nghe-an-03.jpg",
-      "/images/provinces/nghe-an-04.jpg",
-      "/images/provinces/nghe-an-05.jpg"
-    ]
-  },
-  "Quảng Trị": {
-    "slug": "quang-tri",
-    "images": [
-      "/images/provinces/quang-tri-01.jpg",
-      "/images/provinces/quang-tri-02.jpg",
-      "/images/provinces/quang-tri-03.jpg",
-      "/images/provinces/quang-tri-04.jpg",
-      "/images/provinces/quang-tri-05.jpg"
-    ]
-  },
-  "Quảng Ngãi": {
-    "slug": "quang-ngai",
-    "images": [
-      "/images/provinces/quang-ngai-01.jpg",
-      "/images/provinces/quang-ngai-02.jpg",
-      "/images/provinces/quang-ngai-03.jpg",
-      "/images/provinces/quang-ngai-04.jpg",
-      "/images/provinces/quang-ngai-05.jpg"
+      "/images/provinces/can-tho-01.jpg",
+      "/images/provinces/can-tho-02.jpg",
+      "/images/provinces/can-tho-03.jpg",
+      "/images/provinces/can-tho-04.jpg",
+      "/images/provinces/can-tho-05.jpg"
     ]
   },
   "Gia Lai": {
@@ -239,6 +60,59 @@
       "/images/provinces/gia-lai-05.jpg"
     ]
   },
+  "Huế": {
+    "slug": "hue",
+    "images": [
+      "/images/provinces/hue-01.jpg",
+      "/images/provinces/hue-02.jpg",
+      "/images/provinces/hue-03.jpg",
+      "/images/provinces/hue-04.jpg",
+      "/images/provinces/hue-05.jpg",
+      "/images/provinces/hue-06.jpg"
+    ]
+  },
+  "Hà Nội": {
+    "slug": "ha-noi",
+    "images": [
+      "/images/provinces/ha-noi-01.jpg",
+      "/images/provinces/ha-noi-02.jpg",
+      "/images/provinces/ha-noi-03.jpg",
+      "/images/provinces/ha-noi-04.jpg",
+      "/images/provinces/ha-noi-05.jpg"
+    ]
+  },
+  "Hà Tĩnh": {
+    "slug": "ha-tinh",
+    "images": [
+      "/images/provinces/ha-tinh-01.jpg",
+      "/images/provinces/ha-tinh-02.jpg",
+      "/images/provinces/ha-tinh-03.jpg",
+      "/images/provinces/ha-tinh-04.jpg",
+      "/images/provinces/ha-tinh-05.jpg"
+    ]
+  },
+  "Hưng Yên": {
+    "slug": "hung-yen",
+    "images": [
+      "/images/provinces/hung-yen-01.jpg",
+      "/images/provinces/hung-yen-02.jpg",
+      "/images/provinces/hung-yen-03.jpg",
+      "/images/provinces/hung-yen-04.jpg",
+      "/images/provinces/hung-yen-05.jpg",
+      "/images/provinces/hung-yen-06.jpg"
+    ]
+  },
+  "Hải Phòng": {
+    "slug": "hai-phong",
+    "images": [
+      "/images/provinces/hai-phong-01.jpg",
+      "/images/provinces/hai-phong-02.jpg",
+      "/images/provinces/hai-phong-03.jpg",
+      "/images/provinces/hai-phong-04.jpg",
+      "/images/provinces/hai-phong-05.jpg",
+      "/images/provinces/hai-phong-06.jpg"
+    ]
+  },
   "Khánh Hòa": {
     "slug": "khanh-hoa",
     "images": [
@@ -247,6 +121,26 @@
       "/images/provinces/khanh-hoa-03.jpg",
       "/images/provinces/khanh-hoa-04.jpg",
       "/images/provinces/khanh-hoa-05.jpg"
+    ]
+  },
+  "Lai Châu": {
+    "slug": "lai-chau",
+    "images": [
+      "/images/provinces/lai-chau-01.jpg",
+      "/images/provinces/lai-chau-02.jpg",
+      "/images/provinces/lai-chau-03.jpg",
+      "/images/provinces/lai-chau-04.jpg",
+      "/images/provinces/lai-chau-05.jpg"
+    ]
+  },
+  "Lào Cai": {
+    "slug": "lao-cai",
+    "images": [
+      "/images/provinces/lao-cai-01.jpg",
+      "/images/provinces/lao-cai-02.jpg",
+      "/images/provinces/lao-cai-03.jpg",
+      "/images/provinces/lao-cai-04.jpg",
+      "/images/provinces/lao-cai-05.jpg"
     ]
   },
   "Lâm Đồng": {
@@ -259,24 +153,128 @@
       "/images/provinces/lam-dong-05.jpg"
     ]
   },
-  "Đắk Lắk": {
-    "slug": "dak-lak",
+  "Lạng Sơn": {
+    "slug": "lang-son",
     "images": [
-      "/images/provinces/dak-lak-01.jpg",
-      "/images/provinces/dak-lak-02.jpg",
-      "/images/provinces/dak-lak-03.jpg",
-      "/images/provinces/dak-lak-04.jpg",
-      "/images/provinces/dak-lak-05.jpg"
+      "/images/provinces/lang-son-01.jpg",
+      "/images/provinces/lang-son-02.jpg",
+      "/images/provinces/lang-son-03.jpg",
+      "/images/provinces/lang-son-04.jpg",
+      "/images/provinces/lang-son-05.jpg"
     ]
   },
-  "Đồng Nai": {
-    "slug": "dong-nai",
+  "Nghệ An": {
+    "slug": "nghe-an",
     "images": [
-      "/images/provinces/dong-nai-01.jpg",
-      "/images/provinces/dong-nai-02.jpg",
-      "/images/provinces/dong-nai-03.jpg",
-      "/images/provinces/dong-nai-04.jpg",
-      "/images/provinces/dong-nai-05.jpg"
+      "/images/provinces/nghe-an-01.jpg",
+      "/images/provinces/nghe-an-03.jpg",
+      "/images/provinces/nghe-an-04.jpg",
+      "/images/provinces/nghe-an-05.jpg"
+    ]
+  },
+  "Ninh Bình": {
+    "slug": "ninh-binh",
+    "images": [
+      "/images/provinces/ninh-binh-01.jpg",
+      "/images/provinces/ninh-binh-02.jpg",
+      "/images/provinces/ninh-binh-03.jpg",
+      "/images/provinces/ninh-binh-04.jpg",
+      "/images/provinces/ninh-binh-05.jpg"
+    ]
+  },
+  "Phú Thọ": {
+    "slug": "phu-tho",
+    "images": [
+      "/images/provinces/phu-tho-01.jpg",
+      "/images/provinces/phu-tho-02.jpg",
+      "/images/provinces/phu-tho-03.jpg",
+      "/images/provinces/phu-tho-04.jpg",
+      "/images/provinces/phu-tho-05.jpg"
+    ]
+  },
+  "Quảng Ngãi": {
+    "slug": "quang-ngai",
+    "images": [
+      "/images/provinces/quang-ngai-01.jpg",
+      "/images/provinces/quang-ngai-02.jpg",
+      "/images/provinces/quang-ngai-03.jpg",
+      "/images/provinces/quang-ngai-04.jpg",
+      "/images/provinces/quang-ngai-05.jpg",
+      "/images/provinces/quang-ngai-06.jpg"
+    ]
+  },
+  "Quảng Ninh": {
+    "slug": "quang-ninh",
+    "images": [
+      "/images/provinces/quang-ninh-01.jpg",
+      "/images/provinces/quang-ninh-02.jpg",
+      "/images/provinces/quang-ninh-03.jpg",
+      "/images/provinces/quang-ninh-04.jpg",
+      "/images/provinces/quang-ninh-05.jpg",
+      "/images/provinces/quang-ninh-06.jpg"
+    ]
+  },
+  "Quảng Trị": {
+    "slug": "quang-tri",
+    "images": [
+      "/images/provinces/quang-tri-01.jpg",
+      "/images/provinces/quang-tri-02.jpg",
+      "/images/provinces/quang-tri-03.jpg",
+      "/images/provinces/quang-tri-04.jpg",
+      "/images/provinces/quang-tri-05.jpg",
+      "/images/provinces/quang-tri-06.jpg"
+    ]
+  },
+  "Sơn La": {
+    "slug": "son-la",
+    "images": [
+      "/images/provinces/son-la-01.jpg",
+      "/images/provinces/son-la-02.jpg",
+      "/images/provinces/son-la-03.jpg",
+      "/images/provinces/son-la-04.jpg",
+      "/images/provinces/son-la-05.jpg"
+    ]
+  },
+  "TP. Hồ Chí Minh": {
+    "slug": "tp-ho-chi-minh",
+    "images": [
+      "/images/provinces/tp-ho-chi-minh-01.jpg",
+      "/images/provinces/tp-ho-chi-minh-02.jpg",
+      "/images/provinces/tp-ho-chi-minh-03.jpg",
+      "/images/provinces/tp-ho-chi-minh-04.jpg",
+      "/images/provinces/tp-ho-chi-minh-05.jpg",
+      "/images/provinces/tp-ho-chi-minh-06.jpg"
+    ]
+  },
+  "Thanh Hóa": {
+    "slug": "thanh-hoa",
+    "images": [
+      "/images/provinces/thanh-hoa-01.jpg",
+      "/images/provinces/thanh-hoa-02.jpg",
+      "/images/provinces/thanh-hoa-03.jpg",
+      "/images/provinces/thanh-hoa-04.jpg",
+      "/images/provinces/thanh-hoa-05.jpg"
+    ]
+  },
+  "Thái Nguyên": {
+    "slug": "thai-nguyen",
+    "images": [
+      "/images/provinces/thai-nguyen-01.jpg",
+      "/images/provinces/thai-nguyen-02.jpg",
+      "/images/provinces/thai-nguyen-03.jpg",
+      "/images/provinces/thai-nguyen-04.jpg",
+      "/images/provinces/thai-nguyen-05.jpg"
+    ]
+  },
+  "Tuyên Quang": {
+    "slug": "tuyen-quang",
+    "images": [
+      "/images/provinces/tuyen-quang-01.jpg",
+      "/images/provinces/tuyen-quang-02.jpg",
+      "/images/provinces/tuyen-quang-03.jpg",
+      "/images/provinces/tuyen-quang-04.jpg",
+      "/images/provinces/tuyen-quang-05.jpg",
+      "/images/provinces/tuyen-quang-06.jpg"
     ]
   },
   "Tây Ninh": {
@@ -299,6 +297,47 @@
       "/images/provinces/vinh-long-05.jpg"
     ]
   },
+  "Điện Biên": {
+    "slug": "dien-bien",
+    "images": [
+      "/images/provinces/dien-bien-01.jpg",
+      "/images/provinces/dien-bien-02.jpg",
+      "/images/provinces/dien-bien-03.jpg",
+      "/images/provinces/dien-bien-04.jpg",
+      "/images/provinces/dien-bien-05.jpg"
+    ]
+  },
+  "Đà Nẵng": {
+    "slug": "da-nang",
+    "images": [
+      "/images/provinces/da-nang-01.jpg",
+      "/images/provinces/da-nang-02.jpg",
+      "/images/provinces/da-nang-03.jpg",
+      "/images/provinces/da-nang-04.jpg",
+      "/images/provinces/da-nang-05.jpg",
+      "/images/provinces/da-nang-06.jpg"
+    ]
+  },
+  "Đắk Lắk": {
+    "slug": "dak-lak",
+    "images": [
+      "/images/provinces/dak-lak-01.jpg",
+      "/images/provinces/dak-lak-02.jpg",
+      "/images/provinces/dak-lak-03.jpg",
+      "/images/provinces/dak-lak-04.jpg",
+      "/images/provinces/dak-lak-05.jpg"
+    ]
+  },
+  "Đồng Nai": {
+    "slug": "dong-nai",
+    "images": [
+      "/images/provinces/dong-nai-01.jpg",
+      "/images/provinces/dong-nai-02.jpg",
+      "/images/provinces/dong-nai-03.jpg",
+      "/images/provinces/dong-nai-04.jpg",
+      "/images/provinces/dong-nai-05.jpg"
+    ]
+  },
   "Đồng Tháp": {
     "slug": "dong-thap",
     "images": [
@@ -307,36 +346,6 @@
       "/images/provinces/dong-thap-03.jpg",
       "/images/provinces/dong-thap-04.jpg",
       "/images/provinces/dong-thap-05.jpg"
-    ]
-  },
-  "An Giang": {
-    "slug": "an-giang",
-    "images": [
-      "/images/provinces/an-giang-01.jpg",
-      "/images/provinces/an-giang-02.jpg",
-      "/images/provinces/an-giang-03.jpg",
-      "/images/provinces/an-giang-04.jpg",
-      "/images/provinces/an-giang-05.jpg"
-    ]
-  },
-  "Lạng Sơn": {
-    "slug": "lang-son",
-    "images": [
-      "/images/provinces/lang-son-01.jpg",
-      "/images/provinces/lang-son-02.jpg",
-      "/images/provinces/lang-son-03.jpg",
-      "/images/provinces/lang-son-04.jpg",
-      "/images/provinces/lang-son-05.jpg"
-    ]
-  },
-  "Cần Thơ": {
-    "slug": "can-tho",
-    "images": [
-      "/images/provinces/can-tho-01.jpg",
-      "/images/provinces/can-tho-02.jpg",
-      "/images/provinces/can-tho-03.jpg",
-      "/images/provinces/can-tho-04.jpg",
-      "/images/provinces/can-tho-05.jpg"
     ]
   }
 }

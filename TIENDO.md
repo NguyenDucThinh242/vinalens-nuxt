@@ -1,6 +1,6 @@
 # TIENDO.md — Tiến độ hoàn thiện dự án VINALENS (`vinalens-nuxt`)
 
-> Cập nhật lần cuối: 2026-12-14  
+> Cập nhật lần cuối: 2026-12-16  
 > Dự án: `C:\Users\thinh\.gemini\antigravity\scratch\vinalens-nuxt`  
 > Repo GitHub: `https://github.com/NguyenDucThinh242/vinalens-nuxt.git`  
 > Supabase Project: `lgctifohvxajgavhjcsw`
@@ -16,7 +16,7 @@
   - Sửa `ButtonSortBy.vue`: mở menu lọc sang trái (`right-0`) để không bị lệch/cắt ở mép phải, dùng `useI18n()` hiển thị tiếng Việt, và thêm tuỳ chọn **Ngẫu nhiên (Xáo bài)** (`field=RANDOM`) trong cả `ButtonSortBy.vue`, `index.vue` và `supabasePosts.ts`.
   - Bổ sung quyền Admin trong `settings.vue` và `create.vue` (kiểm tra qua `supabase.rpc('is_admin')`): Admin thấy và sửa/xoá được toàn bộ bài ghim trên web thay vì chỉ bài tự đăng.
   - Thanh sidebar nút Home màu `#53713a`, tab `About Us` bên cạnh 3 tab chính.
-  - **Kho ảnh thật 34 tỉnh/thành (180 ảnh ngang & dọc):** Xoá hết 10 file `.svg` cũ, tải 180 ảnh du lịch thật (`public/images/provinces/`), mỗi ảnh đứng làm **1 khung ghim riêng** trong `posts.json` (không gộp `1/2`), tự động xáo ngẫu nhiên mỗi khi tải lại trang, giữ nguyên tỷ lệ gốc (không cắt khung).
+  - **Kho ảnh thật 34 tỉnh/thành (180 ảnh ngang & dọc chuẩn HD 720p–4K):** Xoá hết 10 file `.svg` cũ, lọc bỏ ảnh độ phân giải thấp và ảnh lệch chủ đề, nâng cấp toàn bộ **180 ảnh** trong `public/images/provinces/` lên chuẩn **720p–4K (`1280px – 3840px`, 171 ảnh đạt Full HD–4K)** qua `scripts/upgrade_hd_photos.py`, đồng bộ lại tiêu đề tiếng Việt sạch đẹp trong `server/data/posts.json` & `supabase-real-images.sql`.
   - **Bản đồ & `/lens` theo 34 tỉnh:** `VietnamMapSvg.vue` tách thành 34 đa giác từng tỉnh bấm trực tiếp; `/lens` và `/provinces/[slug]` hiển thị 5+ ảnh và cẩm nang riêng của đúng tỉnh đang chọn.
   - **Trang chi tiết ghim (`product/[id].vue`) & Lightbox (`ImageSliderWithModal.vue`):** Bố cục 2 khu vực chuẩn Pinterest (ảnh lớn không cắt + thanh Lưu/Tim/Chia sẻ/Ghi chú + cột `Khám phá thêm` bên cạnh), sửa modal phóng to lên tối đa `94vw × 86vh`.
   - **Plugin & Skill đã cài toàn cục (`~/.gemini/config/plugins/`):** `taste-skill`, `21st` (9 skill + MCP), `awesome-design-md` (134 brand), `playwright-cli` (`@playwright/cli@0.1.26`), `replica-skill` (11 skill + `.py`), `web-design-guidelines`.

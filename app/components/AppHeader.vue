@@ -1,5 +1,7 @@
 <!--app/components/AppHeader.vue-->
 <script setup>
+import { useVisitorIp } from '~/composables/useVisitorIp';
+
 const router = useRouter();
 const route = useRoute();
 const searchQuery = ref((route.query.q || '').toString());
@@ -10,6 +12,8 @@ const onClickOutsideRef = ref(null);
 const localePath = useLocalePath();
 const user = useSupabaseUser();
 const session = useSupabaseSession();
+const { ipLabel } = useVisitorIp();
+const { wishlist } = useWishlist();
 
 const currentUser = computed(() => user.value || session.value?.user || null);
 const userInitial = computed(() => {
@@ -118,6 +122,19 @@ onClickOutside(onClickOutsideRef, () => {
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+      <nav aria-label="Bán hàng B2B và Giới thiệu" class="hidden md:flex items-center gap-1.5 mr-1">
+        <NuxtLink
+          :to="localePath('/b2b#about-us')"
+          class="h-9 px-3 rounded-full text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center whitespace-nowrap transition">
+          About Us
+        </NuxtLink>
+        <NuxtLink
+          :to="localePath('/b2b')"
+          class="h-9 px-3.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] font-extrabold text-xs flex items-center gap-1 whitespace-nowrap shadow-sm transition active:scale-95">
+          <span>Dịch vụ B2B</span>
+          <span aria-hidden="true">→</span>
+        </NuxtLink>
+      </nav>
       <NuxtLink
         v-if="currentUser"
         :to="localePath('/settings')"
@@ -128,9 +145,14 @@ onClickOutside(onClickOutsideRef, () => {
       </NuxtLink>
       <NuxtLink
         v-else
-        :to="localePath('/login')"
-        class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2">
-        Đăng nhập
+        :to="localePath('/favorites')"
+        title="Tự động lưu địa điểm theo phiên IP riêng của bạn (không cần tài khoản)"
+        class="h-9 sm:h-10 px-3 sm:px-3.5 rounded-full bg-[#f3f3ef] hover:bg-[#e8e8e2] dark:bg-[#1e1e1e] dark:hover:bg-[#2a2a2a] text-neutral-800 dark:text-neutral-200 border border-black/[0.06] dark:border-white/10 font-bold text-[11px] sm:text-xs flex items-center gap-1.5 whitespace-nowrap transition active:scale-95">
+        <span class="w-2 h-2 rounded-full bg-[#54713d] dark:bg-[#8fb573] flex-shrink-0"></span>
+        <span>IP · {{ ipLabel || 'Guest' }}</span>
+        <span v-if="wishlist.length" class="px-1.5 py-0.5 rounded-full bg-[#54713d] text-white text-[10px] leading-none">
+          {{ wishlist.length }}
+        </span>
       </NuxtLink>
     </div>
   </header>

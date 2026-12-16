@@ -5,11 +5,23 @@ const router = useRouter();
 const localePath = useLocalePath();
 const { name } = useAppConfig().site;
 
+const tabs = [
+  { key: '', label: 'FOR YOU' },
+  { key: 'lang-nghe', label: 'Làng nghề' },
+  { key: 'van-hoa', label: 'Văn hóa' },
+  { key: 'di-san', label: 'Di sản' },
+  { key: 'con-nguoi', label: 'Con người' },
+  { key: 'trai-nghiem', label: 'Trải nghiệm' },
+  { key: 'le-hoi', label: 'Lễ hội' },
+];
+
 useHead(() => {
   const q = typeof route.query.q === 'string' ? route.query.q : undefined;
   const category = typeof route.query.category === 'string' ? route.query.category : undefined;
+  const tabMatch = tabs.find((t) => t.key === category);
   let title = '';
   if (category === 'about-us') title = 'About Us';
+  else if (tabMatch && tabMatch.key) title = tabMatch.label;
   else if (category) title = category;
   if (q) title = `Tìm kiếm "${q}"`;
   return {
@@ -18,20 +30,15 @@ useHead(() => {
   };
 });
 
-const tabs = [
-  { key: '', label: 'FOR YOU' },
-  { key: 'van-hoa', label: 'Bản tin văn hoá' },
-  { key: 'su-kien', label: 'Sự kiện nổi bật' },
-  { key: 'about-us', label: 'About Us' },
-];
-
+const TAB_KEYS = new Set(tabs.map((t) => t.key).filter(Boolean));
 const productsData = ref<any[]>([]);
 const isLoading = ref(false);
 const hasFetched = ref(false);
 
 const activeTabKey = computed(() => {
   const cat = route.query.category?.toString() || '';
-  if (cat === 'van-hoa' || cat === 'su-kien' || cat === 'about-us') return cat;
+  if (cat === 'about-us') return 'about-us';
+  if (TAB_KEYS.has(cat)) return cat;
   return '';
 });
 
@@ -39,7 +46,7 @@ const activeRegionOrProvince = computed(() => {
   const cat = route.query.category?.toString() || '';
   const prov = route.query.province?.toString() || '';
   if (prov) return prov;
-  if (cat && cat !== 'van-hoa' && cat !== 'su-kien' && cat !== 'about-us') return cat;
+  if (cat && cat !== 'about-us' && !TAB_KEYS.has(cat)) return cat;
   return '';
 });
 
@@ -94,8 +101,23 @@ async function fetchPosts() {
   }
 }
 
-onMounted(fetchPosts);
-watch(() => route.query, fetchPosts);
+onMounted(() => {
+  if (route.query.category === 'about-us') {
+    router.replace(localePath('/b2b#about-us'));
+    return;
+  }
+  fetchPosts();
+});
+watch(
+  () => route.query,
+  () => {
+    if (route.query.category === 'about-us') {
+      router.replace(localePath('/b2b#about-us'));
+      return;
+    }
+    fetchPosts();
+  },
+);
 
 const products = computed(() => productsData.value);
 const productsEmpty = computed(() => hasFetched.value && !isLoading.value && productsData.value.length === 0);
@@ -127,7 +149,13 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
         </div>
       </div>
 
-      <div v-if="activeTabKey !== 'about-us'" class="flex items-center gap-2 flex-shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <NuxtLink
+          :to="localePath('/b2b')"
+          class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition-colors shadow-sm active:scale-95">
+          <span>Cửa hàng B2B</span>
+          <span aria-hidden="true">→</span>
+        </NuxtLink>
         <NuxtLink
           :to="localePath('/lens')"
           class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#efefef] hover:bg-[#e2e2df] dark:bg-[#1e1e1e] dark:hover:bg-[#2a2a2a] text-xs font-bold text-neutral-800 dark:text-neutral-200 transition-colors">
@@ -135,6 +163,25 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           <span aria-hidden="true">→</span>
         </NuxtLink>
         <ButtonSortBy />
+      </div>
+    </div>
+
+    <!-- Thanh đẩy bán hàng B2B gọn ngay đầu Feed -->
+    <div class="mb-5 rounded-2xl bg-gradient-to-r from-[#233318] via-[#3f572c] to-[#54713d] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+        <span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#1c2b12] text-[10px] font-black uppercase tracking-wider flex-shrink-0">
+          For Brands · B2B
+        </span>
+        <p class="text-xs sm:text-[13px] font-medium text-white/95 leading-snug">
+          Kể chuyện thương hiệu qua văn hoá 34 tỉnh &amp; kết nối khách B2C — Từ <strong>0đ</strong> đến <strong>19,9tr+</strong>
+        </p>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <NuxtLink
+          :to="localePath('/b2b#packages')"
+          class="px-3.5 py-1.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-[11px] sm:text-xs font-extrabold transition active:scale-95 whitespace-nowrap">
+          Xem 5 gói B2B →
+        </NuxtLink>
       </div>
     </div>
 

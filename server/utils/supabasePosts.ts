@@ -4,8 +4,22 @@ import { getVinaPosts, getVinaPostBySlugOrId, type VinaPost } from '~~/server/ut
 
 const CATEGORY_LABELS: Record<string, string> = {
   'for-you': 'Khám phá',
-  'van-hoa': 'Bản tin văn hoá',
+  'van-hoa': 'Văn hóa',
   'su-kien': 'Sự kiện nổi bật',
+  'lang-nghe': 'Làng nghề',
+  'di-san': 'Di sản',
+  'con-nguoi': 'Con người',
+  'trai-nghiem': 'Trải nghiệm',
+  'le-hoi': 'Lễ hội',
+};
+
+const TOPIC_KEYWORDS: Record<string, string[]> = {
+  'lang-nghe': ['lang', 'gom', 'nghe', 'det', 'tranh', 'non', 'lua', 'chieu', 'banh', 'thu cong', 'dong ho', 'mang thit'],
+  'van-hoa': ['van hoa', 'van-hoa', 'tin nguong', 'chua', 'den', 'nha tho', 'cung dinh', 'ao dai', 'phong tuc'],
+  'di-san': ['di san', 'dinh', 'chua', 'co do', 'thanh', 'thap', 'den', 'my son', 'trang an', 'ha long', 'hoi an', 'kinh thanh'],
+  'con-nguoi': ['con nguoi', 'cho noi', 'lang chai', 'ganh', 'ban lang', 'nghe nhan', 'nong dan', 'du khach', 'cho tinh'],
+  'trai-nghiem': ['thac', 'deo', 'bien', 'hang', 'cheo', 'du luon', 'san may', 'vuon quoc gia', 'nui', 'dao', 'cam trai'],
+  'le-hoi': ['le hoi', 'su-kien', 'festival', 'hoi xuan', 'dua ghe', 'cong chieng', 'hoi hoa', 'mua lan'],
 };
 
 function normalizeVi(input: string): string {
@@ -118,13 +132,21 @@ export async function fetchVinaPostsFromDb(
     const field = (params?.field || 'DATE').toUpperCase();
     const order = (params?.order || 'DESC').toUpperCase();
 
+    const isTopicTab = Boolean(cat && TOPIC_KEYWORDS[cat]);
+
     let filtered = baseList.filter((p) => {
-      const matchCat =
-        !cat ||
-        normalizeVi(p.category) === cat ||
-        normalizeVi(p.categoryLabel) === cat ||
-        normalizeVi(p.region).includes(cat) ||
-        cat.includes(normalizeVi(p.region));
+      let matchCat = true;
+      if (cat && isTopicTab) {
+        const hay = normalizeVi(`${p.title} ${p.desc} ${p.category} ${p.categoryLabel}`);
+        const keys = TOPIC_KEYWORDS[cat] || [];
+        matchCat = keys.some((k) => hay.includes(k));
+      } else if (cat) {
+        matchCat =
+          normalizeVi(p.category) === cat ||
+          normalizeVi(p.categoryLabel) === cat ||
+          normalizeVi(p.region).includes(cat) ||
+          cat.includes(normalizeVi(p.region));
+      }
 
       const matchProv =
         !prov ||
@@ -143,6 +165,21 @@ export async function fetchVinaPostsFromDb(
 
       return matchCat && matchProv && matchSearch;
     });
+
+    // Với các mục chủ đề mới (Làng nghề, Văn hóa, Di sản, Con người, Trải nghiệm, Lễ hội),
+    // bổ sung thêm ảnh ngẫu nhiên nếu chưa đủ dày lưới theo đúng yêu cầu chưa cần gắn nhãn cứng từng ảnh
+    if (isTopicTab && !prov && !q) {
+      const chosenIds = new Set(filtered.map((p) => p.id));
+      const pool = [...baseList.filter((p) => !chosenIds.has(p.id))];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+      }
+      const targetMin = Math.min(40, baseList.length);
+      if (filtered.length < targetMin) {
+        filtered = [...filtered, ...pool.slice(0, targetMin - filtered.length)];
+      }
+    }
 
     if (field === 'TITLE') {
       filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title, 'vi'));

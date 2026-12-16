@@ -1,5 +1,6 @@
 import { push } from 'notivue';
 import type { Database } from '~/types/database.types';
+import { useVisitorIp } from '~/composables/useVisitorIp';
 
 export interface VinaPinItem {
   databaseId: number;
@@ -22,23 +23,44 @@ export const useWishlist = () => {
   const supabase = useSupabaseClient<Database>();
   const user = useSupabaseUser();
   const session = useSupabaseSession();
-  const localePath = useLocalePath();
+  const { visitorId, ensureVisitor } = useVisitorIp();
 
   const wishlist = useState<VinaPinItem[]>('wishlist', () => []);
   const isLoaded = useState<boolean>('wishlist_loaded', () => false);
-  const loadedForUser = useState<string | null>('wishlist_user', () => null);
+  const loadedForKey = useState<string | null>('wishlist_user', () => null);
 
   const userId = computed(() => user.value?.sub || session.value?.user?.id || null);
+  const storageKey = computed(() => `vinalens-saved-${visitorId.value || 'ip-guest'}`);
+
+  const readIpSaved = (): VinaPinItem[] => {
+    if (!import.meta.client) return [];
+    try {
+      const raw = localStorage.getItem(storageKey.value);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const writeIpSaved = (items: VinaPinItem[]) => {
+    if (!import.meta.client) return;
+    try {
+      localStorage.setItem(storageKey.value, JSON.stringify(items));
+    } catch {}
+  };
 
   const loadWishlist = async (force = false) => {
     if (!userId.value) {
-      wishlist.value = [];
-      loadedForUser.value = null;
+      await ensureVisitor();
+      const key = storageKey.value;
+      if (!force && isLoaded.value && loadedForKey.value === key) return;
+      wishlist.value = readIpSaved();
+      loadedForKey.value = key;
       isLoaded.value = true;
       return;
     }
 
-    if (!force && isLoaded.value && loadedForUser.value === userId.value) {
+    if (!force && isLoaded.value && loadedForKey.value === userId.value) {
       return;
     }
 
@@ -54,8 +76,13 @@ export const useWishlist = () => {
 
     const categoryLabels: Record<string, string> = {
       'for-you': 'Khám phá',
-      'van-hoa': 'Bản tin văn hoá',
+      'van-hoa': 'Văn hóa',
       'su-kien': 'Sự kiện nổi bật',
+      'lang-nghe': 'Làng nghề',
+      'di-san': 'Di sản',
+      'con-nguoi': 'Con người',
+      'trai-nghiem': 'Trải nghiệm',
+      'le-hoi': 'Lễ hội',
     };
 
     wishlist.value = (data || [])
@@ -78,21 +105,30 @@ export const useWishlist = () => {
         allPaStyle: { nodes: [{ name: `${p.location} · ${p.region}` }] },
       }));
 
-    loadedForUser.value = userId.value;
+    loadedForKey.value = userId.value;
     isLoaded.value = true;
   };
 
   const toggleWishlist = async (item: VinaPinItem) => {
+    const exists = wishlist.value.some((existing) => existing.databaseId === item.databaseId);
+
+    // Chế độ mặc định cho khách xem: dùng phiên theo IP riêng, không bắt tạo tài khoản
     if (!userId.value) {
-      push.info('Vui lòng đăng nhập để lưu địa điểm vào tài khoản của bạn.');
-      await navigateTo(localePath('/login'));
-      return false;
+      await ensureVisitor();
+      if (exists) {
+        wishlist.value = wishlist.value.filter((existing) => existing.databaseId !== item.databaseId);
+        writeIpSaved(wishlist.value);
+        push.success(`Đã bỏ lưu "${item.location}"`);
+      } else {
+        wishlist.value = [item, ...wishlist.value];
+        writeIpSaved(wishlist.value);
+        push.success(`Đã lưu "${item.location}" theo phiên IP của bạn`);
+      }
+      return true;
     }
 
-    const exists = wishlist.value.some((existing) => existing.databaseId === item.databaseId);
     const previous = [...wishlist.value];
 
-    // Optimistic UI update
     if (exists) {
       wishlist.value = wishlist.value.filter((existing) => existing.databaseId !== item.databaseId);
       const { error } = await supabase
@@ -119,7 +155,7 @@ export const useWishlist = () => {
         push.error('Không thể lưu địa điểm lúc này.');
         return false;
       }
-      push.success(`Đã lưu "${item.location}" vào tài khoản`);
+      push.success(`Đã lưu "${item.location}"`);
     }
 
     return true;
@@ -134,14 +170,9 @@ export const useWishlist = () => {
 
   if (import.meta.client) {
     watch(
-      userId,
-      (val) => {
-        if (val) {
-          loadWishlist();
-        } else {
-          wishlist.value = [];
-          loadedForUser.value = null;
-        }
+      [userId, visitorId],
+      () => {
+        loadWishlist();
       },
       { immediate: true }
     );

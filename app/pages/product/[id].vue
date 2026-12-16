@@ -3,6 +3,7 @@
 import { push } from 'notivue';
 import { getEffectFilterClass } from '~/utils/imageEffects';
 import { findProvinceBySlug, slugifyVi } from '~/data/vietnamRegions';
+import { useVisitorIp } from '~/composables/useVisitorIp';
 
 const { isOpenImageSliderModal } = useComponents();
 const localePath = useLocalePath();
@@ -36,6 +37,7 @@ onMounted(() => {
 
 const product = computed(() => productResult.value);
 const { wishlist, toggleWishlist } = useWishlist();
+const { ipLabel } = useVisitorIp();
 const user = useSupabaseUser();
 const session = useSupabaseSession();
 
@@ -73,7 +75,7 @@ const addComment = () => {
     (user.value as any)?.user_metadata?.display_name ||
     session.value?.user?.user_metadata?.display_name ||
     (user.value as any)?.email?.split('@')[0] ||
-    'Khách du lịch';
+    (ipLabel.value ? `Khách (${ipLabel.value})` : 'Khách du lịch');
   comments.value.unshift({ author: authorName, text: txt, time: 'Vừa xong' });
   try {
     localStorage.setItem(`vinalens-notes-${product.value.databaseId}`, JSON.stringify(comments.value));

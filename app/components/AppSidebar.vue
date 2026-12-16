@@ -56,22 +56,6 @@ const isActive = (path: string) => {
       </NuxtLink>
 
       <NuxtLink
-        :to="localePath('/create')"
-        aria-label="Đăng ảnh mới"
-        title="Đăng ảnh & Quản lý bài"
-        :class="[
-          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
-          isActive('/create')
-            ? 'bg-white text-[#54713d] shadow-sm'
-            : 'text-white/90 hover:bg-white/15 hover:text-white',
-        ]">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="5" />
-          <path d="M12 8v8M8 12h8" />
-        </svg>
-      </NuxtLink>
-
-      <NuxtLink
         :to="localePath('/favorites')"
         aria-label="Địa điểm đã lưu"
         title="Đã lưu"
@@ -91,20 +75,19 @@ const isActive = (path: string) => {
       </NuxtLink>
 
       <NuxtLink
-        :to="localePath('/categories')"
-        aria-label="Chủ đề và vùng miền"
-        title="Chủ đề & Vùng miền"
+        :to="localePath('/b2b')"
+        aria-label="Dịch vụ B2B và About Us"
+        title="Cửa hàng Dịch vụ B2B & Về VINALENS"
         :class="[
-          'hidden sm:flex w-10 h-10 sm:w-11 sm:h-11 rounded-2xl items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
-          isActive('/categories')
-            ? 'bg-white text-[#54713d] shadow-sm'
-            : 'text-white/90 hover:bg-white/15 hover:text-white',
+          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+          isActive('/b2b')
+            ? 'bg-[#fbe454] text-[#1c2b12] shadow-sm'
+            : 'text-[#fbe454] hover:bg-white/15 hover:text-white',
         ]">
         <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          <circle cx="9" cy="10" r="0.8" fill="currentColor" />
-          <circle cx="12" cy="10" r="0.8" fill="currentColor" />
-          <circle cx="15" cy="10" r="0.8" fill="currentColor" />
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+          <path d="M2 12h20" />
         </svg>
       </NuxtLink>
     </div>

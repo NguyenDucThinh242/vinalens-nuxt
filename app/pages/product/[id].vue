@@ -1,11 +1,13 @@
 <!--app/pages/product/[id].vue-->
 <script setup lang="ts">
+import { push } from 'notivue';
 import { getEffectFilterClass } from '~/utils/imageEffects';
-import { slugifyVi } from '~/data/vietnamRegions';
+import { findProvinceBySlug, slugifyVi } from '~/data/vietnamRegions';
 
 const { isOpenImageSliderModal } = useComponents();
 const localePath = useLocalePath();
 const route = useRoute();
+const router = useRouter();
 
 const id = computed(() => route.params.id.toString());
 const parts = id.value.split('-');
@@ -14,11 +16,22 @@ const slug = parts.join('-');
 
 const productResult = ref<any>({});
 const activeImageIdx = ref(0);
+const comments = ref<Array<{ author: string; text: string; time: string }>>([]);
+const newComment = ref('');
+const liked = ref(false);
 
 onMounted(() => {
   $fetch('/api/product', {
     query: { slug, sku },
-  }).then((data: any) => (productResult.value = data.product));
+  }).then((data: any) => {
+    productResult.value = data.product;
+    if (data.product?.databaseId) {
+      try {
+        const raw = localStorage.getItem(`vinalens-notes-${data.product.databaseId}`);
+        if (raw) comments.value = JSON.parse(raw);
+      } catch {}
+    }
+  });
 });
 
 const product = computed(() => productResult.value);
@@ -35,113 +48,267 @@ const images = computed(() => {
   return [];
 });
 
+const provinceMeta = computed(() =>
+  findProvinceBySlug(slugifyVi(product.value?.province || product.value?.location || ''))
+);
+
+const relatedAll = computed(() => product.value?.related?.nodes || []);
+const sideRelated = computed(() => relatedAll.value.slice(0, 6));
+const bottomRelated = computed(() => relatedAll.value.slice(6));
+
 const handleToggleSave = async () => {
   if (!product.value?.databaseId) return;
   await toggleWishlist(product.value);
+};
+
+const copyShareLink = async () => {
+  await navigator.clipboard.writeText(window.location.href);
+  push.success('Đã sao chép liên kết bài ghim!');
+};
+
+const addComment = () => {
+  const txt = newComment.value.trim();
+  if (!txt || !product.value?.databaseId) return;
+  const authorName =
+    (user.value as any)?.user_metadata?.display_name ||
+    session.value?.user?.user_metadata?.display_name ||
+    (user.value as any)?.email?.split('@')[0] ||
+    'Khách du lịch';
+  comments.value.unshift({ author: authorName, text: txt, time: 'Vừa xong' });
+  try {
+    localStorage.setItem(`vinalens-notes-${product.value.databaseId}`, JSON.stringify(comments.value));
+  } catch {}
+  newComment.value = '';
+};
+
+const goBack = () => {
+  if (window.history.length > 1) router.back();
+  else router.push(localePath('/'));
 };
 </script>
 
 <template>
   <ProductSkeleton v-if="!product.name" />
-  <div v-else class="justify-center flex flex-col lg:flex-row lg:mx-5 px-3">
-    <ButtonBack />
-    <div
-      class="flex lg:p-5 lg:gap-6 flex-col lg:flex-row lg:border lg:border-neutral-200 lg:dark:border-neutral-800 lg:rounded-[32px] lg:shadow-[0_4px_24px_rgba(0,0,0,.08)] lg:mt-2.5 select-none max-w-5xl w-full bg-white dark:bg-neutral-900">
-      <div class="relative flex-shrink-0">
-        <div class="relative cursor-zoom-in rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800" @click="isOpenImageSliderModal = true">
-          <img
-            :alt="product.name"
-            class="w-full lg:w-[460px] xl:w-[500px] max-h-[560px] object-cover"
-            :class="getEffectFilterClass(product.imageEffect)"
-            :src="images[activeImageIdx] || product.image?.sourceUrl" />
-          <span v-if="images.length > 1" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-xs font-bold">
-            {{ activeImageIdx + 1 }}/{{ images.length }}
-          </span>
-        </div>
-
-        <div v-if="images.length > 1" class="flex gap-2 mt-3 overflow-x-auto">
-          <button
-            v-for="(img, idx) in images"
-            :key="idx"
-            type="button"
-            @click="activeImageIdx = idx"
-            :class="[
-              'w-14 h-14 rounded-xl overflow-hidden border-2 transition flex-shrink-0',
-              activeImageIdx === idx ? 'border-amber-500' : 'border-transparent opacity-70 hover:opacity-100',
-            ]">
-            <img :src="img" :class="['w-full h-full object-cover', getEffectFilterClass(product.imageEffect)]" />
-          </button>
-        </div>
-      </div>
-
-      <ImageSliderWithModal :product="product" v-model="isOpenImageSliderModal" />
-
-      <div class="w-full flex flex-col justify-between pt-4 lg:pt-0">
-        <div class="flex-col flex gap-4">
-          <div class="pb-4 border-b border-neutral-200 dark:border-neutral-800">
-            <div class="flex flex-wrap items-center gap-2 mb-3">
-              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                {{ product.categoryLabel }}
-              </span>
-              <NuxtLink
-                :to="localePath(`/regions/${slugifyVi(product.region || '')}`)"
-                class="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 hover:bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 transition">
-                {{ product.region }}
-              </NuxtLink>
-            </div>
-            <h1 class="text-2xl lg:text-3xl font-bold mb-2 leading-tight">{{ product.name }}</h1>
-            <p class="text-sm text-neutral-500 dark:text-neutral-400 font-medium">
-              📍 {{ product.province || product.location }} · Tác giả: {{ product.author }}
-            </p>
-          </div>
-
-          <div>
-            <div class="text-base mb-2 font-semibold">Thông tin khám phá</div>
-            <div class="text-sm leading-7 text-neutral-700 dark:text-neutral-300">
-              <p>{{ product.desc }}</p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-3 pt-2">
+  <div v-else class="max-w-[1460px] mx-auto px-3 lg:px-6 pt-2 pb-12 space-y-10">
+    <!-- Bố cục chuẩn Pinterest: Card ghim lớn ở chính giữa/trái + Cột gợi ý ngay bên phải -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div class="xl:col-span-9">
+        <div
+          class="rounded-[28px] lg:rounded-[32px] bg-white dark:bg-neutral-900 border border-black/[0.06] dark:border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.07)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <!-- Nửa trái: Ảnh gốc full khung, KHÔNG bị cắt -->
+          <div class="lg:col-span-7 relative bg-[#f6f6f3] dark:bg-neutral-950 flex flex-col items-center justify-center p-3 lg:p-5 min-h-[360px] lg:min-h-[560px]">
             <button
-              @click="handleToggleSave"
-              :class="[
-                'flex-1 min-w-[160px] h-12 rounded-full font-bold text-white text-sm flex justify-center items-center gap-2 transition active:scale-95',
-                isSaved ? 'bg-neutral-900 dark:bg-white dark:text-neutral-900' : 'bg-red-600 hover:bg-red-700',
-              ]">
-              <UIcon :name="isSaved ? 'i-iconamoon-heart-fill' : 'i-iconamoon-heart'" size="20" />
-              <span>{{ isSaved ? 'Đã lưu' : 'Lưu địa điểm' }}</span>
+              type="button"
+              @click="goBack"
+              aria-label="Quay lại"
+              title="Quay lại"
+              class="absolute top-4 left-4 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-neutral-900 dark:bg-neutral-800/90 dark:text-white shadow-md flex items-center justify-center transition active:scale-95">
+              <UIcon name="i-iconamoon-arrow-left-1-bold" size="20" />
             </button>
-            <NuxtLink
-              :to="localePath(`/provinces/${slugifyVi(product.province || product.location || '')}`)"
-              class="h-12 px-5 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 hover:dark:bg-neutral-700 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-95">
-              <UIcon name="i-iconamoon-location-pin-fill" size="18" />
-              <span>Xem tỉnh {{ product.province || product.location }}</span>
-            </NuxtLink>
-          </div>
-        </div>
 
-        <div class="pt-6 mt-6 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-          <span>Mã ghim: {{ product.sku }}</span>
-          <div class="flex items-center gap-3">
-            <NuxtLink
-              v-if="currentUserId && product.userId === currentUserId"
-              :to="localePath(`/create?edit=${product.databaseId}`)"
-              class="font-bold text-amber-600 dark:text-amber-400 hover:underline">
-              Chỉnh sửa bài →
-            </NuxtLink>
-            <NuxtLink :to="localePath('/lens')" class="font-semibold text-red-700 dark:text-red-400 hover:underline">
-              Mở Bản đồ 6 vùng →
-            </NuxtLink>
+            <div class="relative w-full flex items-center justify-center cursor-zoom-in group" @click="isOpenImageSliderModal = true">
+              <img
+                :alt="product.name"
+                :class="[
+                  'w-full h-auto max-h-[80vh] object-contain rounded-2xl shadow-sm transition-transform duration-300 group-hover:scale-[1.01]',
+                  getEffectFilterClass(product.imageEffect),
+                ]"
+                :src="images[activeImageIdx] || product.image?.sourceUrl" />
+
+              <button
+                type="button"
+                @click.stop="isOpenImageSliderModal = true"
+                aria-label="Phóng to toàn màn hình"
+                title="Phóng to ảnh"
+                class="absolute bottom-3 right-3 px-3 py-2 rounded-full bg-white/90 hover:bg-white text-neutral-900 shadow-md text-xs font-bold flex items-center gap-1.5 backdrop-blur-sm transition">
+                <UIcon name="i-iconamoon-screen-full-duotone" size="16" />
+                <span>Mở rộng</span>
+              </button>
+            </div>
+
+            <div v-if="images.length > 1" class="flex gap-2 mt-3 overflow-x-auto max-w-full">
+              <button
+                v-for="(img, idx) in images"
+                :key="idx"
+                type="button"
+                @click="activeImageIdx = idx"
+                :class="[
+                  'w-14 h-14 rounded-xl overflow-hidden border-2 transition flex-shrink-0',
+                  activeImageIdx === idx ? 'border-[#e60023]' : 'border-transparent opacity-70 hover:opacity-100',
+                ]">
+                <img :src="img" :class="['w-full h-full object-cover', getEffectFilterClass(product.imageEffect)]" />
+              </button>
+            </div>
+          </div>
+
+          <ImageSliderWithModal :product="product" v-model="isOpenImageSliderModal" />
+
+          <!-- Nửa phải: Thanh công cụ Pinterest + Thông tin tỉnh + Bình luận -->
+          <div class="lg:col-span-5 p-5 lg:p-7 flex flex-col justify-between gap-6">
+            <div class="space-y-5">
+              <!-- Thanh hành động trên cùng giống Pinterest -->
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-neutral-100 dark:border-neutral-800">
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    @click="liked = !liked"
+                    aria-label="Thích địa điểm này"
+                    :class="[
+                      'h-10 px-3 rounded-full flex items-center gap-1.5 text-sm font-bold transition active:scale-95',
+                      liked
+                        ? 'bg-rose-50 text-[#e60023] dark:bg-rose-950/50'
+                        : 'hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200',
+                    ]">
+                    <UIcon :name="liked ? 'i-iconamoon-heart-fill' : 'i-iconamoon-heart'" size="20" />
+                    <span class="tabular-nums text-xs">{{ (product.databaseId % 80) + 18 + (liked ? 1 : 0) }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="copyShareLink"
+                    aria-label="Sao chép liên kết chia sẻ"
+                    title="Chia sẻ liên kết"
+                    class="w-10 h-10 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-700 dark:text-neutral-200 transition">
+                    <UIcon name="i-iconamoon-share-2-duotone" size="20" />
+                  </button>
+
+                  <NuxtLink
+                    :to="localePath(`/provinces/${slugifyVi(product.province || product.location || '')}`)"
+                    title="Mở trang cẩm nang tỉnh"
+                    class="w-10 h-10 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-700 dark:text-neutral-200 transition">
+                    <UIcon name="i-iconamoon-location-pin-duotone" size="20" />
+                  </NuxtLink>
+                </div>
+
+                <button
+                  type="button"
+                  @click="handleToggleSave"
+                  :class="[
+                    'h-11 px-5 rounded-full font-bold text-white text-sm flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm',
+                    isSaved ? 'bg-[#262622] dark:bg-white dark:text-neutral-900' : 'bg-[#e60023] hover:bg-[#cc001f]',
+                  ]">
+                  <span>{{ isSaved ? 'Đã lưu' : 'Lưu' }}</span>
+                </button>
+              </div>
+
+              <!-- Tác giả & Nhãn -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-full bg-[#53713a] text-white font-bold text-sm flex items-center justify-center">
+                    {{ (product.author || 'V').slice(0, 1).toUpperCase() }}
+                  </span>
+                  <div>
+                    <div class="text-sm font-bold text-neutral-900 dark:text-white">{{ product.author }}</div>
+                    <div class="text-[11px] text-neutral-500 dark:text-neutral-400">Ghim du lịch Việt Nam</div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <NuxtLink
+                    :to="localePath(`/provinces/${slugifyVi(product.province || product.location || '')}`)"
+                    class="px-3 py-1 rounded-full text-xs font-bold bg-[#f5b301]/20 text-amber-800 dark:text-amber-300 hover:opacity-85 transition">
+                    📍 {{ product.province || product.location }}
+                  </NuxtLink>
+                </div>
+              </div>
+
+              <!-- Tiêu đề & Mô tả -->
+              <div>
+                <h1 class="text-2xl font-black leading-snug text-neutral-900 dark:text-white mb-2">
+                  {{ product.name }}
+                </h1>
+                <p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  {{ product.desc }}
+                </p>
+              </div>
+
+              <!-- Thông tin nhanh của tỉnh -->
+              <div
+                v-if="provinceMeta"
+                class="rounded-2xl bg-[#f6f6f3] dark:bg-neutral-800/70 p-4 space-y-2 border border-black/[0.04] dark:border-white/[0.05]">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-[#53713a] dark:text-[#a3c585]">{{ provinceMeta.region.name }}</span>
+                  <NuxtLink
+                    :to="localePath(`/provinces/${provinceMeta.province.slug}`)"
+                    class="font-bold text-[#e60023] dark:text-rose-400 hover:underline">
+                    Cẩm nang {{ provinceMeta.province.name }} →
+                  </NuxtLink>
+                </div>
+                <div class="text-xs text-neutral-600 dark:text-neutral-300">
+                  <strong>Thời điểm đẹp:</strong> {{ provinceMeta.province.bestTime }}
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  <NuxtLink
+                    :to="localePath(`/?province=${encodeURIComponent(provinceMeta.province.name)}`)"
+                    class="px-2.5 py-1 rounded-full bg-white dark:bg-neutral-900 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100">
+                    Xem tất cả ảnh {{ provinceMeta.province.name }}
+                  </NuxtLink>
+                  <NuxtLink
+                    :to="localePath('/lens')"
+                    class="px-2.5 py-1 rounded-full bg-white dark:bg-neutral-900 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100">
+                    Bản đồ 34 tỉnh →
+                  </NuxtLink>
+                </div>
+              </div>
+            </div>
+
+            <!-- Khu vực nhận xét / Ghi chú lịch trình giống Pinterest -->
+            <div class="pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-neutral-900 dark:text-white">
+                  {{ comments.length }} Ghi chú &amp; Nhận xét
+                </span>
+                <NuxtLink
+                  v-if="currentUserId && product.userId === currentUserId"
+                  :to="localePath(`/create?edit=${product.databaseId}`)"
+                  class="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline">
+                  Chỉnh sửa bài →
+                </NuxtLink>
+              </div>
+
+              <div v-if="comments.length" class="space-y-2 max-h-36 overflow-y-auto pr-1">
+                <div v-for="(c, i) in comments" :key="i" class="text-xs bg-neutral-50 dark:bg-neutral-800/60 rounded-xl px-3 py-2">
+                  <span class="font-bold text-neutral-900 dark:text-white mr-1.5">{{ c.author }}</span>
+                  <span class="text-neutral-700 dark:text-neutral-300">{{ c.text }}</span>
+                </div>
+              </div>
+              <p v-else class="text-xs text-neutral-500 dark:text-neutral-400">
+                Chưa có nhận xét nào. Chia sẻ quán ăn ngon hoặc kinh nghiệm đi {{ product.province || product.location }} nhé!
+              </p>
+
+              <form @submit.prevent="addComment" class="flex items-center gap-2">
+                <input
+                  v-model="newComment"
+                  type="text"
+                  placeholder="Thêm nhận xét hoặc ghi chú lịch trình…"
+                  aria-label="Thêm nhận xét"
+                  class="flex-1 h-10 px-4 rounded-full bg-[#efefef] dark:bg-neutral-800 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#53713a]" />
+                <button
+                  type="submit"
+                  class="h-10 px-4 rounded-full bg-[#e60023] hover:bg-[#cc001f] text-white text-xs font-bold transition active:scale-95">
+                  Gửi
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- Cột phải ngay bên cạnh bài ghim giống Pinterest -->
+      <aside class="xl:col-span-3 space-y-3">
+        <h2 class="text-sm font-bold text-neutral-700 dark:text-neutral-300 px-1">Khám phá thêm</h2>
+        <div class="columns-2 xl:columns-2 gap-3">
+          <ProductCard :products="sideRelated" />
+        </div>
+      </aside>
     </div>
-  </div>
-  <div class="max-w-screen-2xl mx-auto px-3 lg:px-6 mt-8">
-    <div class="text-lg lg:text-xl font-semibold mb-4">Địa điểm & trải nghiệm tương tự</div>
-    <div class="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
-      <ProductCard :products="product.related?.nodes || []" />
-    </div>
+
+    <!-- Lưới masonry rộng bên dưới -->
+    <section v-if="bottomRelated.length">
+      <h2 class="text-lg font-bold mb-4 text-neutral-900 dark:text-white">Địa điểm &amp; trải nghiệm tương tự</h2>
+      <div class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 lg:gap-4">
+        <ProductCard :products="bottomRelated" />
+      </div>
+    </section>
   </div>
 </template>

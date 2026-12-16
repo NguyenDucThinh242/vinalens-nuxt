@@ -36,11 +36,6 @@ const setSlide = (e: Event, productId: number, idx: number) => {
   activeSlide.value[productId] = idx;
 };
 
-const getPinAspectClass = (id: number) => {
-  const ratios = ['aspect-[3/4]', 'aspect-[4/5]', 'aspect-square', '', 'aspect-[4/5]'];
-  return ratios[Math.abs(id || 0) % ratios.length] || '';
-};
-
 const stepSlide = (e: Event, product: any, delta: number) => {
   e.preventDefault();
   e.stopPropagation();
@@ -81,18 +76,14 @@ const copyLink = async (e: Event, product: any) => {
       :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
       class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53713a] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950">
       <div
-        :class="[
-          'relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-neutral-900 ring-1 ring-black/[0.05] dark:ring-white/[0.08]',
-          getPinAspectClass(product.databaseId),
-        ]">
+        class="relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-neutral-900 ring-1 ring-black/[0.05] dark:ring-white/[0.08]">
         <img
           :alt="product.name"
           loading="lazy"
           :title="product.name"
           :src="getImages(product)[getSlideIndex(product.databaseId)]"
           :class="[
-            'w-full block object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]',
-            getPinAspectClass(product.databaseId) ? 'h-full' : 'h-auto',
+            'w-full h-auto block transition-transform duration-300 ease-out group-hover:scale-[1.02]',
             getEffectFilterClass(product.imageEffect),
           ]" />
 

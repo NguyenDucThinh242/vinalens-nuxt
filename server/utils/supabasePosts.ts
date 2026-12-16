@@ -191,7 +191,7 @@ export async function fetchVinaPostDetailFromDb(event: H3Event, slug?: string, s
         const bScore = (b.region === found.region ? 2 : 0) + (b.category === found.category ? 1 : 0);
         return bScore - aScore;
       })
-      .slice(0, 6);
+      .slice(0, 26);
 
     return {
       ...found,

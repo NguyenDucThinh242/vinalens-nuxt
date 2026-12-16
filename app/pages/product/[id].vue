@@ -3,7 +3,7 @@
 import { push } from 'notivue';
 import { getEffectFilterClass } from '~/utils/imageEffects';
 import { findProvinceBySlug, slugifyVi } from '~/data/vietnamRegions';
-import { useVisitorIp } from '~/composables/useVisitorIp';
+import { useAccountRole } from '~/composables/useAccountRole';
 
 const { isOpenImageSliderModal } = useComponents();
 const localePath = useLocalePath();
@@ -37,11 +37,7 @@ onMounted(() => {
 
 const product = computed(() => productResult.value);
 const { wishlist, toggleWishlist } = useWishlist();
-const { ipLabel } = useVisitorIp();
-const user = useSupabaseUser();
-const session = useSupabaseSession();
-
-const currentUserId = computed(() => user.value?.sub || session.value?.user?.id || null);
+const { currentUser, userId: currentUserId, roleLabel } = useAccountRole();
 const isSaved = computed(() => wishlist.value.some((item) => item.databaseId === product.value?.databaseId));
 
 const images = computed(() => {
@@ -71,11 +67,14 @@ const copyShareLink = async () => {
 const addComment = () => {
   const txt = newComment.value.trim();
   if (!txt || !product.value?.databaseId) return;
-  const authorName =
-    (user.value as any)?.user_metadata?.display_name ||
-    session.value?.user?.user_metadata?.display_name ||
-    (user.value as any)?.email?.split('@')[0] ||
-    (ipLabel.value ? `Khách (${ipLabel.value})` : 'Khách du lịch');
+  if (!currentUserId.value) {
+    push.info('Vui lòng đăng nhập tài khoản Khách du lịch hoặc Doanh nghiệp để gửi bình luận.');
+    router.push(localePath('/login'));
+    return;
+  }
+  const meta = (currentUser.value as any)?.user_metadata || {};
+  const baseName = meta.display_name || (currentUser.value as any)?.email?.split('@')[0] || 'Thành viên';
+  const authorName = `${baseName} (${roleLabel.value})`;
   comments.value.unshift({ author: authorName, text: txt, time: 'Vừa xong' });
   try {
     localStorage.setItem(`vinalens-notes-${product.value.databaseId}`, JSON.stringify(comments.value));

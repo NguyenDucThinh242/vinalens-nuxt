@@ -1,9 +1,11 @@
 <!--app/pages/regions/[slug].vue-->
 <script setup lang="ts">
 import { findRegionBySlug } from '~/data/vietnamRegions';
+import { useAccountRole } from '~/composables/useAccountRole';
 
 const route = useRoute();
 const localePath = useLocalePath();
+const { canPublish } = useAccountRole();
 
 const region = computed(() => findRegionBySlug(route.params.slug.toString()));
 const regionPosts = ref<any[]>([]);
@@ -46,9 +48,16 @@ onMounted(async () => {
           Bản đồ 6 vùng
         </NuxtLink>
         <NuxtLink
+          v-if="canPublish"
           :to="localePath(`/create?region=${encodeURIComponent(region.name)}`)"
           class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#54713d] hover:bg-[#435c30] text-white transition-colors active:scale-95">
           + Đăng ảnh vùng này
+        </NuxtLink>
+        <NuxtLink
+          v-else
+          :to="localePath('/b2b')"
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#54713d] hover:bg-[#435c30] text-white transition-colors active:scale-95">
+          Giải pháp B2B vùng này →
         </NuxtLink>
       </div>
     </div>

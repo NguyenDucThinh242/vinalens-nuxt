@@ -1,6 +1,6 @@
 <!--app/components/AppHeader.vue-->
 <script setup>
-import { useVisitorIp } from '~/composables/useVisitorIp';
+import { useAccountRole } from '~/composables/useAccountRole';
 
 const router = useRouter();
 const route = useRoute();
@@ -10,12 +10,8 @@ const isLoading = ref(false);
 const suggestionMenu = ref(false);
 const onClickOutsideRef = ref(null);
 const localePath = useLocalePath();
-const user = useSupabaseUser();
-const session = useSupabaseSession();
-const { ipLabel } = useVisitorIp();
-const { wishlist } = useWishlist();
+const { currentUser, canPublish, roleLabel } = useAccountRole();
 
-const currentUser = computed(() => user.value || session.value?.user || null);
 const userInitial = computed(() => {
   const email = currentUser.value?.email || '';
   const name = currentUser.value?.user_metadata?.display_name || email;
@@ -136,23 +132,29 @@ onClickOutside(onClickOutsideRef, () => {
         </NuxtLink>
       </nav>
       <NuxtLink
+        v-if="currentUser && canPublish"
+        :to="localePath('/create')"
+        class="hidden sm:inline-flex h-9 px-3 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white font-bold text-xs items-center whitespace-nowrap transition active:scale-95">
+        + Đăng bài
+      </NuxtLink>
+      <NuxtLink
         v-if="currentUser"
         :to="localePath('/settings')"
-        aria-label="Tài khoản và quản lý bài đăng"
-        title="Tài khoản & Quản lý bài đăng"
-        class="w-9 h-9 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center justify-center shadow-sm transition active:scale-95">
-        {{ userInitial }}
+        aria-label="Tài khoản và cài đặt"
+        :title="`Tài khoản (${roleLabel})`"
+        class="h-9 pl-1.5 pr-3 rounded-full bg-[#f3f3ef] dark:bg-[#1e1e1e] hover:bg-[#e8e8e2] dark:hover:bg-[#2a2a2a] flex items-center gap-2 transition active:scale-95">
+        <span class="w-7 h-7 rounded-full bg-[#54713d] text-white font-bold text-xs flex items-center justify-center">
+          {{ userInitial }}
+        </span>
+        <span class="hidden lg:inline text-[11px] font-bold text-neutral-700 dark:text-neutral-200 whitespace-nowrap">
+          {{ roleLabel }}
+        </span>
       </NuxtLink>
       <NuxtLink
         v-else
-        :to="localePath('/favorites')"
-        title="Tự động lưu địa điểm theo phiên IP riêng của bạn (không cần tài khoản)"
-        class="h-9 sm:h-10 px-3 sm:px-3.5 rounded-full bg-[#f3f3ef] hover:bg-[#e8e8e2] dark:bg-[#1e1e1e] dark:hover:bg-[#2a2a2a] text-neutral-800 dark:text-neutral-200 border border-black/[0.06] dark:border-white/10 font-bold text-[11px] sm:text-xs flex items-center gap-1.5 whitespace-nowrap transition active:scale-95">
-        <span class="w-2 h-2 rounded-full bg-[#54713d] dark:bg-[#8fb573] flex-shrink-0"></span>
-        <span>IP · {{ ipLabel || 'Guest' }}</span>
-        <span v-if="wishlist.length" class="px-1.5 py-0.5 rounded-full bg-[#54713d] text-white text-[10px] leading-none">
-          {{ wishlist.length }}
-        </span>
+        :to="localePath('/login')"
+        class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2">
+        Đăng nhập
       </NuxtLink>
     </div>
   </header>

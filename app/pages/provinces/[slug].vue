@@ -1,9 +1,11 @@
 <!--app/pages/provinces/[slug].vue-->
 <script setup lang="ts">
 import { findProvinceBySlug } from '~/data/vietnamRegions';
+import { useAccountRole } from '~/composables/useAccountRole';
 
 const route = useRoute();
 const localePath = useLocalePath();
+const { canPublish } = useAccountRole();
 
 const found = computed(() => findProvinceBySlug(route.params.slug.toString()));
 const provincePosts = ref<any[]>([]);
@@ -45,9 +47,16 @@ onMounted(async () => {
         <p class="text-sm lg:text-base text-white/90 leading-relaxed mb-5">{{ found.province.tagline }}</p>
         <div class="flex flex-wrap gap-2.5">
           <NuxtLink
+            v-if="canPublish"
             :to="localePath(`/create?province=${encodeURIComponent(found.province.name)}&region=${encodeURIComponent(found.region.name)}`)"
             class="px-5 py-2.5 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs sm:text-sm font-bold transition-colors active:scale-95">
             + Đăng ảnh cho {{ found.province.name }}
+          </NuxtLink>
+          <NuxtLink
+            v-else
+            :to="localePath('/b2b')"
+            class="px-5 py-2.5 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs sm:text-sm font-bold transition-colors active:scale-95">
+            Hợp tác B2B tại {{ found.province.name }} →
           </NuxtLink>
           <NuxtLink
             :to="localePath(`/?province=${encodeURIComponent(found.province.name)}`)"
@@ -124,6 +133,7 @@ onMounted(async () => {
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-xl font-bold text-neutral-900 dark:text-white">Ghim ảnh tại {{ found.province.name }}</h2>
         <NuxtLink
+          v-if="canPublish"
           :to="localePath(`/create?province=${encodeURIComponent(found.province.name)}&region=${encodeURIComponent(found.region.name)}`)"
           class="text-xs font-bold text-[#54713d] dark:text-[#8fb573] hover:underline">
           + Tự đăng ảnh mới
@@ -133,11 +143,14 @@ onMounted(async () => {
         <ProductCard :products="provincePosts" />
       </div>
       <div v-else class="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center text-sm text-neutral-500">
-        Chưa có bài ghim nào riêng cho {{ found.province.name }}. Bạn có thể bấm
-        <NuxtLink :to="localePath(`/create?province=${encodeURIComponent(found.province.name)}&region=${encodeURIComponent(found.region.name)}`)" class="font-bold text-[#54713d] dark:text-[#8fb573] underline">
-          Đăng ảnh cho {{ found.province.name }}
-        </NuxtLink>
-        để tự thêm ảnh bạn kiếm được!
+        Chưa có bài ghim nào riêng cho {{ found.province.name }}.
+        <template v-if="canPublish">
+          Bạn có thể bấm
+          <NuxtLink :to="localePath(`/create?province=${encodeURIComponent(found.province.name)}&region=${encodeURIComponent(found.region.name)}`)" class="font-bold text-[#54713d] dark:text-[#8fb573] underline">
+            Đăng ảnh cho {{ found.province.name }}
+          </NuxtLink>
+          để tự thêm ảnh bạn kiếm được!
+        </template>
       </div>
     </section>
   </div>

@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { push } from 'notivue';
 import { getEffectFilterClass } from '~/utils/imageEffects';
+import { useAccountRole } from '~/composables/useAccountRole';
 
 useHead({ title: 'Tài khoản & Quản lý bài đăng' });
 
@@ -11,6 +12,7 @@ const session = useSupabaseSession();
 const localePath = useLocalePath();
 const colorMode = useColorMode();
 const { wishlist } = useWishlist();
+const { canPublish, isAdmin, roleLabel } = useAccountRole();
 
 const userId = computed(() => user.value?.sub || session.value?.user?.id || null);
 const userEmail = computed(() => (user.value as any)?.email || session.value?.user?.email || '');
@@ -18,7 +20,6 @@ const userEmail = computed(() => (user.value as any)?.email || session.value?.us
 const displayName = ref('');
 const saving = ref(false);
 const avatarUrl = ref('');
-const isAdmin = ref(false);
 
 const changeAvatar = async (e: Event) => {
   const input = e.target as HTMLInputElement;
@@ -104,9 +105,20 @@ const handleSignOut = async () => {
     <div class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-8 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 mb-2">
-            Route bảo vệ · Đã đăng nhập
-          </span>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              Đã đăng nhập
+            </span>
+            <span
+              :class="[
+                'inline-block px-3 py-1 rounded-full text-xs font-bold',
+                canPublish
+                  ? 'bg-[#54713d] text-white'
+                  : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+              ]">
+              {{ roleLabel }} · {{ canPublish ? 'Được đăng content' : 'Chỉ xem, lưu & bình luận' }}
+            </span>
+          </div>
           <h1 class="text-2xl font-black">Tài khoản & Cài đặt VINALENS</h1>
           <p class="text-sm text-neutral-500 dark:text-neutral-400">{{ userEmail }}</p>
         </div>
@@ -163,8 +175,8 @@ const handleSignOut = async () => {
       </form>
     </div>
 
-    <!-- Quản lý bài đăng của bạn -->
-    <div class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-8">
+    <!-- Quản lý bài đăng: CHỈ dành cho Doanh nghiệp / Admin -->
+    <div v-if="canPublish" class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-8">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
           <h2 class="text-xl font-bold">{{ isAdmin ? 'Quản lý toàn bộ bài đăng (Admin)' : 'Quản lý bài đăng của bạn' }}</h2>
@@ -210,6 +222,34 @@ const handleSignOut = async () => {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div
+      v-else
+      class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1.5 max-w-xl">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+          Quyền tài khoản Khách du lịch
+        </span>
+        <h2 class="text-lg font-bold text-neutral-900 dark:text-white">
+          Xem ảnh 4K, lưu điểm đến &amp; bình luận trải nghiệm
+        </h2>
+        <p class="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+          Tài khoản Khách du lịch không có chức năng đăng content mới. Nếu bạn là thương hiệu/SME muốn đăng câu chuyện &amp; hình ảnh lên VINALENS, hãy đăng nhập với vai trò <strong>Doanh nghiệp</strong> hoặc xem các gói hợp tác B2B.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 flex-shrink-0">
+        <NuxtLink
+          :to="localePath('/favorites')"
+          class="px-4 py-2 rounded-full bg-neutral-100 dark:bg-neutral-800 text-xs font-bold text-neutral-800 dark:text-neutral-200">
+          Địa điểm đã lưu
+        </NuxtLink>
+        <NuxtLink
+          :to="localePath('/b2b')"
+          class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold transition">
+          Dịch vụ Doanh nghiệp B2B →
+        </NuxtLink>
       </div>
     </div>
   </div>

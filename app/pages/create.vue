@@ -3,6 +3,7 @@
 import { push } from 'notivue';
 import { VIETNAM_REGIONS } from '~/data/vietnamRegions';
 import { IMAGE_EFFECTS, getEffectFilterClass } from '~/utils/imageEffects';
+import { useAccountRole } from '~/composables/useAccountRole';
 
 useHead({ title: 'Đăng ảnh & Quản lý bài ghim' });
 
@@ -11,6 +12,7 @@ const user = useSupabaseUser();
 const session = useSupabaseSession();
 const route = useRoute();
 const localePath = useLocalePath();
+const { canPublish } = useAccountRole();
 
 const userId = computed(() => user.value?.sub || session.value?.user?.id || null);
 const editId = computed(() => (route.query.edit ? Number(route.query.edit) : null));
@@ -136,6 +138,11 @@ const handleSubmit = async () => {
     await navigateTo(localePath('/login'));
     return;
   }
+  if (!canPublish.value) {
+    errorMsg.value = 'Tài khoản Khách du lịch chỉ được xem, lưu & bình luận — không được đăng content mới.';
+    push.error(errorMsg.value);
+    return;
+  }
 
   submitting.value = true;
   try {
@@ -202,7 +209,27 @@ const handleSubmit = async () => {
 
 <template>
   <div class="max-w-5xl mx-auto px-3 lg:px-6 py-4">
-    <div class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-5 lg:p-8">
+    <div v-if="!canPublish" class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 sm:p-10 text-center max-w-xl mx-auto my-6 space-y-4">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+        Giới hạn vai trò · Tài khoản Khách du lịch
+      </span>
+      <h1 class="text-2xl font-black text-neutral-900 dark:text-white">
+        Khách du lịch chỉ được bình luận, không đăng content mới
+      </h1>
+      <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+        Chỉ tài khoản <strong>Doanh nghiệp (SME / Đối tác B2B)</strong> mới có quyền tải ảnh và đăng bài viết thương hiệu lên hệ thống VINALENS.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <NuxtLink :to="localePath('/')" class="px-5 py-2.5 rounded-full bg-[#f0f0ec] dark:bg-neutral-800 text-sm font-bold text-neutral-800 dark:text-white">
+          ← Quay lại khám phá
+        </NuxtLink>
+        <NuxtLink :to="localePath('/b2b')" class="px-5 py-2.5 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-sm font-bold transition">
+          Tìm hiểu tài khoản Doanh nghiệp B2B →
+        </NuxtLink>
+      </div>
+    </div>
+
+    <div v-else class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-5 lg:p-8">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 mb-2">

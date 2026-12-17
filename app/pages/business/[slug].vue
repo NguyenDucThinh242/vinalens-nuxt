@@ -39,6 +39,61 @@ const galleryImages = computed<string[]>(() => {
 });
 
 const activeLightbox = ref<string | null>(null);
+const activeProfileTab = ref<'created' | 'info'>('created');
+const isFollowing = ref(false);
+
+onMounted(() => {
+  try {
+    const raw = localStorage.getItem('vinalens-followed-businesses');
+    if (raw) {
+      const list = JSON.parse(raw);
+      if (Array.isArray(list)) isFollowing.value = list.includes(slug.value);
+    }
+  } catch {}
+});
+
+const toggleFollow = () => {
+  isFollowing.value = !isFollowing.value;
+  try {
+    const raw = localStorage.getItem('vinalens-followed-businesses');
+    const list: string[] = raw ? JSON.parse(raw) : [];
+    const next = isFollowing.value
+      ? Array.from(new Set([...list, slug.value]))
+      : list.filter((x) => x !== slug.value);
+    localStorage.setItem('vinalens-followed-businesses', JSON.stringify(next));
+  } catch {}
+  push.success(isFollowing.value ? 'Đã theo dõi doanh nghiệp!' : 'Đã bỏ theo dõi doanh nghiệp');
+};
+
+const shareProfile = async () => {
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    push.success('Đã sao chép liên kết hồ sơ!');
+  } catch {}
+};
+
+const asProductCards = computed(() => {
+  return linkedPosts.value.map((p: any) => {
+    const imgs = Array.isArray(p.images) && p.images.length ? p.images : [p.image_url];
+    return {
+      databaseId: p.id,
+      slug: p.slug,
+      sku: `VL${p.id}`,
+      name: p.title,
+      desc: p.description,
+      province: p.province || p.location || business.value?.province,
+      location: p.location || business.value?.province,
+      author: business.value?.name || p.author_name,
+      businessSlug: business.value?.slug,
+      businessName: business.value?.name,
+      businessLogo: business.value?.logo_url,
+      imageEffect: p.image_effect || 'none',
+      userId: p.user_id || null,
+      image: { sourceUrl: imgs[0] },
+      images: imgs,
+    };
+  });
+});
 
 // Chỉnh sửa hồ sơ cho chủ doanh nghiệp / admin
 const editing = ref(false);
@@ -173,26 +228,37 @@ const formatPrice = (val: number | string) => {
     </NuxtLink>
   </div>
 
-  <div v-else class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] px-3 sm:px-5 lg:px-8 pt-3 pb-16">
-    <div class="max-w-7xl mx-auto space-y-7">
-      <!-- Breadcrumb + Owner Actions -->
+  <div v-else class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] px-3 sm:px-5 lg:px-8 pt-4 pb-16">
+    <div class="max-w-7xl mx-auto space-y-6">
+      <!-- Top bar: Back / Directory + Share + Owner Actions -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <NuxtLink :to="localePath('/business')" class="text-xs font-bold text-neutral-600 dark:text-neutral-400 hover:text-[#54713d] dark:hover:text-[#fbe454]">
+        <NuxtLink
+          :to="localePath('/business')"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
           ← {{ $t('business.directory_title') }}
         </NuxtLink>
 
-        <div v-if="canManage" class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div v-if="canManage" class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              @click="editing ? (editing = false) : openEditor()"
+              class="px-4 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-extrabold transition">
+              {{ editing ? $t('business.close_editor') : $t('business.edit_profile') }}
+            </button>
+            <NuxtLink
+              :to="localePath(`/create?businessId=${business.id}&province=${encodeURIComponent(business.province)}`)"
+              class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
+              + {{ $t('business.publish_from_profile') }}
+            </NuxtLink>
+          </div>
           <button
             type="button"
-            @click="editing ? (editing = false) : openEditor()"
-            class="px-4 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-extrabold transition">
-            {{ editing ? $t('business.close_editor') : $t('business.edit_profile') }}
+            @click="shareProfile"
+            title="Chia sẻ hồ sơ"
+            class="w-9 h-9 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
+            <UIcon name="i-heroicons-arrow-up-tray" class="w-4 h-4" />
           </button>
-          <NuxtLink
-            :to="localePath(`/create?businessId=${business.id}&province=${encodeURIComponent(business.province)}`)"
-            class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
-            + {{ $t('business.publish_from_profile') }}
-          </NuxtLink>
         </div>
       </div>
 
@@ -271,224 +337,209 @@ const formatPrice = (val: number | string) => {
         </button>
       </section>
 
-      <!-- PHẦN TRÊN (kiểu Booking.com x 5bit Agency): Gallery 1 lớn + 4 nhỏ với hover zoom mượt -->
-      <section class="rounded-[28px] overflow-hidden bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 shadow-sm">
-        <div v-if="galleryImages.length" class="grid grid-cols-1 lg:grid-cols-12 gap-2 p-2 bg-[#141a12]">
-          <button
-            type="button"
-            @click="activeLightbox = galleryImages[0]!"
-            class="group lg:col-span-7 aspect-[16/10] overflow-hidden rounded-2xl bg-neutral-900 relative">
-            <img
-              :src="galleryImages[0]"
-              :alt="business.name"
-              class="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-bold opacity-0 group-hover:opacity-100 transition-opacity">
-              Xem ảnh lớn ({{ galleryImages.length }} ảnh)
+      <!-- PINTEREST-STYLE BRAND PROFILE HEADER -->
+      <header class="flex flex-col items-center text-center max-w-2xl mx-auto pt-1 pb-2 space-y-3">
+        <img
+          v-if="business.logo_url || business.cover_url"
+          :src="business.logo_url || business.cover_url"
+          :alt="business.name"
+          class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover shadow-lg border-4 border-white dark:border-neutral-900" />
+        <div
+          v-else
+          class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#53713a] text-[#fbe454] flex items-center justify-center text-3xl sm:text-4xl font-black shadow-lg border-4 border-white dark:border-neutral-900">
+          {{ business.name.slice(0, 2).toUpperCase() }}
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-center gap-2">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-neutral-900 dark:text-white">
+              {{ business.name }}
+            </h1>
+            <span
+              class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#54713d] text-[#fbe454] text-[11px] font-black"
+              title="Đối tác B2B đã xác minh">
+              ✓
             </span>
-          </button>
-          <div class="lg:col-span-5 grid grid-cols-2 gap-2">
-            <button
-              v-for="(img, idx) in galleryImages.slice(1, 5)"
-              :key="idx"
-              type="button"
-              @click="activeLightbox = img"
-              class="group aspect-[16/10] overflow-hidden rounded-2xl bg-neutral-900 relative">
-              <img
-                :src="img"
-                :alt="`${business.name} ${idx + 2}`"
-                class="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]" />
-              <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </button>
-            <div
-              v-for="blank in Math.max(0, 4 - galleryImages.slice(1, 5).length)"
-              :key="`blank-${blank}`"
-              class="aspect-[16/10] rounded-2xl bg-[#1e281b] flex items-center justify-center text-white/30 text-[11px] font-semibold">
-              VINALENS
-            </div>
           </div>
-        </div>
-        <div v-else class="p-10 text-center bg-gradient-to-r from-[#233318] to-[#3f572c] text-white/85 text-sm">
-          {{ $t('business.no_gallery_yet') }}
+          <p class="text-xs sm:text-sm font-medium text-neutral-500 dark:text-neutral-400">
+            @{{ business.slug }} · {{ business.sector }} · 📍 {{ business.province }}
+          </p>
         </div>
 
-        <!-- Tên, Badge xác minh kiểu Booking.com, Điểm đánh giá & CTA -->
-        <div class="p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div class="flex items-start gap-4">
-            <img
-              v-if="business.logo_url"
-              :src="business.logo_url"
-              :alt="business.name"
-              class="w-16 h-16 rounded-2xl object-cover border border-black/10 dark:border-white/15 flex-shrink-0" />
-            <div
-              v-else
-              class="w-16 h-16 rounded-2xl bg-[#54713d] text-[#fbe454] font-black text-xl flex items-center justify-center flex-shrink-0">
-              {{ business.name.slice(0, 2).toUpperCase() }}
-            </div>
-
-            <div class="space-y-1.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#54713d] text-white text-[10px] font-extrabold uppercase tracking-wide">
-                  ✓ Đã xác minh listing
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#54713d]/15 text-[#54713d] dark:bg-[#54713d]/35 dark:text-[#fbe454] text-[11px] font-extrabold uppercase">
-                  {{ business.sector }}
-                </span>
-                <span v-if="business.status === 'pending'" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
-                  {{ $t('business.status_pending') }}
-                </span>
-                <NuxtLink :to="localePath(`/provinces/${slugifyVi(business.province)}`)" class="text-xs font-bold text-neutral-500 hover:underline">
-                  📍 {{ business.province }}
-                </NuxtLink>
-              </div>
-              <h1 class="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white tracking-tight">{{ business.name }}</h1>
-              <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-                <span v-if="business.address">{{ business.address }}</span>
-                <NuxtLink
-                  v-if="business.province === 'Ninh Bình'"
-                  :to="localePath('/lens?view=ninh-binh-3d')"
-                  class="font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
-                  Xem vị trí trên Bản đồ 3D →
-                </NuxtLink>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3 self-start lg:self-auto">
-            <div class="flex items-center gap-3 bg-[#f7f6f1] dark:bg-neutral-800/80 rounded-2xl px-4 py-2.5 border border-black/[0.05] dark:border-white/10">
-              <div class="w-10 h-10 rounded-xl bg-[#54713d] text-[#fbe454] font-black text-base flex items-center justify-center">
-                {{ ratingAvg ? ratingAvg : '★' }}
-              </div>
-              <div class="text-xs leading-tight">
-                <div class="font-extrabold text-neutral-900 dark:text-white">{{ $t('business.rating_label') }}</div>
-                <div class="text-neutral-500 dark:text-neutral-400">
-                  {{ ratingCount ? `${ratingCount} ${$t('business.review_count_unit')}` : 'Đối tác chính thức' }}
-                </div>
-              </div>
-            </div>
-
-            <a
-              v-if="business.contact_phone"
-              :href="`tel:${business.contact_phone.replace(/\s+/g, '')}`"
-              class="px-5 py-3 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-black transition active:scale-95 shadow-sm">
-              📞 {{ business.contact_phone }}
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- PHẦN DƯỚI: Giới thiệu -> Dịch vụ & bảng giá -> Vị trí -> Tiện ích -> Đánh giá -->
-      <!-- 1. Giới thiệu doanh nghiệp -->
-      <section class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-3 shadow-sm">
-        <h2 class="text-xl font-extrabold text-neutral-900 dark:text-white">{{ $t('business.section_intro') }}</h2>
-        <p class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line">
+        <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-xl line-clamp-3">
           {{ business.description || $t('business.no_description') }}
         </p>
-        <div class="flex flex-wrap gap-3 pt-2 text-xs text-neutral-600 dark:text-neutral-400">
-          <span v-if="business.contact_phone">📞 {{ business.contact_phone }}</span>
-          <span v-if="business.contact_email">✉ {{ business.contact_email }}</span>
-          <a v-if="business.website_url" :href="business.website_url" target="_blank" rel="noopener noreferrer" class="font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
-            🌐 {{ business.website_url }} ↗
+
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+          <a
+            v-if="business.website_url"
+            :href="business.website_url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 hover:text-[#54713d] dark:hover:text-[#fbe454]">
+            🌐 {{ business.website_url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] }} ↗
+          </a>
+          <span v-if="business.contact_phone">· 📞 {{ business.contact_phone }}</span>
+          <span v-if="ratingAvg">· ★ {{ ratingAvg }}/5 ({{ ratingCount }})</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button
+            type="button"
+            @click="toggleFollow"
+            :class="[
+              'px-6 py-2.5 rounded-full text-sm font-bold transition active:scale-95 shadow-sm',
+              isFollowing
+                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                : 'bg-[#54713d] hover:bg-[#435c30] text-white',
+            ]">
+            {{ isFollowing ? 'Đang theo dõi' : 'Theo dõi' }}
+          </button>
+
+          <NuxtLink
+            v-if="business.province === 'Ninh Bình'"
+            :to="localePath('/lens?view=ninh-binh-3d')"
+            class="px-5 py-2.5 rounded-full text-sm font-bold bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition">
+            Xem trên Bản đồ 3D
+          </NuxtLink>
+
+          <a
+            v-if="business.contact_phone"
+            :href="`tel:${business.contact_phone.replace(/\s+/g, '')}`"
+            class="px-5 py-2.5 rounded-full text-sm font-bold bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition">
+            Liên hệ trực tiếp
           </a>
         </div>
-      </section>
+      </header>
 
-      <!-- 2. Dịch vụ & bảng giá -->
-      <section class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-4 shadow-sm">
-        <h2 class="text-xl font-extrabold text-neutral-900 dark:text-white">{{ $t('business.section_offerings') }}</h2>
-        <div v-if="offerings.length" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div
-            v-for="off in offerings"
-            :key="off.id"
-            class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 border border-black/[0.06] dark:border-white/10 p-4 flex gap-3.5 items-center">
-            <img v-if="off.image_url" :src="off.image_url" :alt="off.name" class="w-20 h-20 rounded-xl object-cover flex-shrink-0" />
-            <div class="flex-1 min-w-0 space-y-1">
-              <div class="font-extrabold text-sm text-neutral-900 dark:text-white">{{ off.name }}</div>
-              <p v-if="off.description" class="text-xs text-neutral-600 dark:text-neutral-300 line-clamp-2">{{ off.description }}</p>
-              <div class="text-sm font-black text-[#54713d] dark:text-[#fbe454]">
-                {{ formatPrice(off.price) }} <span class="text-xs font-semibold text-neutral-500">/ {{ off.unit }}</span>
-              </div>
-            </div>
-          </div>
+      <!-- 2 TABS KIỂU PINTEREST: Đã tạo (Mặc định) | Thông tin & Bảng giá tham khảo (Danh mục con) -->
+      <div class="border-b border-black/[0.08] dark:border-white/10">
+        <div class="flex items-center justify-center gap-6 sm:gap-10">
+          <button
+            type="button"
+            @click="activeProfileTab = 'created'"
+            :class="[
+              'pb-3 text-sm font-extrabold tracking-tight border-b-2 transition',
+              activeProfileTab === 'created'
+                ? 'border-neutral-900 dark:border-white text-neutral-900 dark:text-white'
+                : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200',
+            ]">
+            Đã tạo <span class="ml-1 text-xs opacity-70">({{ linkedPosts.length }})</span>
+          </button>
+          <button
+            type="button"
+            @click="activeProfileTab = 'info'"
+            :class="[
+              'pb-3 text-sm font-extrabold tracking-tight border-b-2 transition',
+              activeProfileTab === 'info'
+                ? 'border-neutral-900 dark:border-white text-neutral-900 dark:text-white'
+                : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200',
+            ]">
+            Thông tin &amp; Bảng giá tham khảo
+          </button>
         </div>
-        <p v-else class="text-sm text-neutral-500">{{ $t('business.no_offerings') }}</p>
-      </section>
-
-      <!-- 3. Vị trí & khu vực xung quanh + 4. Tiện ích chính -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section class="lg:col-span-6 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-3 shadow-sm">
-          <h2 class="text-xl font-extrabold text-neutral-900 dark:text-white">{{ $t('business.section_location') }}</h2>
-          <div class="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
-            📍 {{ business.address || business.province }}
-          </div>
-          <div v-if="business.geo_lat && business.geo_lng" class="text-xs text-neutral-500">
-            Toạ độ: {{ business.geo_lat }}, {{ business.geo_lng }}
-          </div>
-          <p class="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
-            {{ business.nearby_area || `${business.province} · ${business.region}` }}
-          </p>
-        </section>
-
-        <section class="lg:col-span-6 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-3 shadow-sm">
-          <h2 class="text-xl font-extrabold text-neutral-900 dark:text-white">{{ $t('business.section_amenities') }}</h2>
-          <div v-if="Array.isArray(business.amenities) && business.amenities.length" class="flex flex-wrap gap-2">
-            <span
-              v-for="(am, i) in business.amenities"
-              :key="i"
-              class="px-3.5 py-1.5 rounded-full bg-[#f7f6f1] dark:bg-neutral-800 text-xs font-bold text-neutral-800 dark:text-neutral-200 border border-black/[0.05] dark:border-white/10">
-              ✓ {{ am }}
-            </span>
-          </div>
-          <p v-else class="text-sm text-neutral-500">{{ $t('business.no_amenities') }}</p>
-        </section>
       </div>
 
-      <!-- Bài đăng đã tạo của doanh nghiệp (kiểu 5bit Agency x Pinterest Created) -->
-      <section v-if="linkedPosts.length" class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/10 pb-3">
-          <div class="flex items-center gap-3">
-            <h2 class="text-xl font-extrabold text-neutral-900 dark:text-white">
-              Đã tạo ({{ linkedPosts.length }})
-            </h2>
-            <span class="text-xs text-neutral-500 dark:text-neutral-400">
-              Góc nhìn cơ sở &amp; trải nghiệm khu vực {{ business.province }}
-            </span>
+      <!-- TAB 1: ĐÃ TẠO (Content của doanh nghiệp & content VINALENS sản xuất) -->
+      <Transition name="vl-tab-switch" mode="out-in">
+        <div v-if="activeProfileTab === 'created'" key="tab-created" class="space-y-5">
+          <div v-if="asProductCards.length" class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 sm:gap-4">
+            <ProductCard :products="asProductCards" />
+          </div>
+          <div
+            v-else
+            class="max-w-lg mx-auto py-14 text-center space-y-2 rounded-3xl bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 p-8">
+            <p class="text-sm font-bold text-neutral-900 dark:text-white">Doanh nghiệp chưa có bài ghim nào.</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+              Bạn có thể xem thông tin liên hệ và dịch vụ tại tab "Thông tin &amp; Bảng giá tham khảo".
+            </p>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <NuxtLink
-            v-for="post in linkedPosts"
-            :key="post.id"
-            :to="localePath(`/product/${post.slug}-VL${post.id}`)"
-            class="group rounded-2xl overflow-hidden bg-[#f7f6f1] dark:bg-neutral-800/70 border border-black/[0.06] dark:border-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl flex flex-col">
-            <div class="aspect-[16/10] overflow-hidden relative bg-neutral-900">
-              <img
-                :src="(Array.isArray(post.images) && post.images[0]) || post.image_url"
-                :alt="post.title"
-                class="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <span
-                v-if="Array.isArray(post.images) && post.images.length > 1"
-                class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md text-white text-[10px] font-bold">
-                1/{{ post.images.length }} ảnh
+
+        <!-- TAB 2: THÔNG TIN & BẢNG GIÁ THAM KHẢO (Danh mục con trong profile) -->
+        <div v-else key="tab-info" class="space-y-6">
+          <!-- Gallery ảnh cơ sở -->
+          <section v-if="galleryImages.length" class="rounded-[28px] overflow-hidden bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 shadow-sm p-2 bg-[#141a12]">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2">
+              <button
+                type="button"
+                @click="activeLightbox = galleryImages[0]!"
+                class="group lg:col-span-7 aspect-[16/10] overflow-hidden rounded-2xl bg-neutral-900 relative">
+                <img
+                  :src="galleryImages[0]"
+                  :alt="business.name"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+              </button>
+              <div class="lg:col-span-5 grid grid-cols-2 gap-2">
+                <button
+                  v-for="(img, idx) in galleryImages.slice(1, 5)"
+                  :key="idx"
+                  type="button"
+                  @click="activeLightbox = img"
+                  class="group aspect-[16/10] overflow-hidden rounded-2xl bg-neutral-900 relative">
+                  <img
+                    :src="img"
+                    :alt="`${business.name} ${idx + 2}`"
+                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Giới thiệu + Tiện ích + Vị trí -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <section class="lg:col-span-7 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-7 space-y-3 shadow-sm">
+              <h2 class="text-lg font-extrabold text-neutral-900 dark:text-white">{{ $t('business.section_intro') }}</h2>
+              <p class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line">
+                {{ business.description || $t('business.no_description') }}
+              </p>
+              <div class="pt-2 border-t border-black/[0.06] dark:border-white/10 space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400">
+                <div>📍 {{ business.address || business.province }}</div>
+                <p v-if="business.nearby_area">{{ business.nearby_area }}</p>
+              </div>
+            </section>
+
+            <section class="lg:col-span-5 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-7 space-y-3 shadow-sm">
+              <h2 class="text-lg font-extrabold text-neutral-900 dark:text-white">{{ $t('business.section_amenities') }}</h2>
+              <div v-if="Array.isArray(business.amenities) && business.amenities.length" class="flex flex-wrap gap-2">
+                <span
+                  v-for="(am, i) in business.amenities"
+                  :key="i"
+                  class="px-3.5 py-1.5 rounded-full bg-[#f7f6f1] dark:bg-neutral-800 text-xs font-bold text-neutral-800 dark:text-neutral-200 border border-black/[0.05] dark:border-white/10">
+                  ✓ {{ am }}
+                </span>
+              </div>
+              <p v-else class="text-sm text-neutral-500">{{ $t('business.no_amenities') }}</p>
+            </section>
+          </div>
+
+          <!-- Bảng giá tham khảo từ đối tác (không trung gian đặt dịch vụ) -->
+          <section class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-7 space-y-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-neutral-900 dark:text-white">Bảng giá tham khảo từ đối tác</h2>
+              <span class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                VINALENS chỉ giới thiệu thông tin — liên hệ trực tiếp cơ sở, không thu phí trung gian
               </span>
             </div>
-            <div class="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
-              <div>
-                <div class="text-sm font-extrabold text-neutral-900 dark:text-white line-clamp-2 group-hover:text-[#54713d] dark:group-hover:text-[#fbe454] transition-colors">
-                  {{ post.title }}
+            <div v-if="offerings.length" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div
+                v-for="off in offerings"
+                :key="off.id"
+                class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 border border-black/[0.06] dark:border-white/10 p-4 flex gap-3.5 items-center">
+                <img v-if="off.image_url" :src="off.image_url" :alt="off.name" class="w-20 h-20 rounded-xl object-cover flex-shrink-0" />
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="font-extrabold text-sm text-neutral-900 dark:text-white">{{ off.name }}</div>
+                  <p v-if="off.description" class="text-xs text-neutral-600 dark:text-neutral-300 line-clamp-2">{{ off.description }}</p>
+                  <div class="text-sm font-black text-[#54713d] dark:text-[#fbe454]">
+                    {{ formatPrice(off.price) }} <span class="text-xs font-semibold text-neutral-500">/ {{ off.unit }}</span>
+                  </div>
                 </div>
-                <p v-if="post.description" class="text-xs text-neutral-600 dark:text-neutral-300 line-clamp-2 mt-1.5 leading-relaxed">
-                  {{ post.description }}
-                </p>
-              </div>
-              <div class="pt-2 text-[11px] font-bold text-[#54713d] dark:text-[#fbe454]">
-                Xem chi tiết &amp; ảnh khu vực →
               </div>
             </div>
-          </NuxtLink>
+            <p v-else class="text-sm text-neutral-500">{{ $t('business.no_offerings') }}</p>
+          </section>
         </div>
-      </section>
+      </Transition>
 
       <!-- 5. Đánh giá của khách -->
       <section class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-5 shadow-sm">

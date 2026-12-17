@@ -151,13 +151,21 @@ const collectionSpots = computed(() => {
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- CỘT TRÁI: Bản đồ tương tác 34 tỉnh + Zoom/Pan + Quần đảo Hoàng Sa/Trường Sa -->
         <div class="lg:col-span-5 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/[0.08] p-4 sm:p-5 space-y-4 shadow-sm">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#8fb573]">
               <span>BẢN ĐỒ SỐ 34 TỈNH / THÀNH</span>
             </div>
-            <span class="px-3 py-1 rounded-full bg-[#fbe454]/30 text-[#3c4d1f] dark:text-[#fbe454] text-[11px] font-extrabold">
-              {{ currentProvince.name }}
-            </span>
+            <div class="flex items-center gap-1.5">
+              <NuxtLink
+                :to="localePath('/ninh-binh-3d')"
+                class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-[11px] font-extrabold shadow-sm transition active:scale-95">
+                <span>✨ Ninh Bình 3D</span>
+                <span aria-hidden="true">→</span>
+              </NuxtLink>
+              <span class="px-3 py-1 rounded-full bg-[#54713d]/15 text-[#3c4d1f] dark:bg-[#fbe454]/20 dark:text-[#fbe454] text-[11px] font-extrabold">
+                {{ currentProvince.name }}
+              </span>
+            </div>
           </div>
 
           <VietnamMapSvg

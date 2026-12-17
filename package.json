@@ -25,11 +25,13 @@
     "notivue": "^2.4.5",
     "nuxt": "^4.4.2",
     "swiper": "^12.1.2",
+    "three": "^0.187.0",
     "vue": "latest"
   },
   "devDependencies": {
     "@iconify-json/iconamoon": "^1.2.2",
     "@iconify-json/svg-spinners": "^1.2.4",
+    "@types/three": "^0.187.0",
     "@vueuse/core": "^13.9.0",
     "@vueuse/nuxt": "^13.9.0",
     "wrangler": "^4.76.0"

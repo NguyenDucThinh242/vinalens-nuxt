@@ -36,7 +36,7 @@ useSeoMeta({
     <div class="flex-1 min-w-0 flex flex-col pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-6">
       <AppHeader />
       <main id="main-content" class="flex-1">
-        <NuxtPage />
+        <NuxtPage :transition="{ name: 'vl-page', mode: 'out-in' }" />
       </main>
       <AppFooter />
     </div>
@@ -104,11 +104,43 @@ html {
 .dropdown-leave-active {
   transition: transform 120ms var(--m-ease), opacity 120ms var(--m-ease);
 }
+
+/* Smooth agency-style page & tab transitions */
+.vl-page-enter-active,
+.vl-page-leave-active {
+  transition: opacity 240ms var(--m-ease-enter), transform 260ms var(--m-ease-enter);
+}
+.vl-page-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.vl-page-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.vl-tab-switch-enter-active,
+.vl-tab-switch-leave-active {
+  transition: opacity 220ms var(--m-ease-enter), transform 260ms var(--m-ease-enter);
+}
+.vl-tab-switch-enter-from {
+  opacity: 0;
+  transform: translateY(14px) scale(0.99);
+}
+.vl-tab-switch-leave-to {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.99);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vl-hero-enter,
   .vl-card-lift,
   .dropdown-enter-active,
-  .dropdown-leave-active {
+  .dropdown-leave-active,
+  .vl-page-enter-active,
+  .vl-page-leave-active,
+  .vl-tab-switch-enter-active,
+  .vl-tab-switch-leave-active {
     animation: none;
     transition: none;
     transform: none;

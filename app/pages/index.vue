@@ -169,27 +169,59 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
     </div>
 
-    <!-- Thanh đẩy bán hàng B2B gọn ngay đầu Feed -->
-    <div class="mb-5 rounded-2xl bg-gradient-to-r from-[#233318] via-[#3f572c] to-[#54713d] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
-        <span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#1c2b12] text-[10px] font-black uppercase tracking-wider flex-shrink-0">
-          For Brands · B2B
+    <!-- Thanh gộp For Brands B2B + Mùa Tiệc Ninh Bình 3D (tiết kiệm không gian) -->
+    <div class="mb-5 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+      <div class="lg:col-span-6 rounded-2xl bg-gradient-to-r from-[#233318] via-[#3f572c] to-[#54713d] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+          <span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#1c2b12] text-[10px] font-black uppercase tracking-wider flex-shrink-0">
+            For Brands · B2B
+          </span>
+          <p class="text-xs sm:text-[13px] font-medium text-white/95 leading-snug">
+            Kể chuyện thương hiệu 34 tỉnh — Từ <strong>0đ</strong> đến <strong>19,9tr+</strong>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <NuxtLink
+            :to="localePath('/b2b#packages')"
+            class="px-3.5 py-1.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-[11px] sm:text-xs font-extrabold transition active:scale-95 whitespace-nowrap">
+            Xem 5 gói B2B →
+          </NuxtLink>
+        </div>
+      </div>
+
+      <NuxtLink
+        :to="localePath('/ninh-binh-3d')"
+        class="lg:col-span-6 group rounded-2xl bg-gradient-to-r from-[#161e14] via-[#212d1d] to-[#2d4026] border border-[#fbe454]/30 hover:border-[#fbe454]/70 text-white px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 border border-[#fbe454]/40 bg-[#111]">
+            <img
+              src="/images/atlas/ninh-binh-01.jpg"
+              alt="Mùa Tiệc Ninh Bình 3D"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-[#fbe454]/20 text-[#fbe454] text-[10px] font-black uppercase tracking-wider">
+                Spotlight 3D
+              </span>
+              <span class="text-xs sm:text-[13px] font-extrabold text-white truncate">
+                Mùa Tiệc Ninh Bình
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-white/75 truncate mt-0.5">
+              Bay từ bản đồ 2D xuống địa hình Cố đô 3D &amp; điểm hẹn đối tác
+            </p>
+          </div>
+        </div>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/10 group-hover:bg-[#fbe454] group-hover:text-[#1c2b12] text-[#fbe454] text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap flex-shrink-0">
+          Mở Map 3D →
         </span>
-        <p class="text-xs sm:text-[13px] font-medium text-white/95 leading-snug">
-          Kể chuyện thương hiệu qua văn hoá 34 tỉnh &amp; kết nối khách B2C — Từ <strong>0đ</strong> đến <strong>19,9tr+</strong>
-        </p>
-      </div>
-      <div class="flex items-center gap-2 flex-shrink-0">
-        <NuxtLink
-          :to="localePath('/b2b#packages')"
-          class="px-3.5 py-1.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-[11px] sm:text-xs font-extrabold transition active:scale-95 whitespace-nowrap">
-          Xem 5 gói B2B →
-        </NuxtLink>
-      </div>
+      </NuxtLink>
     </div>
 
     <!-- Tab About Us (Official VINALENS Hero Banner Format) -->
-    <div v-if="activeTabKey === 'about-us'" class="max-w-5xl mx-auto py-4 vl-hero-enter">
+    <Transition name="vl-tab-switch" mode="out-in">
+      <div v-if="activeTabKey === 'about-us'" key="about-us" class="max-w-5xl mx-auto py-4 vl-hero-enter">
       <div class="rounded-[28px] sm:rounded-[32px] bg-[#fbfbf9] dark:bg-[#1a1a1a] border border-[#e5e5e0] dark:border-white/[0.08] p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
         <div class="overflow-hidden rounded-2xl sm:rounded-[24px] bg-[#54713d] shadow-md">
           <img
@@ -248,16 +280,21 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
     </div>
 
-    <div v-else-if="isLoading || !hasFetched" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
-      <ProductsSkeleton />
-    </div>
+      <div
+        v-else-if="isLoading || !hasFetched"
+        :key="'loading-' + activeTabKey"
+        class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
+        <ProductsSkeleton />
+      </div>
 
-    <div
-      v-else-if="!productsEmpty"
-      class="columns-2 md:columns-3 xl:columns-4 gap-3.5 sm:gap-4 lg:gap-5">
-      <ProductCard :products="products" />
-    </div>
+      <div
+        v-else-if="!productsEmpty"
+        :key="'feed-' + activeTabKey + '-' + (activeRegionOrProvince || 'all')"
+        class="columns-2 md:columns-3 xl:columns-4 gap-3.5 sm:gap-4 lg:gap-5">
+        <ProductCard :products="products" />
+      </div>
 
-    <ProductsEmpty v-else />
+      <ProductsEmpty v-else :key="'empty-' + activeTabKey" />
+    </Transition>
   </div>
 </template>

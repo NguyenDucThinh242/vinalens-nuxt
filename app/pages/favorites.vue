@@ -1,6 +1,6 @@
 <!--app/pages/favorites.vue-->
 <script setup>
-const { removeFromList, wishlist } = useWishlist();
+const { removeFromList, wishlist, loadWishlist } = useWishlist();
 const { name } = useAppConfig().site;
 const localePath = useLocalePath();
 
@@ -8,35 +8,41 @@ useHead({
   title: 'Đã lưu',
   meta: [{ name: 'description', content: `Các địa điểm và lễ hội bạn đã lưu trên ${name}.` }],
 });
+
+onMounted(() => {
+  loadWishlist(true);
+});
 </script>
 
 <template>
-  <div class="flex flex-wrap justify-center max-w-screen-2xl m-auto">
+  <div class="max-w-screen-2xl m-auto px-3 sm:px-5 py-4">
     <TransitionGroup
       v-if="wishlist.length"
       name="shrink"
       tag="div"
-      mode="in-out"
-      v-for="product in wishlist"
-      :key="product.databaseId"
-      class="w-full sm:max-w-[300px] p-3 lg:p-2 relative select-none">
-      <div class="relative overflow-hidden pb-[125%] rounded-[32px]">
-        <NuxtImg :alt="product.name" class="absolute w-full h-full object-cover bg-neutral-200 dark:bg-neutral-800" :src="product.image.sourceUrl" loading="lazy" />
-        <NuxtLink
-          class="absolute inset-0 bg-gradient-to-t from-black/65 hover:from-black/75 flex items-end p-5"
-          :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)">
-          <div class="grid gap-1 text-white">
-            <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">{{ product.categoryLabel || 'Khám phá' }}</span>
-            <div class="font-bold leading-snug">{{ product.name }}</div>
-            <div class="text-sm font-medium text-white/80">{{ product.allPaStyle?.nodes?.[0]?.name }}</div>
-          </div>
-        </NuxtLink>
-      </div>
-      <button class="absolute top-5 right-5 group" title="Bỏ lưu" @click="removeFromList(product.databaseId)">
-        <div class="w-12 h-12 rounded-full flex justify-center items-center bg-[#54713d]/90 shadow-md">
-          <UIcon name="i-iconamoon-heart-fill" size="26" class="text-white group-hover:scale-110 transition pulse-heart" />
+      class="flex flex-wrap justify-center gap-2">
+      <div
+        v-for="product in wishlist"
+        :key="product.databaseId"
+        class="w-full sm:w-[290px] p-2 relative select-none">
+        <div class="relative overflow-hidden pb-[125%] rounded-[32px]">
+          <NuxtImg :alt="product.name" class="absolute w-full h-full object-cover bg-neutral-200 dark:bg-neutral-800" :src="product.image?.sourceUrl" loading="lazy" />
+          <NuxtLink
+            class="absolute inset-0 bg-gradient-to-t from-black/65 hover:from-black/75 flex items-end p-5"
+            :to="localePath(`/product/${product.slug}-${(product.sku || `VL${product.databaseId}`).split('-')[0]}`)">
+            <div class="grid gap-1 text-white">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">{{ product.categoryLabel || 'Khám phá' }}</span>
+              <div class="font-bold leading-snug">{{ product.name }}</div>
+              <div class="text-sm font-medium text-white/80">{{ product.allPaStyle?.nodes?.[0]?.name }}</div>
+            </div>
+          </NuxtLink>
         </div>
-      </button>
+        <button class="absolute top-4 right-4 group" title="Bỏ lưu" @click="removeFromList(product.databaseId)">
+          <div class="w-11 h-11 rounded-full flex justify-center items-center bg-[#54713d]/90 shadow-md">
+            <UIcon name="i-iconamoon-heart-fill" size="24" class="text-white group-hover:scale-110 transition pulse-heart" />
+          </div>
+        </button>
+      </div>
     </TransitionGroup>
     <div
       v-else

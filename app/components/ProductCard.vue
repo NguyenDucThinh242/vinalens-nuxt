@@ -25,7 +25,7 @@ const isSaved = (id: number) => wishlist.value.some((item) => item.databaseId ==
 const getImages = (product: any): string[] => {
   if (Array.isArray(product.images) && product.images.length > 0) return product.images;
   if (product.image?.sourceUrl) return [product.image.sourceUrl];
-  return ['/images/provinces/ha-noi-01.jpg'];
+  return ['/images/atlas/ha-noi-01.jpg'];
 };
 
 const getSlideIndex = (productId: number) => activeSlide.value[productId] || 0;
@@ -145,9 +145,23 @@ const copyLink = async (e: Event, product: any) => {
           <h3 class="text-[13.5px] sm:text-sm font-semibold text-[#111111] dark:text-neutral-100 line-clamp-1 leading-snug">
             {{ product.name }}
           </h3>
-          <p class="text-xs text-[#62625b] dark:text-neutral-400 mt-0.5 truncate">
-            {{ product.province || product.location }}
-          </p>
+          <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
+            <NuxtLink
+              v-if="product.businessSlug"
+              :to="localePath(`/business/${product.businessSlug}`)"
+              @click.stop
+              class="inline-flex items-center gap-1 text-[11px] font-bold text-[#54713d] dark:text-[#fbe454] hover:underline truncate">
+              <img
+                v-if="product.businessLogo"
+                :src="product.businessLogo"
+                :alt="product.businessName"
+                class="w-3.5 h-3.5 rounded-full object-cover flex-shrink-0" />
+              <span class="truncate">{{ product.businessName }}</span>
+            </NuxtLink>
+            <p v-else class="text-xs text-[#62625b] dark:text-neutral-400 truncate">
+              {{ product.province || product.location }}
+            </p>
+          </div>
         </div>
 
         <button

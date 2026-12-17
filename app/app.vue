@@ -40,6 +40,7 @@ useSeoMeta({
       </main>
       <AppFooter />
     </div>
+    <VinaLensAssistant />
     <Notivue v-slot="item">
       <Notification :item="item" :theme="materialTheme" />
     </Notivue>

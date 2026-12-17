@@ -4,7 +4,7 @@ import { getVinaPosts, getVinaPostBySlugOrId, type VinaPost } from '~~/server/ut
 
 const CATEGORY_LABELS: Record<string, string> = {
   'for-you': 'Khám phá',
-  'van-hoa': 'Văn hóa',
+  'am-thuc': 'Ẩm thực',
   'su-kien': 'Sự kiện nổi bật',
   'lang-nghe': 'Làng nghề',
   'di-san': 'Di sản',
@@ -15,7 +15,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const TOPIC_KEYWORDS: Record<string, string[]> = {
   'lang-nghe': ['lang', 'gom', 'nghe', 'det', 'tranh', 'non', 'lua', 'chieu', 'banh', 'thu cong', 'dong ho', 'mang thit'],
-  'van-hoa': ['van hoa', 'van-hoa', 'tin nguong', 'chua', 'den', 'nha tho', 'cung dinh', 'ao dai', 'phong tuc'],
+  'am-thuc': ['am-thuc', 'am thuc', 'pho', 'bun', 'banh', 'mi quang', 'cao lau', 'com tam', 'hu tieu', 'xoi ngu sac', 'trau gac bep', 'dac san'],
   'di-san': ['di san', 'dinh', 'chua', 'co do', 'thanh', 'thap', 'den', 'my son', 'trang an', 'ha long', 'hoi an', 'kinh thanh'],
   'con-nguoi': ['con nguoi', 'cho noi', 'lang chai', 'ganh', 'ban lang', 'nghe nhan', 'nong dan', 'du khach', 'cho tinh'],
   'trai-nghiem': ['thac', 'deo', 'bien', 'hang', 'cheo', 'du luon', 'san may', 'vuon quoc gia', 'nui', 'dao', 'cam trai'],
@@ -33,23 +33,23 @@ function normalizeVi(input: string): string {
 }
 
 const LEGACY_SVG_MAP: Record<string, string> = {
-  '/images/ha-giang.svg': '/images/provinces/tuyen-quang-02.jpg',
-  '/images/hoi-an.svg': '/images/provinces/da-nang-02.jpg',
-  '/images/mu-cang-chai.svg': '/images/provinces/lao-cai-01.jpg',
-  '/images/hue.svg': '/images/provinces/hue-01.jpg',
-  '/images/da-nang.svg': '/images/provinces/da-nang-01.jpg',
-  '/images/cho-noi.svg': '/images/provinces/can-tho-01.jpg',
-  '/images/tay-nguyen.svg': '/images/provinces/dak-lak-02.jpg',
-  '/images/ha-long.svg': '/images/provinces/quang-ninh-01.jpg',
-  '/images/da-lat.svg': '/images/provinces/lam-dong-01.jpg',
-  '/images/phu-quoc.svg': '/images/provinces/an-giang-01.jpg',
+  '/images/ha-giang.svg': '/images/atlas/tuyen-quang-01.jpg',
+  '/images/hoi-an.svg': '/images/atlas/da-nang-01.jpg',
+  '/images/mu-cang-chai.svg': '/images/atlas/lao-cai-01.jpg',
+  '/images/hue.svg': '/images/atlas/hue-01.jpg',
+  '/images/da-nang.svg': '/images/atlas/da-nang-04.jpg',
+  '/images/cho-noi.svg': '/images/atlas/can-tho-01.jpg',
+  '/images/tay-nguyen.svg': '/images/atlas/dak-lak-01.jpg',
+  '/images/ha-long.svg': '/images/atlas/quang-ninh-01.jpg',
+  '/images/da-lat.svg': '/images/atlas/lam-dong-01.jpg',
+  '/images/phu-quoc.svg': '/images/atlas/an-giang-02.jpg',
 };
 
 function resolveRealImage(url: string, provinceOrLocation: string): string {
   if (!url || (url.startsWith('/images/') && url.endsWith('.svg'))) {
     if (url && LEGACY_SVG_MAP[url]) return LEGACY_SVG_MAP[url]!;
     const slug = normalizeVi(provinceOrLocation).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return slug ? `/images/provinces/${slug}-01.jpg` : '/images/provinces/ha-noi-01.jpg';
+    return slug ? `/images/atlas/${slug}-01.jpg` : '/images/atlas/ha-noi-01.jpg';
   }
   return url;
 }
@@ -59,12 +59,20 @@ function mapDbPost(row: any): VinaPost & {
   imageEffect: string;
   province: string;
   userId: string | null;
+  credit?: string | null;
+  sourceUrl?: string | null;
+  license?: string | null;
+  businessId?: number | null;
+  businessSlug?: string | null;
+  businessName?: string | null;
+  businessLogo?: string | null;
 } {
   const categoryLabel = CATEGORY_LABELS[row.category] || 'Khám phá';
   const provinceName = row.province || row.location || '';
   const rawImages = Array.isArray(row.images) && row.images.length > 0 ? row.images : [row.image_url];
   const images = rawImages.filter(Boolean).map((u: string) => resolveRealImage(u, provinceName));
   const galleryNodes = images.map((url: string) => ({ sourceUrl: url }));
+  const biz = row.businesses && row.businesses.status === 'approved' ? row.businesses : null;
 
   return {
     databaseId: row.id,
@@ -82,6 +90,13 @@ function mapDbPost(row: any): VinaPost & {
     images,
     imageEffect: row.image_effect || 'none',
     userId: row.user_id || null,
+    credit: row.credit || null,
+    sourceUrl: row.source_url || null,
+    license: row.license || null,
+    businessId: row.business_id || null,
+    businessSlug: biz?.slug || null,
+    businessName: biz?.name || null,
+    businessLogo: biz?.logo_url || null,
     galleryImages: { nodes: galleryNodes },
     author: row.author_name,
     desc: row.description,
@@ -96,10 +111,17 @@ export async function fetchVinaPostsFromDb(
 ) {
   try {
     const client = await serverSupabaseClient(event);
-    const { data, error } = await client
+    let { data, error } = await client
       .from('posts')
-      .select('*')
+      .select('*, businesses(id, name, slug, logo_url, status)')
       .order('id', { ascending: false });
+
+    // Nếu DB chưa chạy migration Phase 5 (chưa có bảng businesses/cột business_id), truy vấn lại posts đơn thuần
+    if (error) {
+      const retry = await client.from('posts').select('*').order('id', { ascending: false });
+      data = retry.data;
+      error = retry.error;
+    }
 
     const fallbackList = getVinaPosts().map((p) => ({
       ...p,
@@ -110,21 +132,17 @@ export async function fetchVinaPostsFromDb(
     }));
 
     const cleanDbRows =
-      !error && data && data.length > 0
+      !error && Array.isArray(data)
         ? data.filter(
             (row: any) =>
+              row.is_published !== false &&
               !(row.user_id == null && typeof row.image_url === 'string' && row.image_url.endsWith('.svg'))
           )
-        : [];
+        : null;
 
-    let baseList = cleanDbRows.length > 0 ? cleanDbRows.map(mapDbPost) : fallbackList;
-
-    // Bổ sung đầy đủ toàn bộ bộ ảnh thật 34 tỉnh/thành (mỗi ảnh một khung riêng, tránh trùng URL ảnh)
-    if (baseList.length < fallbackList.length) {
-      const existingImgs = new Set(baseList.map((p) => p.image?.sourceUrl));
-      const extras = fallbackList.filter((p) => !existingImgs.has(p.image?.sourceUrl));
-      baseList = [...baseList, ...extras];
-    }
+    // Khi truy vấn DB thành công, dùng trực tiếp dữ liệu DB (không tự chèn/nhân bản thêm ảnh nháp).
+    // Chỉ dùng fallback local khi chưa cấu hình quyền truy cập/chưa kết nối DB.
+    const baseList = cleanDbRows !== null ? cleanDbRows.map(mapDbPost) : fallbackList;
 
     const q = normalizeVi(params?.search || '');
     const cat = normalizeVi(params?.category || '');
@@ -137,9 +155,15 @@ export async function fetchVinaPostsFromDb(
     let filtered = baseList.filter((p) => {
       let matchCat = true;
       if (cat && isTopicTab) {
-        const hay = normalizeVi(`${p.title} ${p.desc} ${p.category} ${p.categoryLabel}`);
-        const keys = TOPIC_KEYWORDS[cat] || [];
-        matchCat = keys.some((k) => hay.includes(k));
+        if (p.category === cat) {
+          matchCat = true;
+        } else if (cat !== 'am-thuc' && p.category === 'for-you') {
+          const hay = normalizeVi(`${p.title} ${p.desc} ${p.categoryLabel}`);
+          const keys = TOPIC_KEYWORDS[cat] || [];
+          matchCat = keys.some((k) => hay.includes(k));
+        } else {
+          matchCat = false;
+        }
       } else if (cat) {
         matchCat =
           normalizeVi(p.category) === cat ||
@@ -165,21 +189,6 @@ export async function fetchVinaPostsFromDb(
 
       return matchCat && matchProv && matchSearch;
     });
-
-    // Với các mục chủ đề mới (Làng nghề, Văn hóa, Di sản, Con người, Trải nghiệm, Lễ hội),
-    // bổ sung thêm ảnh ngẫu nhiên nếu chưa đủ dày lưới theo đúng yêu cầu chưa cần gắn nhãn cứng từng ảnh
-    if (isTopicTab && !prov && !q) {
-      const chosenIds = new Set(filtered.map((p) => p.id));
-      const pool = [...baseList.filter((p) => !chosenIds.has(p.id))];
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j]!, pool[i]!];
-      }
-      const targetMin = Math.min(40, baseList.length);
-      if (filtered.length < targetMin) {
-        filtered = [...filtered, ...pool.slice(0, targetMin - filtered.length)];
-      }
-    }
 
     if (field === 'TITLE') {
       filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title, 'vi'));

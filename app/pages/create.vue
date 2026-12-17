@@ -4,6 +4,7 @@ import { push } from 'notivue';
 import { VIETNAM_REGIONS } from '~/data/vietnamRegions';
 import { IMAGE_EFFECTS, getEffectFilterClass } from '~/utils/imageEffects';
 import { useAccountRole } from '~/composables/useAccountRole';
+import { POST_CATEGORIES } from '~~/shared/constants/categories';
 
 useHead({ title: 'Đăng ảnh & Quản lý bài ghim' });
 
@@ -12,17 +13,19 @@ const user = useSupabaseUser();
 const session = useSupabaseSession();
 const route = useRoute();
 const localePath = useLocalePath();
-const { canPublish } = useAccountRole();
+const { canPublish, refreshRoleAndAdmin } = useAccountRole();
 
-const userId = computed(() => user.value?.sub || session.value?.user?.id || null);
+const userId = computed(() => (user.value as any)?.id || (user.value as any)?.sub || session.value?.user?.id || null);
 const editId = computed(() => (route.query.edit ? Number(route.query.edit) : null));
+const businessId = ref<number | null>(route.query.businessId ? Number(route.query.businessId) : null);
+const myBusinesses = ref<any[]>([]);
 
 const title = ref('');
 const province = ref(route.query.province?.toString() || 'Hà Nội');
 const region = ref(route.query.region?.toString() || 'Đồng bằng sông Hồng');
-const category = ref<'for-you' | 'van-hoa' | 'su-kien'>('for-you');
+const category = ref<string>('for-you');
 const imageEffect = ref('none');
-const images = ref<string[]>(['/images/provinces/tuyen-quang-02.jpg']);
+const images = ref<string[]>([]);
 const urlInput = ref('');
 const description = ref('');
 const activePreviewIndex = ref(0);
@@ -44,11 +47,24 @@ watch(province, (newProv) => {
 });
 
 onMounted(async () => {
+  await refreshRoleAndAdmin(true);
   const { data: adminFlag } = await supabase.rpc('is_admin');
   isAdmin.value = Boolean(adminFlag);
 
+  try {
+    const bizRes: any = await $fetch('/api/businesses', { query: { mine: '1' } });
+    myBusinesses.value = bizRes?.businesses || [];
+    if (!businessId.value && myBusinesses.value.length === 1) {
+      businessId.value = myBusinesses.value[0].id;
+    }
+  } catch {}
+
   if (editId.value) {
-    const { data } = await supabase.from('posts').select('*').eq('id', editId.value).maybeSingle();
+    const { data, error } = await supabase.from('posts').select('*').eq('id', editId.value).maybeSingle();
+    if (error) {
+      errorMsg.value = error.message || 'Không tải được dữ liệu bài viết cần sửa.';
+      return;
+    }
     if (data) {
       title.value = data.title;
       province.value = data.province || data.location;
@@ -89,14 +105,13 @@ const handleFileUpload = async (event: Event) => {
     }
 
     if (uploadedUrls.length > 0) {
-      const onlyPlaceholder = images.value.length === 1 && images.value[0]?.startsWith('/images/');
-      images.value = onlyPlaceholder ? uploadedUrls : [...images.value, ...uploadedUrls];
+      images.value = [...images.value, ...uploadedUrls];
       activePreviewIndex.value = 0;
       push.success(`Đã tải lên ${uploadedUrls.length} ảnh lên Supabase Storage!`);
     }
   } catch (err: any) {
     errorMsg.value =
-      err?.message || 'Chưa tạo bucket Storage "post-images" trên Supabase hoặc file vượt quá 5MB. Bạn vẫn có thể dán URL ảnh bên dưới!';
+      err?.message || 'Không thể tải ảnh lên bucket "post-images" (kiểm tra dung lượng tối đa 5MB hoặc dán URL ảnh bên dưới).';
   } finally {
     uploading.value = false;
     input.value = '';
@@ -106,31 +121,17 @@ const handleFileUpload = async (event: Event) => {
 const addImageUrl = () => {
   const val = urlInput.value.trim();
   if (!val) return;
-  const onlyPlaceholder = images.value.length === 1 && images.value[0]?.startsWith('/images/');
-  images.value = onlyPlaceholder ? [val] : [...images.value, val];
+  images.value = [...images.value, val];
   urlInput.value = '';
   activePreviewIndex.value = images.value.length - 1;
 };
 
 const removeImage = (idx: number) => {
-  if (images.value.length <= 1) return;
   images.value.splice(idx, 1);
   if (activePreviewIndex.value >= images.value.length) {
     activePreviewIndex.value = Math.max(0, images.value.length - 1);
   }
 };
-
-const toSlug = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') +
-  '-' +
-  Date.now().toString().slice(-4);
 
 const handleSubmit = async () => {
   errorMsg.value = '';
@@ -139,68 +140,64 @@ const handleSubmit = async () => {
     return;
   }
   if (!canPublish.value) {
-    errorMsg.value = 'Tài khoản Khách du lịch chỉ được xem, lưu & bình luận — không được đăng content mới.';
+    errorMsg.value = 'Tài khoản Khách du lịch chỉ được xem, lưu & bình luận — không được đăng bài mới.';
     push.error(errorMsg.value);
+    return;
+  }
+
+  // Chỉ giữ validation cần thiết & báo lỗi cụ thể từng trường
+  if (!title.value.trim()) {
+    errorMsg.value = 'Vui lòng nhập tiêu đề bài viết.';
+    return;
+  }
+  if (!images.value.length) {
+    errorMsg.value = 'Vui lòng tải lên ít nhất 1 ảnh hoặc dán URL ảnh trước khi đăng.';
+    return;
+  }
+  if (!province.value || !region.value) {
+    errorMsg.value = 'Vui lòng chọn Tỉnh/Thành phố và Vùng miền.';
+    return;
+  }
+  if (!category.value) {
+    errorMsg.value = 'Vui lòng chọn danh mục hiển thị.';
     return;
   }
 
   submitting.value = true;
   try {
-    const coverImage = images.value[0] || '/images/provinces/tuyen-quang-02.jpg';
-    const authorName =
-      (user.value as any)?.user_metadata?.display_name ||
-      session.value?.user?.user_metadata?.display_name ||
-      (user.value as any)?.email?.split('@')[0] ||
-      'Thành viên VINALENS';
+    const payload = {
+      title: title.value.trim(),
+      province: province.value,
+      region: region.value,
+      category: category.value,
+      images: images.value,
+      image_effect: imageEffect.value,
+      description: description.value.trim(),
+      business_id: businessId.value,
+    };
 
     if (editId.value) {
-      let query = supabase
-        .from('posts')
-        .update({
-          title: title.value.trim(),
-          location: province.value,
-          province: province.value,
-          region: region.value,
-          category: category.value,
-          image_url: coverImage,
-          images: images.value,
-          image_effect: imageEffect.value,
-          description: description.value.trim(),
-        })
-        .eq('id', editId.value);
-
-      if (!isAdmin.value && userId.value) {
-        query = query.eq('user_id', userId.value);
-      }
-
-      const { error } = await query;
-
-      if (error) throw error;
-      push.success('Đã cập nhật bài đăng thành công!');
-      await navigateTo(localePath('/settings'));
-    } else {
-      const slug = toSlug(title.value);
-      const { error } = await supabase.from('posts').insert({
-        user_id: userId.value,
-        title: title.value.trim(),
-        slug,
-        location: province.value,
-        province: province.value,
-        region: region.value,
-        category: category.value,
-        image_url: coverImage,
-        images: images.value,
-        image_effect: imageEffect.value,
-        author_name: authorName,
-        description: description.value.trim(),
+      await $fetch(`/api/posts/${editId.value}`, {
+        method: 'PATCH',
+        body: payload,
       });
-
-      if (error) throw error;
+      push.success('Đã cập nhật bài đăng thành công!');
+      await navigateTo(localePath('/manage-posts'));
+    } else {
+      const res: any = await $fetch('/api/posts', {
+        method: 'POST',
+        body: payload,
+      });
+      const createdSlug = res?.post?.slug;
       push.success('Đăng bài mới thành công!');
-      await navigateTo(localePath(`/product/${slug}`));
+      await navigateTo(localePath(createdSlug ? `/product/${createdSlug}` : '/manage-posts'));
     }
   } catch (err: any) {
-    errorMsg.value = err?.message || 'Không thể lưu bài viết. Hãy kiểm tra lại quyền hoặc cấu trúc bảng.';
+    errorMsg.value =
+      err?.data?.statusMessage ||
+      err?.statusMessage ||
+      err?.message ||
+      'Không thể lưu bài viết. Vui lòng thử lại.';
   } finally {
     submitting.value = false;
   }
@@ -238,20 +235,24 @@ const handleSubmit = async () => {
           <h1 class="text-2xl font-black">{{ editId ? 'Chỉnh sửa bài ghim' : 'Tạo bài ghim VINALENS mới' }}</h1>
         </div>
         <NuxtLink
-          :to="localePath('/settings')"
+          :to="localePath('/manage-posts')"
           class="px-4 py-2 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition">
-          Quản lý các bài đã đăng →
+          Quản lý bài đăng →
         </NuxtLink>
       </div>
 
-      <form @submit.prevent="handleSubmit" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <form @submit.prevent="handleSubmit" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Cột trái: Upload ảnh, Album nhiều ảnh, Hiệu ứng -->
         <div class="lg:col-span-5 space-y-4">
-          <div class="relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 aspect-[3/4]">
+          <div class="relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 aspect-[3/4] flex items-center justify-center">
             <img
-              :src="images[activePreviewIndex] || '/images/provinces/tuyen-quang-02.jpg'"
+              v-if="images[activePreviewIndex]"
+              :src="images[activePreviewIndex]"
               alt="Xem trước"
               :class="['w-full h-full object-cover transition-all duration-300', getEffectFilterClass(imageEffect)]" />
+            <div v-else class="p-6 text-center text-xs text-neutral-500 dark:text-neutral-400">
+              Chưa có ảnh — hãy tải ảnh từ máy hoặc dán URL ảnh bên dưới.
+            </div>
             <span v-if="images.length > 1" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-xs font-bold">
               {{ activePreviewIndex + 1 }}/{{ images.length }}
             </span>
@@ -269,7 +270,7 @@ const handleSubmit = async () => {
               ]">
               <img :src="img" :class="['w-full h-full object-cover', getEffectFilterClass(imageEffect)]" />
               <button
-                v-if="images.length > 1"
+                v-if="images.length > 0"
                 type="button"
                 @click.stop="removeImage(idx)"
                 class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/75 text-white text-[10px] flex items-center justify-center">
@@ -358,18 +359,17 @@ const handleSubmit = async () => {
           <div>
             <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">Tab hiển thị trên trang chủ</label>
             <select v-model="category" class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none text-sm">
-              <option value="for-you">FOR YOU (Khám phá)</option>
-              <option value="van-hoa">Bản tin văn hoá</option>
-              <option value="su-kien">Sự kiện nổi bật</option>
+              <option v-for="cat in POST_CATEGORIES" :key="cat.key" :value="cat.key">
+                {{ cat.label }}
+              </option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">Mô tả chi tiết</label>
+            <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">Mô tả chi tiết (tuỳ chọn)</label>
             <textarea
               v-model="description"
               rows="5"
-              required
               placeholder="Ghi chú điểm đẹp, góc chụp, thời điểm ghé thăm hoặc trải nghiệm văn hoá..."
               class="w-full p-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none text-sm"></textarea>
           </div>

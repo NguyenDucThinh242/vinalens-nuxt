@@ -192,9 +192,30 @@ const goBack = () => {
                 </button>
               </div>
 
-              <!-- Tác giả & Nhãn -->
+              <!-- Tác giả / Doanh nghiệp & Nhãn -->
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
+                <NuxtLink
+                  v-if="product.businessSlug"
+                  :to="localePath(`/business/${product.businessSlug}`)"
+                  class="flex items-center gap-2.5 group">
+                  <img
+                    v-if="product.businessLogo"
+                    :src="product.businessLogo"
+                    :alt="product.businessName"
+                    class="w-9 h-9 rounded-full object-cover border border-[#54713d]/30" />
+                  <span
+                    v-else
+                    class="w-9 h-9 rounded-full bg-[#53713a] text-[#fbe454] font-bold text-sm flex items-center justify-center">
+                    {{ (product.businessName || product.author || 'V').slice(0, 1).toUpperCase() }}
+                  </span>
+                  <div>
+                    <div class="text-sm font-bold text-neutral-900 dark:text-white group-hover:text-[#54713d] dark:group-hover:text-[#fbe454] transition">
+                      {{ product.businessName }} →
+                    </div>
+                    <div class="text-[11px] text-[#54713d] dark:text-[#fbe454] font-semibold">{{ $t('business.view_profile') }}</div>
+                  </div>
+                </NuxtLink>
+                <div v-else class="flex items-center gap-2.5">
                   <span class="w-9 h-9 rounded-full bg-[#53713a] text-white font-bold text-sm flex items-center justify-center">
                     {{ (product.author || 'V').slice(0, 1).toUpperCase() }}
                   </span>
@@ -221,6 +242,27 @@ const goBack = () => {
                 <p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
                   {{ product.desc }}
                 </p>
+              </div>
+
+              <!-- Nguồn & Bản quyền ảnh (nếu là ảnh có giấy phép mở) -->
+              <div
+                v-if="product.credit || product.license || product.sourceUrl"
+                class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 border border-black/[0.05] dark:border-white/10 p-3.5 text-xs space-y-1">
+                <div v-if="product.credit" class="text-neutral-700 dark:text-neutral-200">
+                  <strong>{{ $t('post.credit_label') }}:</strong> {{ product.credit }}
+                </div>
+                <div v-if="product.license" class="text-neutral-600 dark:text-neutral-300">
+                  <strong>{{ $t('post.license_label') }}:</strong> {{ product.license }}
+                </div>
+                <div v-if="product.sourceUrl">
+                  <a
+                    :href="product.sourceUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-bold text-[#54713d] dark:text-[#fbe454] hover:underline break-all">
+                    {{ $t('post.source_label') }} ↗
+                  </a>
+                </div>
               </div>
 
               <!-- Thông tin nhanh của tỉnh -->

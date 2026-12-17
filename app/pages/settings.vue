@@ -80,17 +80,13 @@ const updateProfile = async () => {
 };
 
 const deletePost = async (id: number) => {
-  let query = supabase.from('posts').delete().eq('id', id);
-  if (!isAdmin.value && userId.value) {
-    query = query.eq('user_id', userId.value);
+  try {
+    await $fetch(`/api/posts/${id}`, { method: 'DELETE' });
+    myPosts.value = myPosts.value.filter((p) => p.id !== id);
+    push.success('Đã xoá bài ghim!');
+  } catch (err: any) {
+    push.error(err?.data?.statusMessage || err?.statusMessage || 'Không thể xoá bài đăng này.');
   }
-  const { error } = await query;
-  if (error) {
-    push.error('Không thể xoá bài đăng này.');
-    return;
-  }
-  myPosts.value = myPosts.value.filter((p) => p.id !== id);
-  push.success('Đã xoá bài ghim!');
 };
 
 const handleSignOut = async () => {
@@ -182,11 +178,18 @@ const handleSignOut = async () => {
           <h2 class="text-xl font-bold">{{ isAdmin ? 'Quản lý toàn bộ bài đăng (Admin)' : 'Quản lý bài đăng của bạn' }}</h2>
           <span v-if="isAdmin" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#53713a] text-white">ADMIN</span>
         </div>
-        <NuxtLink
-          :to="localePath('/create')"
-          class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold transition">
-          + Đăng ảnh mới
-        </NuxtLink>
+        <div class="flex items-center gap-2">
+          <NuxtLink
+            :to="localePath('/manage-posts')"
+            class="px-4 py-2 rounded-full bg-neutral-100 dark:bg-neutral-800 hover:opacity-85 text-xs font-bold transition">
+            {{ $t('nav.manage_posts') }}
+          </NuxtLink>
+          <NuxtLink
+            :to="localePath('/create')"
+            class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold transition">
+            + Đăng ảnh mới
+          </NuxtLink>
+        </div>
       </div>
 
       <div v-if="!myPosts.length" class="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center text-sm text-neutral-500">

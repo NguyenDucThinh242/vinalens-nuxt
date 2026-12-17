@@ -4,21 +4,24 @@ const route = useRoute();
 const router = useRouter();
 const localePath = useLocalePath();
 const { name } = useAppConfig().site;
+const { canPublish } = useAccountRole();
 
-const tabs = [
+const { t } = useI18n();
+
+const tabs = computed(() => [
   { key: '', label: 'FOR YOU' },
-  { key: 'lang-nghe', label: 'Làng nghề' },
-  { key: 'van-hoa', label: 'Văn hóa' },
-  { key: 'di-san', label: 'Di sản' },
-  { key: 'con-nguoi', label: 'Con người' },
-  { key: 'trai-nghiem', label: 'Trải nghiệm' },
-  { key: 'le-hoi', label: 'Lễ hội' },
-];
+  { key: 'lang-nghe', label: t('tabs.craft') },
+  { key: 'am-thuc', label: t('tabs.cuisine') },
+  { key: 'di-san', label: t('tabs.heritage') },
+  { key: 'con-nguoi', label: t('tabs.people') },
+  { key: 'trai-nghiem', label: t('tabs.experience') },
+  { key: 'le-hoi', label: t('tabs.festival') },
+]);
 
 useHead(() => {
   const q = typeof route.query.q === 'string' ? route.query.q : undefined;
   const category = typeof route.query.category === 'string' ? route.query.category : undefined;
-  const tabMatch = tabs.find((t) => t.key === category);
+  const tabMatch = tabs.value.find((t) => t.key === category);
   let title = '';
   if (category === 'about-us') title = 'About Us';
   else if (tabMatch && tabMatch.key) title = tabMatch.label;
@@ -30,7 +33,7 @@ useHead(() => {
   };
 });
 
-const TAB_KEYS = new Set(tabs.map((t) => t.key).filter(Boolean));
+const TAB_KEYS = computed(() => new Set(tabs.value.map((t) => t.key).filter(Boolean)));
 const productsData = ref<any[]>([]);
 const isLoading = ref(false);
 const hasFetched = ref(false);
@@ -38,7 +41,7 @@ const hasFetched = ref(false);
 const activeTabKey = computed(() => {
   const cat = route.query.category?.toString() || '';
   if (cat === 'about-us') return 'about-us';
-  if (TAB_KEYS.has(cat)) return cat;
+  if (TAB_KEYS.value.has(cat)) return cat;
   return '';
 });
 
@@ -46,7 +49,7 @@ const activeRegionOrProvince = computed(() => {
   const cat = route.query.category?.toString() || '';
   const prov = route.query.province?.toString() || '';
   if (prov) return prov;
-  if (cat && cat !== 'about-us' && !TAB_KEYS.has(cat)) return cat;
+  if (cat && cat !== 'about-us' && !TAB_KEYS.value.has(cat)) return cat;
   return '';
 });
 
@@ -214,6 +217,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
               Mở bản đồ 6 vùng
             </NuxtLink>
             <NuxtLink
+              v-if="canPublish"
               :to="localePath('/create')"
               class="px-5 py-2.5 rounded-full bg-[#e5e5e0] hover:bg-[#dadad3] dark:bg-neutral-800 dark:hover:bg-neutral-700 text-[#111111] dark:text-white text-sm font-bold transition-colors active:scale-95">
               Đăng ảnh chia sẻ

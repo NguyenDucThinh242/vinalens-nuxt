@@ -13,7 +13,9 @@
     "home": "Trang chủ",
     "categories": "Chủ đề & Vùng",
     "favorites": "Đã lưu",
-    "lens": "Bản đồ Lens"
+    "lens": "Bản đồ Lens",
+    "coming_soon": "Sắp ra mắt",
+    "manage_posts": "Quản lý bài đăng"
   },
   "footer": {
     "developed_by_author": "Phát triển cho {author}",
@@ -40,6 +42,14 @@
     "region_az": "Theo vùng miền",
     "random": "Ngẫu nhiên (Xáo bài)"
   },
+  "tabs": {
+    "craft": "Làng nghề",
+    "cuisine": "Ẩm thực",
+    "heritage": "Di sản",
+    "people": "Con người",
+    "experience": "Trải nghiệm",
+    "festival": "Lễ hội"
+  },
   "post": {
     "region": "Vùng miền",
     "location": "Địa điểm",
@@ -49,7 +59,10 @@
     "save": "Lưu địa điểm",
     "saved": "Đã lưu",
     "similar": "Địa điểm & trải nghiệm tương tự",
-    "open_lens": "Xem trên Bản đồ Lens"
+    "open_lens": "Xem trên Bản đồ Lens",
+    "credit_label": "Nguồn / Tác giả ảnh",
+    "license_label": "Giấy phép sử dụng",
+    "source_label": "Xem trang ảnh gốc"
   },
   "favorites": {
     "nothing_to_show_yet": "Chưa có địa điểm nào được lưu!",
@@ -58,5 +71,102 @@
   "lens": {
     "title": "Bản đồ Khám phá 6 Vùng Việt Nam",
     "subtitle": "Chọn một vùng trên bản đồ hoặc danh sách bên cạnh để lọc nhanh các địa điểm văn hoá & du lịch."
+  },
+  "coming_soon": {
+    "badge": "Dành cho Khách du lịch",
+    "title": "Sắp ra mắt",
+    "desc": "Không gian tiện ích dành riêng cho tài khoản Khách du lịch đang được hoàn thiện và sẽ ra mắt trong phiên bản tiếp theo."
+  },
+  "atlas": {
+    "source_badge": "Hệ ảnh triển lãm riêng 34 tỉnh/thành (độc lập với FOR YOU)",
+    "from_for_you": "Triển lãm 34 Tỉnh",
+    "no_photos": "Chưa có ảnh cho tỉnh này",
+    "no_photos_hint": "Bộ ảnh tuyển chọn đang được cập nhật cho địa phương này.",
+    "spot_badge": "Ảnh #{num}",
+    "landmarks_heading": "Địa danh & Ảnh nổi bật tại {province}"
+  },
+  "manage_posts": {
+    "title": "Quản lý bài đăng",
+    "subtitle": "Xem, chỉnh sửa, ẩn/hiện hoặc xoá các bài viết thuộc tài khoản Doanh nghiệp của bạn.",
+    "create_new": "Đăng bài mới",
+    "empty_title": "Bạn chưa có bài đăng nào",
+    "empty_desc": "Hãy bắt đầu chia sẻ câu chuyện và hình ảnh địa phương của doanh nghiệp lên VINALENS.",
+    "status_visible": "Đang hiển thị",
+    "status_hidden": "Đã ẩn",
+    "edit": "Sửa",
+    "hide": "Ẩn bài",
+    "show": "Hiện lại",
+    "delete": "Xoá",
+    "shown_toast": "Đã hiện lại bài đăng trên FOR YOU.",
+    "hidden_toast": "Đã ẩn bài đăng khỏi FOR YOU.",
+    "deleted_toast": "Đã xoá bài đăng!",
+    "restricted_badge": "Giới hạn phân quyền",
+    "restricted_title": "Chỉ Doanh nghiệp mới có trang Quản lý bài đăng",
+    "restricted_desc": "Tài khoản Khách du lịch có thể xem, lưu địa điểm và bình luận bài viết."
+  },
+  "business": {
+    "directory_badge": "Hồ sơ Doanh nghiệp Hợp tác",
+    "directory_title": "Doanh nghiệp hợp tác VINALENS",
+    "directory_desc": "Không gian giới thiệu chính thức của các khu nghỉ dưỡng, tour trải nghiệm, làng nghề và thương hiệu bản địa đã xác thực.",
+    "create_profile_cta": "Tạo hồ sơ Doanh nghiệp",
+    "learn_b2b_cta": "Xem các gói giải pháp B2B",
+    "my_profiles": "Hồ sơ doanh nghiệp của bạn",
+    "status_approved": "Đã duyệt",
+    "status_pending": "Chờ duyệt",
+    "count_unit": "doanh nghiệp",
+    "empty_title": "Chưa có doanh nghiệp hợp tác",
+    "empty_desc": "Hiện chưa có doanh nghiệp nào hoàn tất hồ sơ hiển thị. Doanh nghiệp có thể đăng ký hồ sơ chờ duyệt hoặc thêm bằng script SQL.",
+    "view_profile": "Xem hồ sơ doanh nghiệp",
+    "not_found": "Không tìm thấy hồ sơ doanh nghiệp",
+    "onboarding_title": "Đăng ký Hồ sơ Doanh nghiệp",
+    "onboarding_desc": "Tạo trang hồ sơ doanh nghiệp kiểu Traveloka/Booking (trạng thái ban đầu là chờ duyệt).",
+    "only_business_onboarding": "Chỉ tài khoản Doanh nghiệp mới có quyền gửi hồ sơ đối tác mới.",
+    "onboarding_success": "Đã tạo hồ sơ doanh nghiệp ở trạng thái chờ duyệt!",
+    "submit_onboarding": "Gửi hồ sơ chờ duyệt",
+    "field_name": "Tên doanh nghiệp",
+    "field_sector": "Loại hình",
+    "field_province": "Tỉnh / Thành phố",
+    "field_address": "Địa chỉ",
+    "field_intro": "Giới thiệu doanh nghiệp",
+    "field_nearby": "Vị trí & Khu vực xung quanh",
+    "field_amenities": "Tiện ích chính",
+    "first_offering_optional": "Dịch vụ / Phòng / Tour đầu tiên (tuỳ chọn)",
+    "edit_profile": "Tuỳ chỉnh hồ sơ",
+    "close_editor": "Đóng trình sửa",
+    "publish_from_profile": "Đăng bài ngay",
+    "save_changes": "Lưu thay đổi hồ sơ",
+    "saved_toast": "Đã cập nhật hồ sơ doanh nghiệp!",
+    "no_gallery_yet": "Chưa có ảnh thư viện doanh nghiệp.",
+    "rating_label": "Đánh giá tổng",
+    "review_count_unit": "lượt đánh giá",
+    "section_intro": "Giới thiệu doanh nghiệp",
+    "no_description": "Chưa có đoạn giới thiệu chi tiết.",
+    "section_offerings": "Dịch vụ & Bảng giá",
+    "no_offerings": "Chưa cập nhật danh sách dịch vụ & bảng giá.",
+    "section_location": "Vị trí & Khu vực xung quanh",
+    "section_amenities": "Tiện ích chính",
+    "no_amenities": "Chưa cập nhật danh sách tiện ích.",
+    "section_posts": "Bài đăng của doanh nghiệp",
+    "section_reviews": "Đánh giá của khách",
+    "your_rating": "Chấm điểm",
+    "review_placeholder": "Chia sẻ trải nghiệm thực tế của bạn...",
+    "submit_review": "Gửi đánh giá",
+    "review_sent": "Đã gửi đánh giá!",
+    "no_reviews": "Chưa có đánh giá nào từ khách du lịch.",
+    "local_heading": "Doanh nghiệp hợp tác tại {province}"
+  },
+  "b2b": {
+    "view_demo": "Xem demo",
+    "demo_badge": "Ví dụ minh hoạ",
+    "demo_notice": "Đây là bản xem trước sản phẩm bàn giao mang tính minh hoạ cho gói dịch vụ B2B — KHÔNG phải doanh nghiệp thật và KHÔNG lưu vào danh bạ doanh nghiệp.",
+    "demo_not_found": "Không tìm thấy gói giải pháp minh hoạ",
+    "back_to_packages": "Về danh sách 5 gói B2B",
+    "register_package": "Đăng ký / Đặt lịch gói này",
+    "demo_section_profile": "Mẫu Hồ sơ & Định hướng Câu chuyện",
+    "demo_section_media": "Cấu trúc Video / Hình ảnh bàn giao",
+    "demo_section_story": "Trải nghiệm Story Page & Lộ trình",
+    "demo_section_metrics": "Quy mô đầu ra & Báo cáo minh hoạ",
+    "demo_section_roadmap": "Quy trình triển khai & Bàn giao",
+    "demo_deliverables": "Hạng mục có trong gói"
   }
 }

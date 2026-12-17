@@ -2,6 +2,7 @@ import postsRaw from '~~/server/data/posts.json';
 
 export interface VinaPostRaw {
   id: number;
+  slug?: string;
   title: string;
   location: string;
   province?: string;
@@ -11,6 +12,9 @@ export interface VinaPostRaw {
   images?: string[];
   author: string;
   desc: string;
+  credit?: string;
+  source_url?: string;
+  license?: string;
 }
 
 export interface VinaPost {
@@ -29,6 +33,9 @@ export interface VinaPost {
   images?: string[];
   imageEffect?: string;
   userId?: string | null;
+  credit?: string | null;
+  sourceUrl?: string | null;
+  license?: string | null;
   galleryImages: { nodes: Array<{ sourceUrl: string }> };
   author: string;
   desc: string;
@@ -39,8 +46,13 @@ export interface VinaPost {
 
 const CATEGORY_LABELS: Record<string, string> = {
   'for-you': 'Khám phá',
-  'van-hoa': 'Bản tin văn hoá',
+  'am-thuc': 'Ẩm thực',
   'su-kien': 'Sự kiện nổi bật',
+  'lang-nghe': 'Làng nghề',
+  'di-san': 'Di sản',
+  'con-nguoi': 'Con người',
+  'trai-nghiem': 'Trải nghiệm',
+  'le-hoi': 'Lễ hội',
 };
 
 function toSlug(input: string): string {
@@ -62,7 +74,7 @@ const allPosts: VinaPost[] = (postsRaw as VinaPostRaw[]).map((item) => {
   const imgUrl = normalizeImageUrl(item.image);
   const imgs = Array.isArray(item.images) && item.images.length > 0 ? item.images.map(normalizeImageUrl) : [imgUrl];
   const categoryLabel = CATEGORY_LABELS[item.category] || 'Khám phá';
-  const slug = toSlug(item.title);
+  const slug = item.slug || toSlug(item.title);
   return {
     databaseId: item.id,
     id: item.id,
@@ -79,6 +91,9 @@ const allPosts: VinaPost[] = (postsRaw as VinaPostRaw[]).map((item) => {
     images: imgs,
     imageEffect: 'none',
     userId: null,
+    credit: item.credit || null,
+    sourceUrl: item.source_url || null,
+    license: item.license || null,
     galleryImages: { nodes: imgs.map((sourceUrl) => ({ sourceUrl })) },
     author: item.author,
     desc: item.desc,
@@ -156,18 +171,18 @@ export function getVinaPostBySlugOrId(slug?: string, sku?: string): VinaPost | n
 
 export function getVinaCategories() {
   const topics = [
-    { id: 'cat-van-hoa', name: 'Bản tin văn hoá', slug: 'van-hoa', image: { sourceUrl: '/images/provinces/hue-01.jpg' } },
-    { id: 'cat-su-kien', name: 'Sự kiện nổi bật', slug: 'su-kien', image: { sourceUrl: '/images/provinces/da-nang-01.jpg' } },
-    { id: 'cat-for-you', name: 'Khám phá', slug: 'for-you', image: { sourceUrl: '/images/provinces/tuyen-quang-02.jpg' } },
+    { id: 'cat-am-thuc', name: 'Ẩm thực', slug: 'am-thuc', image: { sourceUrl: '/images/cuisine/dong-bang-song-hong-01.jpg' } },
+    { id: 'cat-su-kien', name: 'Sự kiện nổi bật', slug: 'le-hoi', image: { sourceUrl: '/images/atlas/da-nang-04.jpg' } },
+    { id: 'cat-for-you', name: 'Khám phá', slug: 'for-you', image: { sourceUrl: '/images/atlas/tuyen-quang-01.jpg' } },
   ];
 
   const regionImages: Record<string, string> = {
-    'Trung du & Miền núi Bắc Bộ': '/images/provinces/lao-cai-01.jpg',
-    'Đồng bằng sông Hồng': '/images/provinces/ha-noi-01.jpg',
-    'Bắc Trung Bộ': '/images/provinces/quang-tri-01.jpg',
-    'Nam Trung Bộ': '/images/provinces/da-nang-02.jpg',
-    'Tây Nguyên': '/images/provinces/lam-dong-01.jpg',
-    'Đồng bằng sông Cửu Long': '/images/provinces/can-tho-01.jpg',
+    'Trung du & Miền núi Bắc Bộ': '/images/atlas/lao-cai-01.jpg',
+    'Đồng bằng sông Hồng': '/images/atlas/ha-noi-01.jpg',
+    'Bắc Trung Bộ': '/images/atlas/quang-tri-01.jpg',
+    'Nam Trung Bộ': '/images/atlas/da-nang-01.jpg',
+    'Tây Nguyên': '/images/atlas/lam-dong-01.jpg',
+    'Đồng bằng sông Cửu Long': '/images/atlas/can-tho-01.jpg',
   };
 
   const regions = Object.entries(regionImages).map(([name, sourceUrl], idx) => ({

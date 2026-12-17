@@ -28,7 +28,18 @@ export const useWishlist = () => {
   const isLoaded = useState<boolean>('wishlist_loaded', () => false);
   const loadedForUser = useState<string | null>('wishlist_user', () => null);
 
-  const userId = computed(() => user.value?.sub || session.value?.user?.id || null);
+  const userId = computed(() => (user.value as any)?.id || (user.value as any)?.sub || session.value?.user?.id || null);
+
+  const categoryLabels: Record<string, string> = {
+    'for-you': 'Khám phá',
+    'am-thuc': 'Ẩm thực',
+    'su-kien': 'Sự kiện nổi bật',
+    'lang-nghe': 'Làng nghề',
+    'di-san': 'Di sản',
+    'con-nguoi': 'Con người',
+    'trai-nghiem': 'Trải nghiệm',
+    'le-hoi': 'Lễ hội',
+  };
 
   const loadWishlist = async (force = false) => {
     if (!userId.value) {
@@ -49,39 +60,32 @@ export const useWishlist = () => {
       .order('created_at', { ascending: false });
 
     if (error) {
+      isLoaded.value = true;
       return;
     }
-
-    const categoryLabels: Record<string, string> = {
-      'for-you': 'Khám phá',
-      'van-hoa': 'Văn hóa',
-      'su-kien': 'Sự kiện nổi bật',
-      'lang-nghe': 'Làng nghề',
-      'di-san': 'Di sản',
-      'con-nguoi': 'Con người',
-      'trai-nghiem': 'Trải nghiệm',
-      'le-hoi': 'Lễ hội',
-    };
 
     wishlist.value = (data || [])
       .map((row: any) => row.posts)
       .filter(Boolean)
-      .map((p: any) => ({
-        databaseId: p.id,
-        id: p.id,
-        slug: p.slug,
-        sku: `VL${p.id}`,
-        name: p.title,
-        title: p.title,
-        location: p.location,
-        region: p.region,
-        category: p.category,
-        categoryLabel: categoryLabels[p.category] || 'Khám phá',
-        image: { sourceUrl: p.image_url },
-        author: p.author_name,
-        desc: p.description,
-        allPaStyle: { nodes: [{ name: `${p.location} · ${p.region}` }] },
-      }));
+      .map((p: any) => {
+        const imgs = Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.image_url];
+        return {
+          databaseId: p.id,
+          id: p.id,
+          slug: p.slug,
+          sku: `VL${p.id}`,
+          name: p.title,
+          title: p.title,
+          location: p.location,
+          region: p.region,
+          category: p.category,
+          categoryLabel: categoryLabels[p.category] || 'Khám phá',
+          image: { sourceUrl: imgs[0] || p.image_url },
+          author: p.author_name,
+          desc: p.description,
+          allPaStyle: { nodes: [{ name: `${p.location} · ${p.region}` }] },
+        };
+      });
 
     loadedForUser.value = userId.value;
     isLoaded.value = true;
@@ -94,39 +98,47 @@ export const useWishlist = () => {
       return false;
     }
 
-    const exists = wishlist.value.some((existing) => existing.databaseId === item.databaseId);
+    const exists = wishlist.value.some(
+      (existing) => existing.databaseId === item.databaseId || (existing.slug && existing.slug === item.slug)
+    );
     const previous = [...wishlist.value];
 
     if (exists) {
-      wishlist.value = wishlist.value.filter((existing) => existing.databaseId !== item.databaseId);
-      const { error } = await supabase
-        .from('saved_pins')
-        .delete()
-        .eq('user_id', userId.value)
-        .eq('post_id', item.databaseId);
-
-      if (error) {
-        wishlist.value = previous;
-        push.error('Không thể bỏ lưu địa điểm lúc này.');
-        return false;
-      }
-      push.success(`Đã bỏ lưu "${item.location}"`);
+      wishlist.value = wishlist.value.filter(
+        (existing) => existing.databaseId !== item.databaseId && existing.slug !== item.slug
+      );
     } else {
       wishlist.value = [item, ...wishlist.value];
-      const { error } = await supabase.from('saved_pins').insert({
-        user_id: userId.value,
-        post_id: item.databaseId,
-      });
-
-      if (error) {
-        wishlist.value = previous;
-        push.error('Không thể lưu địa điểm lúc này.');
-        return false;
-      }
-      push.success(`Đã lưu "${item.location}" vào tài khoản`);
     }
 
-    return true;
+    try {
+      const res: any = await $fetch('/api/saved-posts/toggle', {
+        method: 'POST',
+        body: {
+          postId: item.databaseId,
+          slug: item.slug,
+          imageUrl: item.image?.sourceUrl,
+          title: item.title || item.name,
+          action: exists ? 'unsave' : 'save',
+        },
+      });
+
+      if (res?.saved && res?.postId && res.postId !== item.databaseId) {
+        // Đồng bộ lại từ DB nếu postId thật trên Postgres khác với ID tạm
+        await loadWishlist(true);
+      }
+      push.success(
+        exists
+          ? `Đã bỏ lưu "${item.location || item.name}"`
+          : `Đã lưu "${item.location || item.name}" vào tài khoản`
+      );
+      return true;
+    } catch (err: any) {
+      wishlist.value = previous;
+      const msg = err?.data?.statusMessage || err?.statusMessage || err?.message || 'Không thể lưu địa điểm lúc này.';
+      push.error(msg);
+      return false;
+    }
   };
 
   const removeFromList = async (databaseId: number) => {

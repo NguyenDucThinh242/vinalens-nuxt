@@ -13,7 +13,9 @@
     "home": "Home",
     "categories": "Regions & Topics",
     "favorites": "Saved",
-    "lens": "Lens Map"
+    "lens": "Lens Map",
+    "coming_soon": "Coming Soon",
+    "manage_posts": "Manage Posts"
   },
   "footer": {
     "developed_by_author": "Crafted for {author}",
@@ -40,6 +42,14 @@
     "region_az": "By Region",
     "random": "Random Shuffle"
   },
+  "tabs": {
+    "craft": "Craft Villages",
+    "cuisine": "Cuisine",
+    "heritage": "Heritage",
+    "people": "People",
+    "experience": "Experiences",
+    "festival": "Festivals"
+  },
   "post": {
     "region": "Region",
     "location": "Location",
@@ -49,7 +59,10 @@
     "save": "Save place",
     "saved": "Saved",
     "similar": "Similar destinations & experiences",
-    "open_lens": "Explore on Lens Map"
+    "open_lens": "Explore on Lens Map",
+    "credit_label": "Photo Credit",
+    "license_label": "License",
+    "source_label": "View original source"
   },
   "favorites": {
     "nothing_to_show_yet": "Nothing saved... yet!",
@@ -58,5 +71,102 @@
   "lens": {
     "title": "Explore 6 Regions of Vietnam",
     "subtitle": "Click a region on the interactive map or list to filter cultural and travel highlights."
+  },
+  "atlas": {
+    "source_badge": "Dedicated 34-Province Exhibition Gallery (Independent from FOR YOU)",
+    "from_for_you": "34-Province Atlas",
+    "no_photos": "No photos for this province yet",
+    "no_photos_hint": "Curated scenic photos for this province are being updated.",
+    "spot_badge": "Photo #{num}",
+    "landmarks_heading": "Featured Landmarks in {province}"
+  },
+  "coming_soon": {
+    "badge": "For Travelers",
+    "title": "Coming Soon",
+    "desc": "Dedicated companion features for Traveler accounts are currently in progress and will launch in an upcoming release."
+  },
+  "manage_posts": {
+    "title": "Manage Posts",
+    "subtitle": "View, edit, hide/show, or delete posts published by your Business account.",
+    "create_new": "Publish New Post",
+    "empty_title": "You haven't published any posts yet",
+    "empty_desc": "Share your brand stories and local visual highlights on VINALENS.",
+    "status_visible": "Visible",
+    "status_hidden": "Hidden",
+    "edit": "Edit",
+    "hide": "Hide",
+    "show": "Show",
+    "delete": "Delete",
+    "shown_toast": "Post is now visible on FOR YOU.",
+    "hidden_toast": "Post has been hidden from FOR YOU.",
+    "deleted_toast": "Post deleted!",
+    "restricted_badge": "Role Restricted",
+    "restricted_title": "Post management is only available for Business accounts",
+    "restricted_desc": "Traveler accounts can explore, save places, and comment on stories."
+  },
+  "business": {
+    "directory_badge": "Verified Partner Profiles",
+    "directory_title": "VINALENS Partner Businesses",
+    "directory_desc": "Official showcases for verified resorts, craft villages, local tour operators, and specialty brands across Vietnam.",
+    "create_profile_cta": "Create Business Profile",
+    "learn_b2b_cta": "View B2B Packages",
+    "my_profiles": "Your Business Profiles",
+    "status_approved": "Approved",
+    "status_pending": "Pending Review",
+    "count_unit": "businesses",
+    "empty_title": "Chưa có doanh nghiệp hợp tác",
+    "empty_desc": "No approved partner businesses yet. Businesses can submit an onboarding profile or be added via SQL script.",
+    "view_profile": "View Business Profile",
+    "not_found": "Business profile not found",
+    "onboarding_title": "Business Onboarding",
+    "onboarding_desc": "Submit your Traveloka-style partner profile (starts in pending status until approved).",
+    "only_business_onboarding": "Only Business accounts can submit a partner profile.",
+    "onboarding_success": "Business profile submitted with pending status!",
+    "submit_onboarding": "Submit for Approval",
+    "field_name": "Business Name",
+    "field_sector": "Sector",
+    "field_province": "Province / City",
+    "field_address": "Address",
+    "field_intro": "About the Business",
+    "field_nearby": "Location & Nearby Area",
+    "field_amenities": "Key Amenities",
+    "first_offering_optional": "First Service / Room / Tour (optional)",
+    "edit_profile": "Customize Profile",
+    "close_editor": "Close Editor",
+    "publish_from_profile": "Publish Post Now",
+    "save_changes": "Save Profile Changes",
+    "saved_toast": "Business profile updated!",
+    "no_gallery_yet": "No gallery photos uploaded yet.",
+    "rating_label": "Overall Rating",
+    "review_count_unit": "reviews",
+    "section_intro": "About the Business",
+    "no_description": "No description added yet.",
+    "section_offerings": "Services & Pricing",
+    "no_offerings": "No services or pricing listed yet.",
+    "section_location": "Location & Surroundings",
+    "section_amenities": "Key Amenities",
+    "no_amenities": "No amenities listed yet.",
+    "section_posts": "Business Posts",
+    "section_reviews": "Guest Reviews",
+    "your_rating": "Your Rating",
+    "review_placeholder": "Share your experience with this partner...",
+    "submit_review": "Post Review",
+    "review_sent": "Review submitted!",
+    "no_reviews": "No guest reviews yet.",
+    "local_heading": "Partner Businesses in {province}"
+  },
+  "b2b": {
+    "view_demo": "View demo",
+    "demo_badge": "Illustrative Example",
+    "demo_notice": "This is an illustrative preview showing deliverables included in this B2B package — it is NOT a real partner and is NOT stored in the businesses table.",
+    "demo_not_found": "Package demo not found",
+    "back_to_packages": "Back to 5 B2B Packages",
+    "register_package": "Register / Book this package",
+    "demo_section_profile": "Sample Brand Profile & Story Direction",
+    "demo_section_media": "Sample Video & Visual Deliverables",
+    "demo_section_story": "Story Page & Content Roadmap Preview",
+    "demo_section_metrics": "Deliverable Scope & Sample Report",
+    "demo_section_roadmap": "Execution & Delivery Roadmap",
+    "demo_deliverables": "Included in this package"
   }
 }

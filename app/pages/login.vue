@@ -11,9 +11,9 @@ const session = useSupabaseSession();
 const redirectInfo = useSupabaseCookieRedirect();
 const localePath = useLocalePath();
 
+const { refreshRoleAndAdmin } = useAccountRole();
 const mode = ref<'login' | 'register' | 'magic'>('login');
-const accountRole = ref<VinaAccountRole>('tourist');
-const rolePickedExplicitly = ref(false);
+const accountRole = ref<VinaAccountRole>('traveler');
 const email = ref('');
 const password = ref('');
 const displayName = ref('');
@@ -23,7 +23,6 @@ const infoMsg = ref('');
 
 const selectRole = (role: VinaAccountRole) => {
   accountRole.value = role;
-  rolePickedExplicitly.value = true;
 };
 
 const finishRedirect = () => {
@@ -46,22 +45,14 @@ const handleSubmit = async () => {
 
   try {
     if (mode.value === 'login') {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email: email.value.trim(),
         password: password.value,
       });
       if (error) throw error;
 
-      const existingRole = data.user?.user_metadata?.account_type;
-      if (rolePickedExplicitly.value || !existingRole) {
-        await supabase.auth.updateUser({
-          data: { account_type: accountRole.value },
-        });
-      }
-
-      push.success(
-        `Đăng nhập thành công (${(rolePickedExplicitly.value ? accountRole.value : existingRole || accountRole.value) === 'business' ? 'Doanh nghiệp' : 'Khách du lịch'})!`
-      );
+      await refreshRoleAndAdmin(true);
+      push.success('Đăng nhập thành công!');
       await finishRedirect();
     } else if (mode.value === 'register') {
       const { data, error } = await supabase.auth.signUp({
@@ -78,6 +69,17 @@ const handleSubmit = async () => {
       if (error) throw error;
 
       if (data.session) {
+        if (data.user?.id) {
+          await supabase.from('profiles').upsert(
+            {
+              id: data.user.id,
+              display_name: displayName.value.trim() || email.value.split('@')[0],
+              role: accountRole.value,
+            },
+            { onConflict: 'id', ignoreDuplicates: true }
+          );
+        }
+        await refreshRoleAndAdmin(true);
         push.success(`Tạo tài khoản ${accountRole.value === 'business' ? 'Doanh nghiệp' : 'Khách du lịch'} thành công!`);
         await finishRedirect();
       } else {
@@ -88,9 +90,6 @@ const handleSubmit = async () => {
         email: email.value.trim(),
         options: {
           emailRedirectTo: `${window.location.origin}/confirm`,
-          data: {
-            account_type: accountRole.value,
-          },
         },
       });
       if (error) throw error;
@@ -117,25 +116,27 @@ const handleSubmit = async () => {
         </p>
       </div>
 
-      <!-- Chọn loại tài khoản: Khách du lịch vs Doanh nghiệp -->
-      <div class="mb-5 space-y-2">
-        <div class="text-xs font-bold text-neutral-700 dark:text-neutral-300">Bạn đăng nhập / đăng ký với vai trò:</div>
+      <!-- Chọn loại tài khoản CHỈ khi đăng ký (không thể tự đổi sau khi tạo) -->
+      <div v-if="mode === 'register'" class="mb-5 space-y-2">
+        <div class="text-xs font-bold text-neutral-700 dark:text-neutral-300">
+          Chọn vai trò tài khoản (cố định sau khi đăng ký):
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            @click="selectRole('tourist')"
+            @click="selectRole('traveler')"
             :class="[
               'text-left p-3 rounded-2xl border transition active:scale-[0.99]',
-              accountRole === 'tourist'
+              accountRole === 'traveler'
                 ? 'border-[#54713d] bg-[#54713d]/10 dark:bg-[#54713d]/25 ring-2 ring-[#54713d]/25'
                 : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300 dark:hover:border-neutral-600',
             ]">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-extrabold text-neutral-900 dark:text-white">Khách du lịch</span>
-              <span v-if="accountRole === 'tourist'" class="w-2 h-2 rounded-full bg-[#54713d] dark:bg-[#fbe454]"></span>
+              <span v-if="accountRole === 'traveler'" class="w-2 h-2 rounded-full bg-[#54713d] dark:bg-[#fbe454]"></span>
             </div>
             <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
-              Xem ảnh, lưu &amp; bình luận (không đăng content)
+              Xem ảnh, lưu bài &amp; bình luận (không đăng bài)
             </p>
           </button>
 
@@ -153,7 +154,7 @@ const handleSubmit = async () => {
               <span v-if="accountRole === 'business'" class="w-2 h-2 rounded-full bg-[#54713d] dark:bg-[#fbe454]"></span>
             </div>
             <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
-              SME / Brand được đăng bài &amp; hợp tác B2B
+              Đăng bài, quản lý hồ sơ &amp; dịch vụ B2B
             </p>
           </button>
         </div>

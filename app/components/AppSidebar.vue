@@ -4,6 +4,7 @@ const localePath = useLocalePath();
 const route = useRoute();
 const colorMode = useColorMode();
 const { wishlist } = useWishlist();
+const { isBusiness, isTraveler } = useAccountRole();
 
 const isDark = computed(() => colorMode.value === 'dark');
 const toggleDark = () => {
@@ -39,12 +40,12 @@ const isActive = (path: string) => {
       </NuxtLink>
 
       <NuxtLink
-        :to="localePath('/brands')"
+        :to="localePath('/business')"
         aria-label="Điểm đến du lịch và Doanh nghiệp"
-        title="Điểm đến & Doanh nghiệp đối tác"
+        title="Doanh nghiệp hợp tác"
         :class="[
           'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
-          isActive('/brands')
+          isActive('/business') || isActive('/brands')
             ? 'bg-white text-[#54713d] shadow-sm'
             : 'text-white/90 hover:bg-white/15 hover:text-white',
         ]">
@@ -91,6 +92,7 @@ const isActive = (path: string) => {
       </NuxtLink>
 
       <NuxtLink
+        v-if="isBusiness"
         :to="localePath('/b2b')"
         aria-label="Dịch vụ B2B và About Us"
         title="Cửa hàng Dịch vụ B2B & Về VINALENS"
@@ -104,6 +106,22 @@ const isActive = (path: string) => {
           <rect x="2" y="7" width="20" height="14" rx="2" />
           <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
           <path d="M2 12h20" />
+        </svg>
+      </NuxtLink>
+
+      <NuxtLink
+        v-else-if="isTraveler"
+        :to="localePath('/coming-soon')"
+        :aria-label="$t('nav.coming_soon')"
+        :title="$t('nav.coming_soon')"
+        :class="[
+          'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+          isActive('/coming-soon')
+            ? 'bg-[#fbe454] text-[#1c2b12] shadow-sm'
+            : 'text-[#fbe454] hover:bg-white/15 hover:text-white',
+        ]">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
         </svg>
       </NuxtLink>
     </div>

@@ -3,6 +3,11 @@
 
 -- 1. Đảm bảo quyền đọc/ghi bảng posts & saved_pins và tắt trigger guard_category nếu còn tồn tại
 drop trigger if exists guard_category on public.posts;
+alter table public.posts drop constraint if exists posts_category_check;
+update public.posts set category = 'di-san' where category = 'van-hoa';
+alter table public.posts add constraint posts_category_check check (
+  category = any (array['for-you'::text, 'lang-nghe'::text, 'am-thuc'::text, 'di-san'::text, 'con-nguoi'::text, 'trai-nghiem'::text, 'le-hoi'::text, 'su-kien'::text])
+);
 alter table public.posts add column if not exists is_published boolean not null default true;
 alter table public.posts add column if not exists credit text;
 alter table public.posts add column if not exists source_url text;

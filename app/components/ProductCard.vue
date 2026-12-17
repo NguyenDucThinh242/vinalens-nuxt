@@ -191,6 +191,12 @@ const copyLink = async (e: Event, product: any) => {
         Xem chi tiết
       </NuxtLink>
       <NuxtLink
+        :to="localePath(product.businessSlug ? `/business/${product.businessSlug}` : '/business')"
+        @click="openMenuId = null"
+        class="block px-3 py-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 text-[#54713d] dark:text-[#fbe454]">
+        {{ $t('business.view_profile') }} →
+      </NuxtLink>
+      <NuxtLink
         v-if="currentUserId && product.userId === currentUserId"
         :to="localePath(`/create?edit=${product.databaseId}`)"
         @click="openMenuId = null"

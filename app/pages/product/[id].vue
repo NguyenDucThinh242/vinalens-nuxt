@@ -215,15 +215,22 @@ const goBack = () => {
                     <div class="text-[11px] text-[#54713d] dark:text-[#fbe454] font-semibold">{{ $t('business.view_profile') }}</div>
                   </div>
                 </NuxtLink>
-                <div v-else class="flex items-center gap-2.5">
-                  <span class="w-9 h-9 rounded-full bg-[#53713a] text-white font-bold text-sm flex items-center justify-center">
+                <NuxtLink
+                  v-else
+                  :to="localePath('/business')"
+                  class="flex items-center gap-2.5 group">
+                  <span class="w-9 h-9 rounded-full bg-[#53713a] text-[#fbe454] font-bold text-sm flex items-center justify-center group-hover:scale-105 transition-transform">
                     {{ (product.author || 'V').slice(0, 1).toUpperCase() }}
                   </span>
                   <div>
-                    <div class="text-sm font-bold text-neutral-900 dark:text-white">{{ product.author }}</div>
-                    <div class="text-[11px] text-neutral-500 dark:text-neutral-400">Ghim du lịch Việt Nam</div>
+                    <div class="text-sm font-bold text-neutral-900 dark:text-white group-hover:text-[#54713d] dark:group-hover:text-[#fbe454] transition">
+                      {{ product.author }} →
+                    </div>
+                    <div class="text-[11px] text-[#54713d] dark:text-[#fbe454] font-semibold">
+                      {{ $t('business.directory_badge') }}
+                    </div>
                   </div>
-                </div>
+                </NuxtLink>
 
                 <div class="flex flex-wrap items-center gap-1.5">
                   <NuxtLink

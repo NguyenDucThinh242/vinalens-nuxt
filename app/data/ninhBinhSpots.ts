@@ -18,9 +18,6 @@ export interface NinhBinhHeritageSpot {
   photos: NinhBinhPhoto[];
 }
 
-const wikiUrl = (file: string, width = 900) =>
-  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`;
-
 const wikiCreditUrl = (file: string) =>
   `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, '_'))}`;
 
@@ -41,7 +38,7 @@ export const NINH_BINH_HERITAGE_SPOTS: NinhBinhHeritageSpot[] = [
         credit: 'VINALENS Curated Atlas',
       },
       {
-        url: wikiUrl('Vietnam, Ninh Binh, Trang An Limestone Peaks.jpg'),
+        url: '/images/ninh-binh-heritage/trang-an-limestone-peaks.jpg',
         caption: 'Quần thể núi đá vôi Tràng An nhìn từ trên cao',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Vietnam, Ninh Binh, Trang An Limestone Peaks.jpg'),
@@ -69,13 +66,13 @@ export const NINH_BINH_HERITAGE_SPOTS: NinhBinhHeritageSpot[] = [
         credit: 'VINALENS Curated Atlas',
       },
       {
-        url: wikiUrl('Tam Coc, Ninh Binh ,Vietnam.jpg'),
+        url: '/images/ninh-binh-heritage/tam-coc-mua-vang.jpg',
         caption: 'Mùa vàng Tam Cốc nhìn từ sườn núi đá',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Tam Coc, Ninh Binh ,Vietnam.jpg'),
       },
       {
-        url: wikiUrl('Tam Coc.jpg'),
+        url: '/images/ninh-binh-heritage/tam-coc-ben-thuyen.jpg',
         caption: 'Thuyền nan cập bến sông Ngô Đồng sáng sớm',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Tam Coc.jpg'),
@@ -93,13 +90,13 @@ export const NINH_BINH_HERITAGE_SPOTS: NinhBinhHeritageSpot[] = [
     highlights: ['Hành lang La Hán bằng đá xanh', 'Bảo tháp Xá Lợi 13 tầng', 'Chùa Bái Đính cổ trên đỉnh núi'],
     photos: [
       {
-        url: wikiUrl('Part of BaiDinh Pagoda - panoramio.jpg'),
+        url: '/images/ninh-binh-heritage/chua-bai-dinh-mai-cong.jpg',
         caption: 'Kiến trúc mái cong truyền thống trong quần thể Bái Đính',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Part of BaiDinh Pagoda - panoramio.jpg'),
       },
       {
-        url: wikiUrl('Chua Bai Dinh X8.JPG'),
+        url: '/images/ninh-binh-heritage/chua-bai-dinh-dien-tam-the.jpg',
         caption: 'Toàn cảnh điện Tam Thế và sân chùa Bái Đính',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Chua Bai Dinh X8.JPG'),
@@ -122,13 +119,13 @@ export const NINH_BINH_HERITAGE_SPOTS: NinhBinhHeritageSpot[] = [
     highlights: ['Đền Vua Đinh & Đền Vua Lê', 'Núi Mã Yên lịch sử', 'Chùa Nhất Trụ cổ'],
     photos: [
       {
-        url: wikiUrl('Temple commémoratif au roi Dinh Tien Hoang (Hoa Lu).jpg'),
+        url: '/images/ninh-binh-heritage/co-do-hoa-lu-cong-tam-quan.jpg',
         caption: 'Cổng tam quan Đền Vua Đinh Tiên Hoàng tại Cố đô Hoa Lư',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Temple commémoratif au roi Dinh Tien Hoang (Hoa Lu).jpg'),
       },
       {
-        url: wikiUrl('Hoa Lu (2).jpg'),
+        url: '/images/ninh-binh-heritage/co-do-hoa-lu-san-den.jpg',
         caption: 'Không gian sân đền rợp bóng cây cổ thụ tại Hoa Lư',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Hoa Lu (2).jpg'),
@@ -151,13 +148,13 @@ export const NINH_BINH_HERITAGE_SPOTS: NinhBinhHeritageSpot[] = [
     highlights: ['Soi bóng núi Mèo Cào', 'Bảo tồn voọc mông trắng quý hiếm', 'Chèo thuyền nan tĩnh lặng'],
     photos: [
       {
-        url: wikiUrl('Van Long Nature Reserve.jpg'),
+        url: '/images/ninh-binh-heritage/dam-van-long-soi-bong.jpg',
         caption: 'Mặt nước phẳng lặng soi bóng núi đá vôi tại Đầm Vân Long',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Van Long Nature Reserve.jpg'),
       },
       {
-        url: wikiUrl('Van long NB.jpg'),
+        url: '/images/ninh-binh-heritage/dam-van-long-hoang-hon.jpg',
         caption: 'Hoàng hôn vàng trên đầm ngập nước Vân Long',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Van long NB.jpg'),
@@ -180,13 +177,13 @@ export const NINH_BINH_HERITAGE_SPOTS: NinhBinhHeritageSpot[] = [
     highlights: ['Cây Chò Chỉ nghìn năm tuổi', 'Trung tâm Cứu hộ Linh trưởng', 'Động Người Xưa tiền sử'],
     photos: [
       {
-        url: wikiUrl('Forest in Cuc Phuong National Park (15706323528).jpg'),
+        url: '/images/ninh-binh-heritage/cuc-phuong-rung-nguyen-sinh.jpg',
         caption: 'Thảm thực vật rừng nguyên sinh xanh thẳm tại Cúc Phương',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Forest in Cuc Phuong National Park (15706323528).jpg'),
       },
       {
-        url: wikiUrl('Parque Nacional de Cuc Phuong (5182009321).jpg'),
+        url: '/images/ninh-binh-heritage/cuc-phuong-loi-mon.jpg',
         caption: 'Lối mòn xuyên tán rừng cổ thụ Nho Quan',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Parque Nacional de Cuc Phuong (5182009321).jpg'),
@@ -209,13 +206,13 @@ export const NINH_BINH_HERITAGE_SPOTS: NinhBinhHeritageSpot[] = [
     highlights: ['Phương Đình bằng đá nguyên khối', 'Nhà thờ Lớn cột gỗ lim khổng lồ', 'Nhà nguyện Trái Tim Đá'],
     photos: [
       {
-        url: wikiUrl('Phat Diem Stone Cathedral.jpg'),
+        url: '/images/ninh-binh-heritage/nha-tho-da-phat-diem-phuong-dinh.jpg',
         caption: 'Phương Đình và thánh đường đá Phát Diệm soi bóng hồ nước',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Phat Diem Stone Cathedral.jpg'),
       },
       {
-        url: wikiUrl('Nhà thờ Phát Diệm, Ninh Bình.JPG'),
+        url: '/images/ninh-binh-heritage/nha-tho-da-phat-diem-cham-khac.jpg',
         caption: 'Chi tiết chạm khắc đá tinh xảo tại Kim Sơn',
         credit: 'Wikimedia Commons',
         sourceUrl: wikiCreditUrl('Nhà thờ Phát Diệm, Ninh Bình.JPG'),

@@ -244,7 +244,8 @@ const collectionSpots = computed(() => {
             :active-region="selectedRegionIndex"
             :active-theme="activeTheme"
             :highlighted-slugs="highlightedSlugs"
-            :province-photos-map="provincePhotosMap" />
+            :province-photos-map="provincePhotosMap"
+            @open-ninh-binh-3d="open3DInLens" />
 
           <!-- Bộ lọc vùng & Tìm nhanh tỉnh -->
           <div class="space-y-2.5">

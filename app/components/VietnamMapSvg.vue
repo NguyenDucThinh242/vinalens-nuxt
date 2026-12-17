@@ -11,6 +11,7 @@ const props = defineProps<{
 
 defineEmits<{
   (e: 'update:modelValue', value: string): void;
+  (e: 'open-ninh-binh-3d'): void;
 }>();
 
 const hoveredName = ref('');
@@ -678,6 +679,47 @@ watch(
           <circle :cx="activeCoord.x" :cy="activeCoord.y" r="7.5" fill="#e15145" stroke="#ffffff" stroke-width="2" />
         </g>
       </g>
+
+      <!-- Notice + Mũi tên hiệu ứng chỉ vào Ninh Bình để bấm mở 3D Ninh Bình -->
+      <g
+        class="nb-callout-group"
+        role="button"
+        tabindex="0"
+        aria-label="Mở bản đồ 3D Ninh Bình"
+        @click.stop="$emit('open-ninh-binh-3d')"
+        @keydown.enter.prevent.stop="$emit('open-ninh-binh-3d')">
+        <circle cx="222" cy="183" r="14" fill="none" stroke="#fbe454" stroke-width="2" class="nb-beacon-ring" />
+        <path
+          d="M 294 198 Q 262 204 236 189"
+          fill="none"
+          stroke="#fbe454"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-dasharray="6 5"
+          class="nb-arrow-dash" />
+        <path
+          d="M 244 185 L 234 188 L 241 196"
+          fill="none"
+          stroke="#fbe454"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+        <g class="nb-callout-pill">
+          <rect
+            x="294"
+            y="176"
+            width="168"
+            height="42"
+            rx="21"
+            fill="#162412"
+            stroke="#fbe454"
+            stroke-width="2.2" />
+          <circle cx="315" cy="197" r="6" fill="#fbe454" />
+          <text x="328" y="202" fill="#fbe454" font-size="15.5" font-weight="800" letter-spacing="0.01em">
+            Ninh Bình 3D →
+          </text>
+        </g>
+      </g>
     </svg>
     </div>
 
@@ -748,5 +790,42 @@ watch(
 @keyframes mapPulse {
   0% { transform: scale(0.85); opacity: 0.9; }
   100% { transform: scale(1.75); opacity: 0; }
+}
+.nb-callout-group {
+  cursor: pointer;
+  outline: none;
+}
+.nb-callout-pill {
+  transition: transform 0.2s ease, filter 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nbFloat 2.8s ease-in-out infinite;
+}
+.nb-callout-group:hover .nb-callout-pill {
+  filter: drop-shadow(0 0 10px rgba(251, 228, 84, 0.55));
+}
+.nb-callout-group:hover .nb-callout-pill rect {
+  fill: #fbe454;
+}
+.nb-callout-group:hover .nb-callout-pill text {
+  fill: #162412;
+}
+.nb-callout-group:hover .nb-callout-pill circle {
+  fill: #162412;
+}
+.nb-arrow-dash {
+  animation: nbDashMove 1.4s linear infinite;
+}
+.nb-beacon-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapPulse 2s ease-out infinite;
+}
+@keyframes nbDashMove {
+  to { stroke-dashoffset: -22; }
+}
+@keyframes nbFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
 }
 </style>

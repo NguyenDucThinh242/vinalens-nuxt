@@ -348,8 +348,52 @@ const collectionSpots = computed(() => {
               </span>
             </div>
 
-            <!-- Dải thumbnail tối đa 4 ảnh tuyển chọn riêng cho 34 tỉnh -->
+            <!-- Dải thumbnail & Doanh nghiệp hợp tác (chỉ hiện SME khi tỉnh có doanh nghiệp thật) -->
             <div class="p-4 sm:p-5 space-y-4">
+              <!-- Khối Doanh nghiệp hợp tác nổi bật lên trên khi tỉnh có SMEs -->
+              <div
+                v-if="matchingBrands.length > 0"
+                class="rounded-2xl border border-[#54713d]/35 dark:border-[#fbe454]/35 bg-[#f7f6f1] dark:bg-[#1f261b]/85 p-4 space-y-3 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#fbe454]">
+                    ✨ {{ $t('business.local_heading', { province: currentProvince.name }) }} ({{ matchingBrands.length }})
+                  </div>
+                  <NuxtLink
+                    :to="localePath('/business')"
+                    class="text-xs font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
+                    {{ $t('business.directory_title') }} →
+                  </NuxtLink>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <NuxtLink
+                    v-for="brand in matchingBrands"
+                    :key="brand.slug"
+                    :to="localePath(`/business/${brand.slug}`)"
+                    class="group flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-black/[0.07] dark:border-white/10 hover:border-[#54713d] dark:hover:border-[#fbe454] transition">
+                    <img
+                      v-if="brand.cover_url || brand.logo_url"
+                      :src="brand.cover_url || brand.logo_url"
+                      :alt="brand.name"
+                      class="w-14 h-12 rounded-lg object-cover flex-shrink-0 group-hover:scale-105 transition-transform duration-300" />
+                    <div v-else class="w-14 h-12 rounded-lg bg-[#54713d] text-[#fbe454] flex items-center justify-center font-black text-xs flex-shrink-0">
+                      {{ brand.name.slice(0, 2).toUpperCase() }}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-extrabold text-[#54713d] dark:text-[#fbe454] uppercase truncate">
+                        {{ brand.sector }}
+                      </div>
+                      <div class="text-xs font-extrabold text-neutral-900 dark:text-white truncate">
+                        {{ brand.name }}
+                      </div>
+                      <div class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                        {{ brand.address || brand.province }}
+                      </div>
+                    </div>
+                  </NuxtLink>
+                </div>
+              </div>
+
               <div v-if="atlasGallery.length" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <button
                   v-for="(item, idx) in atlasGallery"
@@ -400,55 +444,6 @@ const collectionSpots = computed(() => {
                   <p class="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed">
                     {{ currentMeta.culturalMeaning }}
                   </p>
-                </div>
-              </div>
-
-              <!-- Doanh nghiệp hợp tác tại tỉnh (mặc định empty state nếu chưa có) -->
-              <div class="rounded-2xl border border-dashed border-[#54713d]/40 dark:border-[#fbe454]/35 bg-[#f7f6f1]/70 dark:bg-[#1f261b]/70 p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#fbe454]">
-                      {{ $t('business.local_heading', { province: currentProvince.name }) }}
-                    </div>
-                  </div>
-                  <NuxtLink
-                    :to="localePath('/business')"
-                    class="text-xs font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
-                    {{ $t('business.directory_title') }} →
-                  </NuxtLink>
-                </div>
-
-                <div v-if="matchingBrands.length" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <NuxtLink
-                    v-for="brand in matchingBrands"
-                    :key="brand.slug"
-                    :to="localePath(`/business/${brand.slug}`)"
-                    class="flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-black/[0.07] dark:border-white/10 hover:border-[#54713d] transition">
-                    <img v-if="brand.cover_url || brand.logo_url" :src="brand.cover_url || brand.logo_url" :alt="brand.name" class="w-16 h-12 rounded-lg object-cover flex-shrink-0" />
-                    <div v-else class="w-16 h-12 rounded-lg bg-[#54713d] text-[#fbe454] flex items-center justify-center font-black text-xs flex-shrink-0">
-                      {{ brand.name.slice(0, 2).toUpperCase() }}
-                    </div>
-                    <div class="min-w-0">
-                      <div class="text-[10px] font-extrabold text-[#54713d] dark:text-[#fbe454] uppercase truncate">
-                        {{ brand.sector }}
-                      </div>
-                      <div class="text-xs font-extrabold text-neutral-900 dark:text-white truncate">
-                        {{ brand.name }}
-                      </div>
-                      <div class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
-                        {{ brand.address || brand.province }}
-                      </div>
-                    </div>
-                  </NuxtLink>
-                </div>
-
-                <div v-else class="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600 dark:text-neutral-300">
-                  <span>{{ $t('business.empty_title') }}</span>
-                  <NuxtLink
-                    :to="localePath('/business/onboarding')"
-                    class="font-extrabold text-[#54713d] dark:text-[#fbe454] hover:underline">
-                    + {{ $t('business.create_profile_cta') }} →
-                  </NuxtLink>
                 </div>
               </div>
 

@@ -92,9 +92,9 @@ export default defineEventHandler(async (event) => {
   if (!existing) {
     const { error: insErr } = await client
       .from('saved_pins')
-      .upsert({ user_id: userId, post_id: targetPostId }, { onConflict: 'user_id,post_id' });
+      .insert({ user_id: userId, post_id: targetPostId });
 
-    if (insErr) {
+    if (insErr && insErr.code !== '23505') {
       throw createError({ statusCode: 400, statusMessage: insErr.message || 'Không thể lưu bài viết.' });
     }
   }

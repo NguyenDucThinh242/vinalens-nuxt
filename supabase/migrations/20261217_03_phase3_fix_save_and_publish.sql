@@ -43,7 +43,7 @@ end $$;
 
 create index if not exists idx_saved_pins_user_created on public.saved_pins (user_id, created_at desc);
 
-grant select, insert, delete on table public.saved_pins to authenticated;
+grant select, insert, update, delete on table public.saved_pins to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
 alter table public.saved_pins enable row level security;
@@ -54,6 +54,11 @@ create policy vl_saved_read on public.saved_pins for select to authenticated
 
 drop policy if exists vl_saved_insert on public.saved_pins;
 create policy vl_saved_insert on public.saved_pins for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists vl_saved_update on public.saved_pins;
+create policy vl_saved_update on public.saved_pins for update to authenticated
+  using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
 drop policy if exists vl_saved_delete on public.saved_pins;

@@ -685,16 +685,55 @@ onMounted(() => {
     return { spot, p: new THREE.Vector3(x * S, 0, y * S), el };
   });
 
-  // Partner pins (B2B green #54713d) synced dynamically from partners ref
+  // Partner pins (B2B green #54713d icon badges + 3D mini buildings on terrain)
   const partnerPins: PartnerPin[] = [];
+  const partner3DGroup = new THREE.Group();
+  propsGroup.add(partner3DGroup);
+
+  const getPartnerIconSvg = (sector: string) => {
+    const s = (sector || '').toLowerCase();
+    if (s.includes('đặc sản') || s.includes('coffee') || s.includes('ẩm thực')) {
+      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>';
+  };
+
   const syncPartnerPins = () => {
     partnerPins.forEach((pp) => pp.el.remove());
     partnerPins.length = 0;
+    while (partner3DGroup.children.length) {
+      partner3DGroup.remove(partner3DGroup.children[0]!);
+    }
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xfbf8ee, roughness: 0.85, flatShading: true });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x54713d, roughness: 0.85, flatShading: true });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0xfbe454, roughness: 0.7, flatShading: true });
+
     partners.value.forEach((biz, idx) => {
-      const lon = typeof biz.geo_lng === 'number' ? biz.geo_lng : 105.92 + (idx % 3) * 0.03;
-      const lat = typeof biz.geo_lat === 'number' ? biz.geo_lat : 20.23 + Math.floor(idx / 3) * 0.025;
+      const lon = biz.geo_lng != null ? Number(biz.geo_lng) : 105.92 + (idx % 3) * 0.03;
+      const lat = biz.geo_lat != null ? Number(biz.geo_lat) : 20.23 + Math.floor(idx / 3) * 0.025;
       const [x, y] = GEO(lon, lat);
-      const el = mkEl('nb-pin nb-pin-partner', `<i></i><em>${biz.name}</em>`);
+      const wx = x * S;
+      const wz = y * S;
+
+      // Dựng khối nhà 3D thu nhỏ cho đối tác ngay trên địa hình
+      const bGroup = new THREE.Group();
+      bGroup.position.set(wx, 0, wz);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.14), wallMat);
+      base.position.y = 0.045;
+      base.castShadow = true;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.08, 4), roofMat);
+      roof.position.y = 0.13;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), accentMat);
+      beacon.position.y = 0.21;
+      bGroup.add(base, roof, beacon);
+      partner3DGroup.add(bGroup);
+
+      // Pin dạng Icon tròn gọn đẹp; tên chỉ bung ra khi hover hoặc đang chọn
+      const iconHtml = getPartnerIconSvg(biz.sector || '');
+      const el = mkEl('nb-pin nb-pin-partner', `<span class="nb-pin-ico">${iconHtml}</span><em>${biz.name}</em>`);
       el.addEventListener('click', () => {
         triggerPickPartner?.(idx);
       });
@@ -709,7 +748,7 @@ onMounted(() => {
         address: biz.address || 'Ninh Bình',
         lon,
         lat,
-        p: new THREE.Vector3(x * S, 0, y * S),
+        p: new THREE.Vector3(wx, 0, wz),
         el,
       });
     });
@@ -964,7 +1003,7 @@ onMounted(() => {
     });
 
     partnerPins.forEach((pp, idx) => {
-      pp.p.y = dep + 0.24;
+      pp.p.y = dep + 0.34;
       pp.el.classList.toggle('on', selectedKind.value === 'partner' && selectedIndex.value === idx);
       place(pp.el, pp.p, showPartner);
     });
@@ -1129,8 +1168,8 @@ const goBackHome = () => {
     <aside
       v-if="isDeep"
       :class="[
-        'absolute left-3.5 right-3.5 md:right-auto md:w-[330px] bottom-4 z-20 rounded-2xl bg-white/90 dark:bg-[#161b16]/90 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-2xl transition-all duration-300',
-        cardMinimized ? 'p-3' : 'p-4',
+        'absolute left-3.5 right-3.5 md:right-auto md:w-[330px] bottom-5 z-20 rounded-2xl bg-white/92 dark:bg-[#161b16]/92 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-2xl transition-all duration-300',
+        cardMinimized ? 'p-3' : 'p-3.5',
       ]">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
@@ -1413,13 +1452,38 @@ const goBackHome = () => {
   transform: scale(1.25);
   box-shadow: 0 0 0 7px rgba(241, 217, 58, 0.48);
 }
-:deep(.nb-pin-partner i) {
+:deep(.nb-pin-partner .nb-pin-ico) {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   background: #54713d;
+  color: #fbe454;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 0 4px rgba(84, 113, 61, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(84, 113, 61, 0.32);
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-:deep(.nb-pin-partner i::after) {
-  border: 2px solid rgba(143, 181, 115, 0.8);
+:deep(.nb-pin-partner:hover .nb-pin-ico),
+:deep(.nb-pin-partner.on .nb-pin-ico) {
+  transform: scale(1.18);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(251, 228, 84, 0.45);
+}
+:deep(.nb-pin-partner em) {
+  left: 20px;
+  top: -12px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(3px);
+}
+:deep(.nb-pin-partner:hover em),
+:deep(.nb-pin-partner.on em) {
+  opacity: 1;
+  transform: translateY(0);
 }
 @keyframes nbPulse {
   0% {

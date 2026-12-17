@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
 
     let req = client
       .from('businesses')
-      .select('id, owner_id, name, slug, sector, logo_url, cover_url, province, region, address, status, created_at')
+      .select('id, owner_id, name, slug, sector, logo_url, cover_url, description, province, region, address, geo_lat, geo_lng, status, created_at')
       .order('created_at', { ascending: false });
 
     if (query.mine === '1' && userId) {

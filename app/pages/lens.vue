@@ -41,6 +41,7 @@ const close3DInLens = () => {
 const allAtlas = getAllAtlasProvinces();
 const selectedProvinceSlug = ref('ha-noi');
 const selectedRegionIndex = ref(1);
+const viewScope = ref<'region' | 'province'>('region');
 const activeTheme = ref<AtlasThemeKey>('all');
 const provinceSearch = ref('');
 const activePreviewIndex = ref(0);
@@ -84,8 +85,28 @@ const { data: bizData } = await useFetch<any>('/api/businesses');
 const allBusinesses = computed<any[]>(() => bizData.value?.businesses || []);
 
 const matchingBrands = computed(() => {
+  if (viewScope.value === 'region') {
+    const regionProvNames = new Set(activeRegionObj.value.provinces.map((p) => normalizeProv(p.name)));
+    return allBusinesses.value.filter((b) => regionProvNames.has(normalizeProv(b.province || '')));
+  }
   const cur = normalizeProv(currentProvince.value.name);
   return allBusinesses.value.filter((b) => normalizeProv(b.province || '') === cur);
+});
+
+const activeRegionObj = computed(() => VIETNAM_REGIONS[selectedRegionIndex.value] || VIETNAM_REGIONS[0]!);
+
+const regionGalleryItems = computed(() => {
+  const list = activeRegionObj.value.provinces.map((p) => {
+    const photos = provincePhotosMap.value[p.slug] || [];
+    const first = photos[0];
+    return {
+      province: p,
+      url: first?.url || p.image || `/images/atlas/${p.slug}-01.jpg`,
+      landmark: first?.landmark || p.name,
+      note: first?.note || p.tagline,
+    };
+  });
+  return list.slice(0, 5);
 });
 
 const highlightedProvinces = computed(() => {
@@ -103,6 +124,11 @@ watch(selectedProvinceSlug, (slug) => {
   }
 });
 
+const selectProvince = (slug: string) => {
+  selectedProvinceSlug.value = slug;
+  viewScope.value = 'province';
+};
+
 watch(activeTheme, (theme) => {
   if (theme !== 'all' && !highlightedSlugs.value.includes(selectedProvinceSlug.value) && highlightedProvinces.value[0]) {
     selectedProvinceSlug.value = highlightedProvinces.value[0].province.slug;
@@ -111,6 +137,7 @@ watch(activeTheme, (theme) => {
 
 const selectRegion = (idx: number) => {
   selectedRegionIndex.value = idx;
+  viewScope.value = 'region';
   const reg = VIETNAM_REGIONS[idx];
   if (reg && !reg.provinces.some((p) => p.slug === selectedProvinceSlug.value)) {
     selectedProvinceSlug.value = reg.provinces[0]?.slug || 'ha-noi';
@@ -146,22 +173,22 @@ const collectionSpots = computed(() => {
 <template>
   <div class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] px-3 sm:px-5 lg:px-7 py-4 pb-12">
     <div class="max-w-screen-2xl mx-auto space-y-4">
-      <!-- Thanh lọc theo chủ đề kiểu Ấn Triện Di Sản + Toggle 2D/3D trong Lens -->
+      <!-- Thanh 6 Vùng miền đẩy lên trên cùng + Toggle 2D/3D trong Lens -->
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div v-if="!is3DMode" class="flex flex-wrap items-center gap-1.5">
           <button
-            v-for="t in ATLAS_THEMES"
-            :key="t.key"
+            v-for="reg in VIETNAM_REGIONS"
+            :key="reg.slug"
             type="button"
-            @click="activeTheme = t.key"
+            @click="provinceSearch = ''; selectRegion(reg.index)"
             :class="[
               'px-3.5 py-1.5 rounded-full text-xs font-bold transition active:scale-95',
-              activeTheme === t.key
+              selectedRegionIndex === reg.index
                 ? 'bg-[#54713d] text-white shadow-sm'
                 : 'bg-white dark:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-300 border border-black/[0.08] dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800',
             ]">
-            {{ t.label }}
-            <span v-if="t.key === 'all'" class="opacity-70 ml-1">({{ allAtlas.length }})</span>
+            {{ reg.name }}
+            <span class="opacity-70 ml-1">({{ reg.provinces.length }})</span>
           </button>
         </div>
         <div v-else class="flex items-center gap-2">
@@ -195,10 +222,6 @@ const collectionSpots = computed(() => {
               <span>✨ Ninh Bình 3D</span>
             </button>
           </div>
-
-          <span v-if="!is3DMode" class="hidden xl:inline-block text-[11px] font-semibold text-[#54713d] dark:text-[#fbe454] bg-[#54713d]/10 dark:bg-[#54713d]/25 px-3 py-1 rounded-full">
-            {{ $t('atlas.source_badge') }}
-          </span>
         </div>
       </div>
 
@@ -234,37 +257,22 @@ const collectionSpots = computed(() => {
                 <span aria-hidden="true">→</span>
               </button>
               <span class="px-3 py-1 rounded-full bg-[#54713d]/15 text-[#3c4d1f] dark:bg-[#fbe454]/20 dark:text-[#fbe454] text-[11px] font-extrabold">
-                {{ currentProvince.name }}
+                {{ viewScope === 'region' ? activeRegionObj.name : currentProvince.name }}
               </span>
             </div>
           </div>
 
           <VietnamMapSvg
-            v-model="selectedProvinceSlug"
+            :model-value="viewScope === 'province' ? selectedProvinceSlug : ''"
             :active-region="selectedRegionIndex"
             :active-theme="activeTheme"
             :highlighted-slugs="highlightedSlugs"
             :province-photos-map="provincePhotosMap"
+            @update:model-value="selectProvince"
             @open-ninh-binh-3d="open3DInLens" />
 
-          <!-- Bộ lọc vùng & Tìm nhanh tỉnh -->
+          <!-- Tìm nhanh tỉnh trong vùng / toàn quốc -->
           <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button
-                v-for="reg in VIETNAM_REGIONS"
-                :key="reg.slug"
-                type="button"
-                @click="activeTheme = 'all'; provinceSearch = ''; selectRegion(reg.index)"
-                :class="[
-                  'px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition',
-                  selectedRegionIndex === reg.index && !provinceSearch && activeTheme === 'all'
-                    ? 'bg-[#54713d] text-white shadow-sm'
-                    : 'bg-[#f4f1ea] text-neutral-700 hover:bg-[#e8e3d9] dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700',
-                ]">
-                {{ reg.name }}
-              </button>
-            </div>
-
             <input
               v-model="provinceSearch"
               type="search"
@@ -277,10 +285,10 @@ const collectionSpots = computed(() => {
                 v-for="item in displayedProvinces"
                 :key="item.province.slug"
                 type="button"
-                @click="selectedProvinceSlug = item.province.slug"
+                @click="selectProvince(item.province.slug)"
                 :class="[
                   'px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95',
-                  selectedProvinceSlug === item.province.slug
+                  viewScope === 'province' && selectedProvinceSlug === item.province.slug
                     ? 'bg-[#54713d] text-white shadow-sm'
                     : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700',
                 ]">
@@ -290,9 +298,147 @@ const collectionSpots = computed(() => {
           </div>
         </div>
 
-        <!-- CỘT PHẢI: Hero Card Triển lãm + Thư viện + Lưới "Chạm để định vị trên bản đồ" -->
+        <!-- CỘT PHẢI: Tổng quan cả Vùng (khi bấm Vùng) HOẶC Chi tiết 1 Tỉnh (khi bấm Tỉnh) -->
         <div class="lg:col-span-7 space-y-5">
-          <div class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/[0.08] overflow-hidden shadow-sm">
+          <!-- CHẾ ĐỘ XEM TỔNG QUAN VÙNG (1 ảnh lớn + 4 ảnh nhỏ đại diện + mô tả vùng + các tỉnh + SMEs vùng) -->
+          <div
+            v-if="viewScope === 'region'"
+            class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/[0.08] overflow-hidden shadow-sm p-4 sm:p-6 space-y-5">
+            <div v-if="regionGalleryItems.length" class="space-y-2.5">
+              <!-- Ảnh lớn đầu vùng -->
+              <button
+                type="button"
+                @click="selectProvince(regionGalleryItems[0]!.province.slug)"
+                class="group relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-neutral-900 text-left block">
+                <img
+                  :src="regionGalleryItems[0]!.url"
+                  :alt="regionGalleryItems[0]!.province.name"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 text-white">
+                  <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#1c2b12] text-[10px] font-black uppercase">
+                      {{ regionGalleryItems[0]!.province.name }}
+                    </span>
+                    <div class="text-sm sm:text-base font-extrabold mt-1">{{ regionGalleryItems[0]!.landmark }}</div>
+                  </div>
+                  <span class="text-xs font-bold text-[#fbe454]">Xem tỉnh →</span>
+                </div>
+              </button>
+
+              <!-- 4 ảnh đại diện các tỉnh trong vùng (2x2) -->
+              <div v-if="regionGalleryItems.length > 1" class="grid grid-cols-2 gap-2.5">
+                <button
+                  v-for="item in regionGalleryItems.slice(1, 5)"
+                  :key="item.province.slug"
+                  type="button"
+                  @click="selectProvince(item.province.slug)"
+                  class="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-neutral-900 text-left">
+                  <img
+                    :src="item.url"
+                    :alt="item.province.name"
+                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                  <div class="absolute bottom-2.5 left-3 right-3 text-white">
+                    <div class="text-xs font-extrabold text-[#fbe454]">{{ item.province.name }}</div>
+                    <div class="text-[11px] font-semibold line-clamp-1">{{ item.landmark }}</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Giới thiệu tổng quan Vùng -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#fbe454]">
+                    {{ activeRegionObj.heritageTitle }} · {{ activeRegionObj.provinces.length }} tỉnh/thành
+                  </div>
+                  <h2 class="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white tracking-tight mt-0.5">
+                    {{ activeRegionObj.name }}
+                  </h2>
+                </div>
+                <NuxtLink
+                  :to="localePath(`/regions/${activeRegionObj.slug}`)"
+                  class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
+                  Xem chi tiết vùng →
+                </NuxtLink>
+              </div>
+
+              <p class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                {{ activeRegionObj.desc }}
+              </p>
+
+              <ul v-if="activeRegionObj.heritagePoints?.length" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <li
+                  v-for="(pt, i) in activeRegionObj.heritagePoints"
+                  :key="i"
+                  class="rounded-xl bg-[#f7f6f1] dark:bg-neutral-800/60 p-3 text-xs text-neutral-700 dark:text-neutral-200 leading-relaxed">
+                  ✦ {{ pt }}
+                </li>
+              </ul>
+
+              <!-- Danh sách các tỉnh trong vùng (bấm để vào chi tiết từng tỉnh) -->
+              <div class="pt-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">
+                  Các tỉnh/thành thuộc {{ activeRegionObj.name }} (bấm để khám phá chi tiết):
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button
+                    v-for="p in activeRegionObj.provinces"
+                    :key="p.slug"
+                    type="button"
+                    @click="selectProvince(p.slug)"
+                    class="px-3 py-1.5 rounded-full bg-[#f4f1ea] hover:bg-[#54713d] hover:text-white dark:bg-neutral-800 dark:hover:bg-[#54713d] text-xs font-bold text-neutral-800 dark:text-neutral-200 transition">
+                    {{ p.name }} →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Doanh nghiệp SMEs trong Vùng (chỉ hiện nếu vùng có doanh nghiệp thật) -->
+            <div
+              v-if="matchingBrands.length > 0"
+              class="rounded-2xl border border-[#54713d]/35 dark:border-[#fbe454]/35 bg-[#f7f6f1] dark:bg-[#1f261b]/85 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#fbe454]">
+                  ✨ Đối tác SME tại {{ activeRegionObj.name }} ({{ matchingBrands.length }})
+                </div>
+                <NuxtLink :to="localePath('/business')" class="text-xs font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
+                  {{ $t('business.directory_title') }} →
+                </NuxtLink>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <NuxtLink
+                  v-for="brand in matchingBrands"
+                  :key="brand.slug"
+                  :to="localePath(`/business/${brand.slug}`)"
+                  class="group flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-black/[0.07] dark:border-white/10 hover:border-[#54713d] transition">
+                  <img
+                    v-if="brand.cover_url || brand.logo_url"
+                    :src="brand.cover_url || brand.logo_url"
+                    :alt="brand.name"
+                    class="w-14 h-12 rounded-lg object-cover flex-shrink-0" />
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-extrabold text-[#54713d] dark:text-[#fbe454] uppercase truncate">{{ brand.province }}</div>
+                    <div class="text-xs font-extrabold text-neutral-900 dark:text-white truncate">{{ brand.name }}</div>
+                    <div class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">{{ brand.sector }}</div>
+                  </div>
+                </NuxtLink>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHẾ ĐỘ XEM CHI TIẾT 1 TỈNH -->
+          <div v-else class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/[0.08] overflow-hidden shadow-sm">
+            <div class="px-4 sm:px-5 pt-3 flex items-center justify-between">
+              <button
+                type="button"
+                @click="viewScope = 'region'"
+                class="text-xs font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
+                ← Tổng quan vùng {{ activeRegionObj.name }}
+              </button>
+            </div>
             <!-- Hero Photo Banner đọc trực tiếp từ FOR YOU -->
             <div class="relative aspect-[16/8] bg-[#16291c] overflow-hidden">
               <img
@@ -487,10 +633,10 @@ const collectionSpots = computed(() => {
                 v-for="spot in collectionSpots"
                 :key="spot.province.slug"
                 type="button"
-                @click="selectedProvinceSlug = spot.province.slug"
+                @click="selectProvince(spot.province.slug)"
                 :class="[
                   'group text-left rounded-2xl overflow-hidden border transition',
-                  selectedProvinceSlug === spot.province.slug
+                  viewScope === 'province' && selectedProvinceSlug === spot.province.slug
                     ? 'border-[#54713d] ring-2 ring-[#54713d]/25 dark:border-[#fbe454] dark:ring-[#fbe454]/25 bg-[#54713d]/5'
                     : 'border-black/[0.07] dark:border-white/10 hover:border-[#54713d]/50',
                 ]">

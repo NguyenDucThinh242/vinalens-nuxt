@@ -11,10 +11,32 @@ import {
 } from '~/data/atlasCatalog';
 
 const localePath = useLocalePath();
+const route = useRoute();
+const router = useRouter();
 
 useHead({
   title: 'Explore 34 Provinces — Bản đồ Triển lãm Số VINALENS',
 });
+
+const is3DMode = ref(route.query.view === 'ninh-binh-3d');
+watch(
+  () => route.query.view,
+  (val) => {
+    is3DMode.value = val === 'ninh-binh-3d';
+  }
+);
+
+const open3DInLens = () => {
+  is3DMode.value = true;
+  router.replace({ query: { ...route.query, view: 'ninh-binh-3d' } });
+};
+
+const close3DInLens = () => {
+  is3DMode.value = false;
+  const q = { ...route.query };
+  delete q.view;
+  router.replace({ query: q });
+};
 
 const allAtlas = getAllAtlasProvinces();
 const selectedProvinceSlug = ref('ha-noi');
@@ -124,9 +146,9 @@ const collectionSpots = computed(() => {
 <template>
   <div class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] px-3 sm:px-5 lg:px-7 py-4 pb-12">
     <div class="max-w-screen-2xl mx-auto space-y-4">
-      <!-- Thanh lọc theo chủ đề kiểu Ấn Triện Di Sản -->
+      <!-- Thanh lọc theo chủ đề kiểu Ấn Triện Di Sản + Toggle 2D/3D trong Lens -->
       <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div v-if="!is3DMode" class="flex flex-wrap items-center gap-1.5">
           <button
             v-for="t in ATLAS_THEMES"
             :key="t.key"
@@ -142,13 +164,61 @@ const collectionSpots = computed(() => {
             <span v-if="t.key === 'all'" class="opacity-70 ml-1">({{ allAtlas.length }})</span>
           </button>
         </div>
+        <div v-else class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-xs font-black tracking-wide">
+            ✨ CHẾ ĐỘ 3D · MÙA TIỆC NINH BÌNH
+          </span>
+        </div>
 
-        <span class="text-[11px] font-semibold text-[#54713d] dark:text-[#fbe454] bg-[#54713d]/10 dark:bg-[#54713d]/25 px-3 py-1 rounded-full">
-          {{ $t('atlas.source_badge') }}
-        </span>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center p-1 rounded-full bg-white dark:bg-[#1a1a1a] border border-black/[0.08] dark:border-white/10 shadow-sm">
+            <button
+              type="button"
+              @click="close3DInLens"
+              :class="[
+                'px-3 py-1 rounded-full text-xs font-bold transition',
+                !is3DMode
+                  ? 'bg-[#54713d] text-white'
+                  : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white',
+              ]">
+              Bản đồ 34 tỉnh
+            </button>
+            <button
+              type="button"
+              @click="open3DInLens"
+              :class="[
+                'px-3 py-1 rounded-full text-xs font-bold transition inline-flex items-center gap-1',
+                is3DMode
+                  ? 'bg-[#fbe454] text-[#1c2b12]'
+                  : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white',
+              ]">
+              <span>✨ Ninh Bình 3D</span>
+            </button>
+          </div>
+
+          <span v-if="!is3DMode" class="hidden xl:inline-block text-[11px] font-semibold text-[#54713d] dark:text-[#fbe454] bg-[#54713d]/10 dark:bg-[#54713d]/25 px-3 py-1 rounded-full">
+            {{ $t('atlas.source_badge') }}
+          </span>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <Transition name="vl-tab-switch" mode="out-in">
+        <div
+          v-if="is3DMode"
+          key="lens-3d"
+          class="rounded-[28px] overflow-hidden border border-black/[0.08] dark:border-white/[0.08] shadow-xl bg-[#e8eee3] dark:bg-[#0d110e]">
+          <ClientOnly>
+            <NinhBinh3DMap :auto-enter3-d="true" :embedded-in-lens="true" @exit-3d="close3DInLens" />
+            <template #fallback>
+              <div class="w-full h-[calc(100vh-140px)] min-h-[560px] flex flex-col items-center justify-center gap-3 text-neutral-600 dark:text-neutral-300">
+                <div class="w-10 h-10 rounded-full border-4 border-[#54713d] border-t-[#fbe454] animate-spin" />
+                <p class="text-sm font-bold">Đang khởi tạo bản đồ Ninh Bình 3D...</p>
+              </div>
+            </template>
+          </ClientOnly>
+        </div>
+
+        <div v-else key="lens-2d" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- CỘT TRÁI: Bản đồ tương tác 34 tỉnh + Zoom/Pan + Quần đảo Hoàng Sa/Trường Sa -->
         <div class="lg:col-span-5 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/[0.08] p-4 sm:p-5 space-y-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -156,12 +226,13 @@ const collectionSpots = computed(() => {
               <span>BẢN ĐỒ SỐ 34 TỈNH / THÀNH</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <NuxtLink
-                :to="localePath('/ninh-binh-3d')"
+              <button
+                type="button"
+                @click="open3DInLens"
                 class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-[11px] font-extrabold shadow-sm transition active:scale-95">
                 <span>✨ Ninh Bình 3D</span>
                 <span aria-hidden="true">→</span>
-              </NuxtLink>
+              </button>
               <span class="px-3 py-1 rounded-full bg-[#54713d]/15 text-[#3c4d1f] dark:bg-[#fbe454]/20 dark:text-[#fbe454] text-[11px] font-extrabold">
                 {{ currentProvince.name }}
               </span>
@@ -449,7 +520,8 @@ const collectionSpots = computed(() => {
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      </Transition>
     </div>
   </div>
 </template>

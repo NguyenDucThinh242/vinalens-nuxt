@@ -7,9 +7,14 @@ import { NINH_BINH_HERITAGE_SPOTS, type NinhBinhHeritageSpot } from '~/data/ninh
 const props = withDefaults(
   defineProps<{
     autoEnter3D?: boolean;
+    embeddedInLens?: boolean;
   }>(),
-  { autoEnter3D: true }
+  { autoEnter3D: true, embeddedInLens: false }
 );
+
+const emit = defineEmits<{
+  (e: 'exit-3d'): void;
+}>();
 
 const localePath = useLocalePath();
 const router = useRouter();
@@ -1015,6 +1020,10 @@ onMounted(() => {
 });
 
 const goBackHome = () => {
+  if (props.embeddedInLens) {
+    emit('exit-3d');
+    return;
+  }
   if (window.history.length > 1) router.back();
   else router.push(localePath('/'));
 };
@@ -1023,7 +1032,11 @@ const goBackHome = () => {
 <template>
   <div
     ref="overlayRootRef"
-    :class="['nb-stage relative w-full h-[calc(100vh-64px)] min-h-[560px] overflow-hidden select-none', { 'is-deep': isDeep }]">
+    :class="[
+      'nb-stage relative w-full overflow-hidden select-none',
+      embeddedInLens ? 'h-[calc(100vh-148px)] min-h-[560px]' : 'h-[calc(100vh-64px)] min-h-[560px]',
+      { 'is-deep': isDeep },
+    ]">
     <canvas ref="canvasRef" class="nb-canvas" />
     <canvas ref="fxRef" class="nb-fx" />
 
@@ -1034,7 +1047,7 @@ const goBackHome = () => {
           type="button"
           @click="goBackHome"
           class="px-3.5 py-2 rounded-full bg-white/85 dark:bg-[#161b16]/85 backdrop-blur-md border border-black/10 dark:border-white/15 text-xs font-bold text-neutral-900 dark:text-white hover:bg-white dark:hover:bg-[#1e241e] transition shadow-sm">
-          ← Trang chủ
+          {{ embeddedInLens ? '← Bản đồ 34 tỉnh' : '← Trang chủ' }}
         </button>
         <button
           v-if="isDeep"
@@ -1236,10 +1249,13 @@ const goBackHome = () => {
         v-if="isDeep && previewHeritage"
         class="hidden md:flex flex-col fixed md:absolute right-4 top-16 bottom-4 w-[320px] lg:w-[360px] z-20 rounded-2xl bg-white/92 dark:bg-[#161b16]/92 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-2xl overflow-hidden pointer-events-auto">
         <div class="relative flex-1 min-h-[220px] bg-neutral-900 overflow-hidden group">
-          <img
-            :src="previewHeritage.photos[activePhotoIndex]?.url"
-            :alt="previewHeritage.photos[activePhotoIndex]?.caption || previewHeritage.name"
-            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          <Transition name="nb-photo-fade" mode="out-in">
+            <img
+              :key="previewHeritage.id + '-' + activePhotoIndex"
+              :src="previewHeritage.photos[activePhotoIndex]?.url"
+              :alt="previewHeritage.photos[activePhotoIndex]?.caption || previewHeritage.name"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          </Transition>
           <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3.5 text-white">
             <span class="inline-block px-2 py-0.5 rounded-full bg-[#fbe454] text-[#2b2a05] text-[10px] font-black mb-1">
               {{ activePhotoIndex + 1 }} / {{ previewHeritage.photos.length }} ẢNH ĐẸP
@@ -1378,9 +1394,19 @@ const goBackHome = () => {
   border-radius: 50%;
   transition: transform 0.2s, box-shadow 0.2s;
 }
+:deep(.nb-pin i::after) {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  animation: nbPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
 :deep(.nb-pin-heritage i) {
   background: #f1d93a;
   box-shadow: 0 0 0 4px rgba(241, 217, 58, 0.3);
+}
+:deep(.nb-pin-heritage i::after) {
+  border: 2px solid rgba(241, 217, 58, 0.75);
 }
 :deep(.nb-pin-heritage:hover i),
 :deep(.nb-pin-heritage.on i) {
@@ -1391,6 +1417,30 @@ const goBackHome = () => {
   background: #54713d;
   border: 2px solid #ffffff;
   box-shadow: 0 0 0 4px rgba(84, 113, 61, 0.35);
+}
+:deep(.nb-pin-partner i::after) {
+  border: 2px solid rgba(143, 181, 115, 0.8);
+}
+@keyframes nbPulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+.nb-photo-fade-enter-active,
+.nb-photo-fade-leave-active {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nb-photo-fade-enter-from {
+  opacity: 0;
+  transform: scale(1.03);
+}
+.nb-photo-fade-leave-to {
+  opacity: 0;
 }
 :deep(.nb-pin em) {
   font-style: normal;

@@ -190,7 +190,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
 
       <NuxtLink
-        :to="localePath('/ninh-binh-3d')"
+        :to="localePath('/lens?view=ninh-binh-3d')"
         class="lg:col-span-6 group rounded-2xl bg-gradient-to-r from-[#161e14] via-[#212d1d] to-[#2d4026] border border-[#fbe454]/30 hover:border-[#fbe454]/70 text-white px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 border border-[#fbe454]/40 bg-[#111]">

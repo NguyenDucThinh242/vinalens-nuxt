@@ -202,6 +202,37 @@ export async function fetchVinaPostsFromDb(
       }
     } else {
       filtered = [...filtered].sort((a, b) => (order === 'ASC' ? a.id - b.id : b.id - a.id));
+      // Khi đang ở tab FOR YOU mặc định (không filter category/search/province),
+      // xen kẽ đều các chủ đề (Di sản, Làng nghề, Lễ hội, Trải nghiệm, Con người, Ẩm thực)
+      // để tránh 12 bài ẩm thực mới nhất chiếm toàn bộ hàng đầu.
+      if (!cat && !prov && !q && order === 'DESC' && filtered.length > 6) {
+        const userPosts = filtered.filter((p) => p.userId != null);
+        const editorialPosts = filtered.filter((p) => p.userId == null);
+        const buckets = new Map<string, typeof editorialPosts>();
+        for (const post of editorialPosts) {
+          const key = post.category || 'other';
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key)!.push(post);
+        }
+        // Đặt thứ tự ưu tiên danh mục xuất hiện đầu tiên: Di sản -> Làng nghề -> Trải nghiệm -> Lễ hội -> Con người -> Ẩm thực
+        const priorityOrder = ['di-san', 'lang-nghe', 'trai-nghiem', 'le-hoi', 'con-nguoi', 'am-thuc'];
+        const orderedKeys = [
+          ...priorityOrder.filter((k) => buckets.has(k)),
+          ...Array.from(buckets.keys()).filter((k) => !priorityOrder.includes(k)),
+        ];
+        const interleaved: typeof editorialPosts = [];
+        let remaining = editorialPosts.length;
+        while (remaining > 0) {
+          for (const key of orderedKeys) {
+            const arr = buckets.get(key);
+            if (arr && arr.length > 0) {
+              interleaved.push(arr.shift()!);
+              remaining--;
+            }
+          }
+        }
+        filtered = [...userPosts, ...interleaved];
+      }
     }
 
     return filtered;

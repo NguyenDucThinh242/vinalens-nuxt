@@ -168,5 +168,26 @@
     "demo_section_metrics": "Deliverable Scope & Sample Report",
     "demo_section_roadmap": "Execution & Delivery Roadmap",
     "demo_deliverables": "Included in this package"
+  },
+  "profile": {
+    "back": "Back",
+    "share": "Share profile",
+    "share_copied": "Profile link copied!",
+    "verified_badge": "Verified Account",
+    "editorial_bio": "A curated visual archive of Vietnam's culture, heritage, craft villages, and cuisine across 34 provinces — curated by VINALENS Editorial.",
+    "default_bio": "Explore visual stories, destinations, and travel experiences created by {name} on VINALENS.",
+    "stats_created": "created",
+    "stats_provinces": "provinces",
+    "stats_likes": "likes",
+    "follow": "Follow",
+    "following": "Following",
+    "followed_toast": "Following this profile!",
+    "unfollowed_toast": "Unfollowed this profile",
+    "explore_map": "34-Province Map",
+    "tab_created": "Created",
+    "filter_all": "All",
+    "empty_created": "No created pins found for this profile yet.",
+    "back_home": "Back to Explore",
+    "view_author_profile": "View profile & created pins"
   }
 }

@@ -217,17 +217,17 @@ const goBack = () => {
                 </NuxtLink>
                 <NuxtLink
                   v-else
-                  :to="localePath('/business')"
+                  :to="localePath(`/profile/${slugifyVi(product.author || 'vinalens-editorial')}`)"
                   class="flex items-center gap-2.5 group">
                   <span class="w-9 h-9 rounded-full bg-[#53713a] text-[#fbe454] font-bold text-sm flex items-center justify-center group-hover:scale-105 transition-transform">
                     {{ (product.author || 'V').slice(0, 1).toUpperCase() }}
                   </span>
                   <div>
                     <div class="text-sm font-bold text-neutral-900 dark:text-white group-hover:text-[#54713d] dark:group-hover:text-[#fbe454] transition">
-                      {{ product.author }} →
+                      {{ product.author || 'VINALENS Editorial' }} →
                     </div>
                     <div class="text-[11px] text-[#54713d] dark:text-[#fbe454] font-semibold">
-                      {{ $t('business.directory_badge') }}
+                      {{ $t('profile.view_author_profile') }}
                     </div>
                   </div>
                 </NuxtLink>

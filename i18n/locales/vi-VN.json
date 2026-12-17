@@ -168,5 +168,26 @@
     "demo_section_metrics": "Quy mô đầu ra & Báo cáo minh hoạ",
     "demo_section_roadmap": "Quy trình triển khai & Bàn giao",
     "demo_deliverables": "Hạng mục có trong gói"
+  },
+  "profile": {
+    "back": "Quay lại",
+    "share": "Chia sẻ hồ sơ",
+    "share_copied": "Đã sao chép liên kết hồ sơ!",
+    "verified_badge": "Tài khoản chính thức",
+    "editorial_bio": "Tuyển tập góc nhìn văn hoá, di sản, làng nghề và ẩm thực 34 tỉnh/thành Việt Nam — được biên tuyển bởi đội ngũ VINALENS.",
+    "default_bio": "Khám phá các bài ghim, câu chuyện địa phương và trải nghiệm du lịch do {name} tạo trên VINALENS.",
+    "stats_created": "bài đã tạo",
+    "stats_provinces": "tỉnh/thành",
+    "stats_likes": "lượt yêu thích",
+    "follow": "Theo dõi",
+    "following": "Đang theo dõi",
+    "followed_toast": "Đã theo dõi hồ sơ này!",
+    "unfollowed_toast": "Đã bỏ theo dõi hồ sơ này",
+    "explore_map": "Bản đồ 34 tỉnh",
+    "tab_created": "Đã tạo",
+    "filter_all": "Tất cả",
+    "empty_created": "Tác giả này chưa có bài ghim nào được tạo.",
+    "back_home": "Về trang khám phá",
+    "view_author_profile": "Xem hồ sơ & bài đã tạo"
   }
 }

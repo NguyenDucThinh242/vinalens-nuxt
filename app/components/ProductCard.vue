@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { push } from 'notivue';
 import { getEffectFilterClass } from '~/utils/imageEffects';
+import { slugifyVi } from '~/data/vietnamRegions';
 
 const localePath = useLocalePath();
 const { wishlist, toggleWishlist } = useWishlist();
@@ -191,10 +192,10 @@ const copyLink = async (e: Event, product: any) => {
         Xem chi tiết
       </NuxtLink>
       <NuxtLink
-        :to="localePath(product.businessSlug ? `/business/${product.businessSlug}` : '/business')"
+        :to="localePath(product.businessSlug ? `/business/${product.businessSlug}` : `/profile/${slugifyVi(product.author || 'vinalens-editorial')}`)"
         @click="openMenuId = null"
         class="block px-3 py-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 text-[#54713d] dark:text-[#fbe454]">
-        {{ $t('business.view_profile') }} →
+        {{ product.businessSlug ? $t('business.view_profile') : $t('profile.view_author_profile') }} →
       </NuxtLink>
       <NuxtLink
         v-if="currentUserId && product.userId === currentUserId"

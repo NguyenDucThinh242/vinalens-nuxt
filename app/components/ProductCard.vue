@@ -66,6 +66,18 @@ const copyLink = async (e: Event, product: any) => {
   await navigator.clipboard.writeText(url);
   push.success('Đã sao chép liên kết bài ghim!');
 };
+
+const playCardVideo = (e: Event) => {
+  const el = e.currentTarget as HTMLElement | null;
+  const vid = el?.querySelector('video') as HTMLVideoElement | null;
+  if (vid) vid.play().catch(() => {});
+};
+
+const pauseCardVideo = (e: Event) => {
+  const el = e.currentTarget as HTMLElement | null;
+  const vid = el?.querySelector('video') as HTMLVideoElement | null;
+  if (vid) vid.pause();
+};
 </script>
 
 <template>
@@ -77,8 +89,23 @@ const copyLink = async (e: Event, product: any) => {
       :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
       class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111111]">
       <div
+        @mouseenter="playCardVideo"
+        @mouseleave="pauseCardVideo"
         class="relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-[#1c1c1c]">
+        <video
+          v-if="product.videoUrl"
+          :src="product.videoUrl"
+          :poster="getImages(product)[0]"
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          :class="[
+            'w-full h-auto min-h-[180px] sm:min-h-[224px] object-cover block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]',
+            getEffectFilterClass(product.imageEffect),
+          ]" />
         <img
+          v-else
           :alt="product.name"
           loading="lazy"
           :title="product.name"
@@ -87,6 +114,12 @@ const copyLink = async (e: Event, product: any) => {
             'w-full h-auto min-h-[180px] sm:min-h-[224px] object-cover block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]',
             getEffectFilterClass(product.imageEffect),
           ]" />
+
+        <span
+          v-if="product.videoUrl"
+          class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-md text-white text-[10px] font-extrabold tracking-wide flex items-center gap-1 pointer-events-none">
+          <span>▶</span><span>Video</span>
+        </span>
 
         <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
 

@@ -26,6 +26,7 @@ const region = ref(route.query.region?.toString() || 'Đồng bằng sông Hồn
 const category = ref<string>('for-you');
 const imageEffect = ref('none');
 const images = ref<string[]>([]);
+const videoUrl = ref('');
 const urlInput = ref('');
 const description = ref('');
 const activePreviewIndex = ref(0);
@@ -72,6 +73,7 @@ onMounted(async () => {
       category.value = data.category;
       description.value = data.description;
       imageEffect.value = data.image_effect || 'none';
+      videoUrl.value = data.video_url || '';
       const loadedImgs = Array.isArray(data.images) && data.images.length > 0 ? data.images : [data.image_url];
       images.value = loadedImgs.filter(Boolean);
     }
@@ -90,6 +92,7 @@ const handleFileUpload = async (event: Event) => {
   try {
     for (const file of Array.from(files)) {
       const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const isVid = file.type.startsWith('video/') || ['mp4', 'webm', 'mov'].includes(ext);
       const filePath = `${userId.value}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
       const { error } = await supabase.storage.from('post-images').upload(filePath, file, {
         cacheControl: '3600',
@@ -100,7 +103,12 @@ const handleFileUpload = async (event: Event) => {
 
       const { data: pub } = supabase.storage.from('post-images').getPublicUrl(filePath);
       if (pub?.publicUrl) {
-        uploadedUrls.push(pub.publicUrl);
+        if (isVid) {
+          videoUrl.value = pub.publicUrl;
+          push.success('Đã tải video ngắn lên Supabase Storage!');
+        } else {
+          uploadedUrls.push(pub.publicUrl);
+        }
       }
     }
 
@@ -150,8 +158,8 @@ const handleSubmit = async () => {
     errorMsg.value = 'Vui lòng nhập tiêu đề bài viết.';
     return;
   }
-  if (!images.value.length) {
-    errorMsg.value = 'Vui lòng tải lên ít nhất 1 ảnh hoặc dán URL ảnh trước khi đăng.';
+  if (!images.value.length && !videoUrl.value.trim()) {
+    errorMsg.value = 'Vui lòng tải lên ít nhất 1 ảnh hoặc video ngắn trước khi đăng.';
     return;
   }
   if (!province.value || !region.value) {
@@ -171,6 +179,7 @@ const handleSubmit = async () => {
       region: region.value,
       category: category.value,
       images: images.value,
+      video_url: videoUrl.value.trim() || null,
       image_effect: imageEffect.value,
       description: description.value.trim(),
       business_id: businessId.value,
@@ -245,13 +254,22 @@ const handleSubmit = async () => {
         <!-- Cột trái: Upload ảnh, Album nhiều ảnh, Hiệu ứng -->
         <div class="lg:col-span-5 space-y-4">
           <div class="relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 aspect-[3/4] flex items-center justify-center">
+            <video
+              v-if="videoUrl"
+              :src="videoUrl"
+              :poster="images[activePreviewIndex]"
+              controls
+              muted
+              loop
+              playsinline
+              :class="['w-full h-full object-cover bg-black', getEffectFilterClass(imageEffect)]" />
             <img
-              v-if="images[activePreviewIndex]"
+              v-else-if="images[activePreviewIndex]"
               :src="images[activePreviewIndex]"
               alt="Xem trước"
               :class="['w-full h-full object-cover transition-all duration-300', getEffectFilterClass(imageEffect)]" />
             <div v-else class="p-6 text-center text-xs text-neutral-500 dark:text-neutral-400">
-              Chưa có ảnh — hãy tải ảnh từ máy hoặc dán URL ảnh bên dưới.
+              Chưa có ảnh hoặc video — hãy tải lên từ máy hoặc dán URL bên dưới.
             </div>
             <span v-if="images.length > 1" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-xs font-bold">
               {{ activePreviewIndex + 1 }}/{{ images.length }}
@@ -279,14 +297,33 @@ const handleSubmit = async () => {
             </div>
           </div>
 
-          <!-- Nút tải ảnh từ máy tính -->
+          <!-- Nút tải ảnh hoặc video ngắn từ máy tính -->
           <label
             class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 hover:border-amber-500 p-4 cursor-pointer text-center transition">
-            <input type="file" accept="image/*" multiple class="hidden" @change="handleFileUpload" :disabled="uploading" />
+            <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple class="hidden" @change="handleFileUpload" :disabled="uploading" />
             <UIcon :name="uploading ? 'i-svg-spinners-90-ring-with-bg' : 'i-iconamoon-sign-plus-bold'" size="22" class="mb-1 text-amber-500" />
-            <span class="text-xs font-bold">{{ uploading ? 'Đang tải ảnh lên Supabase...' : 'Chọn 1 hoặc nhiều ảnh từ máy của bạn' }}</span>
-            <span class="text-[11px] text-neutral-500 mt-0.5">Hỗ trợ JPG, PNG, WebP (tối đa 5MB/ảnh)</span>
+            <span class="text-xs font-bold">{{ uploading ? 'Đang tải lên Supabase...' : 'Chọn ảnh hoặc video ngắn từ máy' }}</span>
+            <span class="text-[11px] text-neutral-500 mt-0.5">Hỗ trợ JPG, PNG, WebP và Video MP4/WebM</span>
           </label>
+
+          <!-- Video ngắn URL (MP4 / WebM) kiểu Pinterest -->
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-neutral-600 dark:text-neutral-300">Video ngắn (tuỳ chọn · Link MP4 / WebM)</label>
+            <div class="flex gap-2">
+              <input
+                v-model="videoUrl"
+                type="url"
+                placeholder="Dán link video ngắn .mp4 / .webm hoặc tải từ máy..."
+                class="flex-1 h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 outline-none text-xs" />
+              <button
+                v-if="videoUrl"
+                type="button"
+                @click="videoUrl = ''"
+                class="px-3 h-10 rounded-xl bg-red-100 text-red-700 text-xs font-bold">
+                Xoá
+              </button>
+            </div>
+          </div>
 
           <!-- Hoặc dán URL ảnh -->
           <div class="flex gap-2">

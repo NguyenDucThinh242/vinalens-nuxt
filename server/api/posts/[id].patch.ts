@@ -27,6 +27,7 @@ export default defineEventHandler(async (event) => {
     region?: string;
     category?: string;
     images?: string[];
+    video_url?: string | null;
     image_effect?: string;
     description?: string;
     is_published?: boolean;
@@ -57,9 +58,11 @@ export default defineEventHandler(async (event) => {
   }
   if (body?.images !== undefined) {
     const imgs = Array.isArray(body.images) ? body.images.map((u) => String(u).trim()).filter(Boolean) : [];
-    if (!imgs.length) throw createError({ statusCode: 400, statusMessage: 'Bài viết phải có ít nhất 1 ảnh.' });
     updates.images = imgs;
-    updates.image_url = imgs[0];
+    updates.image_url = imgs[0] || '';
+  }
+  if (body?.video_url !== undefined) {
+    updates.video_url = (body.video_url || '').trim() || null;
   }
   if (body?.image_effect !== undefined) {
     updates.image_effect = body.image_effect.trim() || 'none';

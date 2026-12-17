@@ -21,6 +21,7 @@ export default defineEventHandler(async (event) => {
     region?: string;
     category?: string;
     images?: string[];
+    video_url?: string | null;
     image_effect?: string;
     description?: string;
     business_id?: number | null;
@@ -31,14 +32,15 @@ export default defineEventHandler(async (event) => {
   const region = (body?.region || '').trim();
   const category = (body?.category || 'for-you').trim() || 'for-you';
   const images = Array.isArray(body?.images) ? body.images.map((u) => String(u).trim()).filter(Boolean) : [];
+  const videoUrl = (body?.video_url || '').trim() || null;
   const imageEffect = (body?.image_effect || 'none').trim() || 'none';
   const description = (body?.description || '').trim();
 
   if (!title) {
     throw createError({ statusCode: 400, statusMessage: 'Vui lòng nhập tiêu đề bài viết.' });
   }
-  if (!images.length) {
-    throw createError({ statusCode: 400, statusMessage: 'Vui lòng tải lên hoặc dán ít nhất 1 đường dẫn ảnh.' });
+  if (!images.length && !videoUrl) {
+    throw createError({ statusCode: 400, statusMessage: 'Vui lòng tải lên ít nhất 1 đường dẫn ảnh hoặc video ngắn.' });
   }
   if (!province || !region) {
     throw createError({ statusCode: 400, statusMessage: 'Vui lòng chọn tỉnh/thành phố và vùng miền hợp lệ.' });
@@ -68,8 +70,9 @@ export default defineEventHandler(async (event) => {
     province,
     region,
     category,
-    image_url: images[0],
+    image_url: images[0] || '',
     images,
+    video_url: videoUrl,
     image_effect: imageEffect,
     author_name: authorName,
     description: description || `${title} — ${province}`,

@@ -17,6 +17,7 @@ const slug = parts.join('-');
 
 const productResult = ref<any>({});
 const activeImageIdx = ref(0);
+const showVideo = ref(true);
 const comments = ref<Array<{ author: string; text: string; time: string }>>([]);
 const newComment = ref('');
 const liked = ref(false);
@@ -107,16 +108,32 @@ const goBack = () => {
               <UIcon name="i-iconamoon-arrow-left-1-bold" size="20" />
             </button>
 
-            <div class="relative w-full flex items-center justify-center cursor-zoom-in group" @click="isOpenImageSliderModal = true">
+            <div class="relative w-full flex items-center justify-center group">
+              <video
+                v-if="product.videoUrl && showVideo"
+                :src="product.videoUrl"
+                :poster="images[0] || product.image?.sourceUrl"
+                controls
+                autoplay
+                muted
+                loop
+                playsinline
+                :class="[
+                  'w-full h-auto max-h-[80vh] object-contain rounded-2xl shadow-sm bg-black',
+                  getEffectFilterClass(product.imageEffect),
+                ]" />
               <img
+                v-else
+                @click="isOpenImageSliderModal = true"
                 :alt="product.name"
                 :class="[
-                  'w-full h-auto max-h-[80vh] object-contain rounded-2xl shadow-sm transition-transform duration-300 group-hover:scale-[1.01]',
+                  'w-full h-auto max-h-[80vh] object-contain rounded-2xl shadow-sm cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.01]',
                   getEffectFilterClass(product.imageEffect),
                 ]"
                 :src="images[activeImageIdx] || product.image?.sourceUrl" />
 
               <button
+                v-if="!product.videoUrl || !showVideo"
                 type="button"
                 @click.stop="isOpenImageSliderModal = true"
                 aria-label="Phóng to toàn màn hình"
@@ -127,15 +144,25 @@ const goBack = () => {
               </button>
             </div>
 
-            <div v-if="images.length > 1" class="flex gap-2 mt-3 overflow-x-auto max-w-full">
+            <div v-if="(product.videoUrl && images.length > 0) || images.length > 1" class="flex gap-2 mt-3 overflow-x-auto max-w-full">
+              <button
+                v-if="product.videoUrl"
+                type="button"
+                @click="showVideo = true"
+                :class="[
+                  'px-3 h-14 rounded-xl border-2 transition flex-shrink-0 text-xs font-extrabold flex items-center gap-1.5 bg-neutral-900 text-white',
+                  showVideo ? 'border-[#fbe454]' : 'border-transparent opacity-70 hover:opacity-100',
+                ]">
+                <span>▶</span><span>Video</span>
+              </button>
               <button
                 v-for="(img, idx) in images"
                 :key="idx"
                 type="button"
-                @click="activeImageIdx = idx"
+                @click="activeImageIdx = idx; showVideo = false"
                 :class="[
                   'w-14 h-14 rounded-xl overflow-hidden border-2 transition flex-shrink-0',
-                  activeImageIdx === idx ? 'border-[#54713d]' : 'border-transparent opacity-70 hover:opacity-100',
+                  (!product.videoUrl || !showVideo) && activeImageIdx === idx ? 'border-[#54713d]' : 'border-transparent opacity-70 hover:opacity-100',
                 ]">
                 <img :src="img" :class="['w-full h-full object-cover', getEffectFilterClass(product.imageEffect)]" />
               </button>

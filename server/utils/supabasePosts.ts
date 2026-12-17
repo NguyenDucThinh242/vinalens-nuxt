@@ -56,6 +56,7 @@ function resolveRealImage(url: string, provinceOrLocation: string): string {
 
 function mapDbPost(row: any): VinaPost & {
   images: string[];
+  videoUrl?: string | null;
   imageEffect: string;
   province: string;
   userId: string | null;
@@ -88,6 +89,7 @@ function mapDbPost(row: any): VinaPost & {
     categoryLabel,
     image: { sourceUrl: images[0] || resolveRealImage(row.image_url, provinceName) },
     images,
+    videoUrl: row.video_url || null,
     imageEffect: row.image_effect || 'none',
     userId: row.user_id || null,
     credit: row.credit || null,

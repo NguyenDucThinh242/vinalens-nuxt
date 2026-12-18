@@ -1,10 +1,72 @@
 <script setup lang="ts">
+import { push } from 'notivue';
 import { VIETNAM_REGIONS } from '~/data/vietnamRegions';
 import { getLocalizedB2BPackages, findB2BPackage, type B2BPackage } from '~/data/b2bPackages';
 
 const localePath = useLocalePath();
+const router = useRouter();
 const route = useRoute();
 const { locale, t } = useI18n();
+const { isAdmin } = useAccountRole();
+const {
+  demoBannerImage,
+  loadB2BConfig,
+  getPackageImage,
+  uploadAdminB2BImage,
+  setPackageImage,
+  setDemoBannerImage,
+} = useB2BShowcaseConfig();
+
+const pkgFileInputRef = ref<HTMLInputElement | null>(null);
+const demoBannerInputRef = ref<HTMLInputElement | null>(null);
+const editingPkgSlug = ref<string | null>(null);
+const uploadingSlug = ref<string | null>(null);
+const uploadingDemoBanner = ref(false);
+
+const openPackageDetail = (slug: string) => {
+  router.push(localePath(`/b2b/demo/${slug}`));
+};
+
+const triggerChangePkgImage = (slug: string) => {
+  editingPkgSlug.value = slug;
+  pkgFileInputRef.value?.click();
+};
+
+const onPkgFilePicked = async (e: Event) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  const slug = editingPkgSlug.value;
+  input.value = '';
+  if (!file || !slug) return;
+  uploadingSlug.value = slug;
+  try {
+    const url = await uploadAdminB2BImage(file);
+    await setPackageImage(slug, url);
+    push.success('Đã cập nhật ảnh gói giải pháp!');
+  } catch (err: any) {
+    push.error(err?.message || 'Không thể tải ảnh gói lên.');
+  } finally {
+    uploadingSlug.value = null;
+    editingPkgSlug.value = null;
+  }
+};
+
+const onDemoBannerPicked = async (e: Event) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  uploadingDemoBanner.value = true;
+  try {
+    const url = await uploadAdminB2BImage(file);
+    await setDemoBannerImage(url);
+    push.success('Đã cập nhật ảnh nút Demo sản phẩm!');
+  } catch (err: any) {
+    push.error(err?.message || 'Không thể tải ảnh lên.');
+  } finally {
+    uploadingDemoBanner.value = false;
+  }
+};
 
 useHead(() => ({
   title: t('b2b.page_title'),
@@ -44,6 +106,7 @@ function selectPackage(pkg: B2BPackage) {
 }
 
 onMounted(() => {
+  loadB2BConfig();
   const pkgParam = String(route.query.pkg || '').trim();
   if (pkgParam) {
     const found = findB2BPackage(pkgParam, locale.value);
@@ -209,12 +272,16 @@ async function copyBrief() {
         </div>
       </div>
 
+      <input ref="pkgFileInputRef" type="file" accept="image/*" class="hidden" @change="onPkgFilePicked" />
+      <input ref="demoBannerInputRef" type="file" accept="image/*" class="hidden" @change="onDemoBannerPicked" />
+
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <article
           v-for="pkg in packages"
           :key="pkg.code"
+          @click="openPackageDetail(pkg.slug)"
           :class="[
-            'group flex flex-col justify-between rounded-[28px] overflow-hidden border transition-all duration-300 vl-card-lift bg-white dark:bg-[#181818]',
+            'group cursor-pointer flex flex-col justify-between rounded-[28px] overflow-hidden border transition-all duration-300 vl-card-lift bg-white dark:bg-[#181818]',
             pkg.featured
               ? 'border-[#54713d] dark:border-[#fbe454] ring-2 ring-[#54713d]/20 dark:ring-[#fbe454]/30 shadow-lg'
               : 'border-black/[0.08] dark:border-white/[0.08] shadow-sm hover:shadow-md',
@@ -222,25 +289,35 @@ async function copyBrief() {
           <div>
             <div class="relative aspect-[16/10] overflow-hidden bg-[#233318]">
               <img
-                :src="pkg.image"
+                :src="getPackageImage(pkg.slug, pkg.image)"
                 :alt="`${pkg.code} ${pkg.name}`"
                 loading="lazy"
-                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
               <div class="absolute inset-0 bg-gradient-to-t from-[#1b2812]/90 via-transparent to-black/25"></div>
 
               <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                 <span class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454] border border-white/15">
                   {{ pkg.code }} / {{ pkg.tier }}
                 </span>
-                <span
-                  v-if="pkg.featured"
-                  class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-[11px] font-extrabold uppercase tracking-wide shadow">
-                  {{ $t('b2b.featured_badge') }}
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    v-if="isAdmin"
+                    type="button"
+                    :disabled="uploadingSlug === pkg.slug"
+                    @click.stop.prevent="triggerChangePkgImage(pkg.slug)"
+                    class="px-2.5 py-1 rounded-full bg-black/75 hover:bg-[#fbe454] text-white hover:text-[#1c2b12] text-[11px] font-extrabold border border-white/25 backdrop-blur-md transition shadow">
+                    {{ uploadingSlug === pkg.slug ? 'Đang tải...' : '📷 Đổi ảnh' }}
+                  </button>
+                  <span
+                    v-if="pkg.featured"
+                    class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-[11px] font-extrabold uppercase tracking-wide shadow">
+                    {{ $t('b2b.featured_badge') }}
+                  </span>
+                </div>
               </div>
 
               <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3 text-white">
-                <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">{{ pkg.name }}</h3>
+                <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight group-hover:text-[#fbe454] transition-colors">{{ pkg.name }}</h3>
                 <div class="text-right flex-shrink-0">
                   <div class="text-lg sm:text-xl font-black text-[#fbe454] leading-none">{{ pkg.price }}</div>
                   <div v-if="pkg.priceUnit" class="text-[11px] text-white/80 mt-0.5">{{ pkg.priceUnit }}</div>
@@ -270,26 +347,18 @@ async function copyBrief() {
             <div class="text-xs text-neutral-600 dark:text-neutral-400">
               <strong class="text-[#54713d] dark:text-[#8fb573]">{{ $t('b2b.goal_label') }}</strong> {{ pkg.goal }}
             </div>
-            <div class="flex flex-col sm:flex-row gap-2.5">
-              <NuxtLink
-                :to="localePath(`/b2b/demo/${pkg.slug}`)"
-                class="h-11 px-4 rounded-full border border-[#54713d]/35 dark:border-[#fbe454]/40 bg-transparent hover:bg-[#54713d]/10 dark:hover:bg-white/10 text-[#54713d] dark:text-[#fbe454] font-bold text-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <UIcon name="i-heroicons-play-circle" class="w-4 h-4 flex-shrink-0" />
-                <span>{{ $t('b2b.view_demo') }}</span>
-              </NuxtLink>
-              <button
-                type="button"
-                @click="selectPackage(pkg)"
-                :class="[
-                  'flex-1 h-11 px-4 rounded-full font-bold text-sm transition active:scale-[0.98] flex items-center justify-center gap-1.5 whitespace-nowrap',
-                  pkg.featured
-                    ? 'bg-[#54713d] hover:bg-[#435c30] text-white shadow-sm'
-                    : 'bg-[#f2f2ed] hover:bg-[#54713d] hover:text-white dark:bg-neutral-800 dark:hover:bg-[#54713d] text-neutral-900 dark:text-white',
-                ]">
-                <span>{{ pkg.cta }}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              @click.stop="selectPackage(pkg)"
+              :class="[
+                'w-full h-11 px-4 rounded-full font-bold text-sm transition active:scale-[0.98] flex items-center justify-center gap-1.5 whitespace-nowrap',
+                pkg.featured
+                  ? 'bg-[#54713d] hover:bg-[#435c30] text-white shadow-sm'
+                  : 'bg-[#f2f2ed] hover:bg-[#54713d] hover:text-white dark:bg-neutral-800 dark:hover:bg-[#54713d] text-neutral-900 dark:text-white',
+              ]">
+              <span>{{ pkg.cta }}</span>
+              <span aria-hidden="true">→</span>
+            </button>
           </div>
         </article>
 
@@ -304,19 +373,36 @@ async function copyBrief() {
             <p class="text-sm text-white/85 leading-relaxed">
               {{ $t('b2b.diff_desc') }}
             </p>
-            <div class="space-y-2 pt-2 text-xs text-white/90">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-[#fbe454] text-[#1c2b12] font-extrabold">{{ $t('b2b.diff_b2b_tag') }}</span>
-                <span>{{ $t('b2b.diff_b2b_text') }}</span>
+
+            <!-- Nút ảnh Demo sản phẩm SMEs trọng tâm VINALENS NINH BÌNH -->
+            <div class="pt-1 space-y-1.5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454]">
+                Nơi Demo sản phẩm thực tế của SMEs:
               </div>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-white/20 text-white font-bold">{{ $t('b2b.diff_b2c_tag') }}</span>
-                <span>{{ $t('b2b.diff_b2c_text') }}</span>
+              <div class="relative group/dbtn rounded-2xl overflow-hidden border border-[#fbe454]/45 hover:border-[#fbe454] shadow-lg bg-[#162111]">
+                <NuxtLink :to="localePath('/b2b/showcase')" class="block relative h-32 sm:h-36 w-full">
+                  <img
+                    :src="demoBannerImage"
+                    alt="VINALENS Ninh Bình — Demo Sản Phẩm SMEs"
+                    class="w-full h-full object-cover object-[center_43%] transition-transform duration-500 group-hover/dbtn:scale-105 block" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15 pointer-events-none" />
+                  <span class="absolute bottom-2 right-2.5 px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-[11px] font-extrabold shadow">
+                    Xem sản phẩm SMEs →
+                  </span>
+                </NuxtLink>
+                <button
+                  v-if="isAdmin"
+                  type="button"
+                  :disabled="uploadingDemoBanner"
+                  @click.stop.prevent="demoBannerInputRef?.click()"
+                  class="absolute top-2 right-2 z-10 px-2.5 py-1 rounded-full bg-black/75 hover:bg-[#fbe454] text-white hover:text-[#1c2b12] text-[10px] font-extrabold border border-white/25 backdrop-blur-md transition">
+                  {{ uploadingDemoBanner ? 'Đang tải...' : '📷 Đổi ảnh' }}
+                </button>
               </div>
             </div>
           </div>
 
-          <div class="pt-6 space-y-2.5">
+          <div class="pt-4 space-y-2.5">
             <NuxtLink
               :to="localePath('/lens')"
               class="w-full h-11 rounded-full bg-white text-[#233318] hover:bg-[#fbe454] font-bold text-sm transition flex items-center justify-center gap-1.5">

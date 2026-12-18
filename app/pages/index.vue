@@ -274,7 +274,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
         <img
           src="/images/vinalens-ninh-binh-banner.jpg"
           :alt="$t('home.nb3d_title')"
-          class="w-full h-full object-cover object-[center_58%] transition-transform duration-700 group-hover:scale-105 block" />
+          class="w-full h-full object-cover object-[center_45%] transition-transform duration-700 group-hover:scale-105 block" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
         <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-[#fbe454]/40 text-[#fbe454] text-[10px] font-black uppercase tracking-wider">
           {{ $t('home.nb3d_badge') }}

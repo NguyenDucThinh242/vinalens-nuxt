@@ -23,7 +23,34 @@ const isOwner = computed<boolean>(() => Boolean(data.value?.isOwner));
 const isPendingOwner = computed<boolean>(() => Boolean(data.value?.isPendingOwner));
 const viewerIsAdmin = computed<boolean>(() => Boolean(data.value?.viewerIsAdmin));
 const canManage = computed<boolean>(() => Boolean(data.value?.canManage));
+const adminConsoleOpen = useState<boolean>('vinalens_admin_console_open', () => false);
 const liveViewCount = ref<number>(0);
+
+const deleteThisBusiness = async () => {
+  if (!business.value) return;
+  if (!confirm(`Xoá vĩnh viễn Page "${business.value.name}" khỏi hệ thống?`)) return;
+  try {
+    await $fetch(`/api/businesses/${slug.value}`, { method: 'DELETE' });
+    push.success(`Đã xoá Page "${business.value.name}"!`);
+    await navigateTo(localePath('/business'));
+  } catch (err: any) {
+    push.error(err?.data?.statusMessage || 'Không thể xoá Page doanh nghiệp.');
+  }
+};
+
+const deleteReview = async (revId: number) => {
+  if (!confirm('Xoá nhận xét này?')) return;
+  try {
+    await $fetch(`/api/businesses/${slug.value}/reviews`, {
+      method: 'DELETE',
+      query: { id: revId },
+    });
+    await refresh();
+    push.success('Đã xoá đánh giá!');
+  } catch (err: any) {
+    push.error(err?.data?.statusMessage || 'Không thể xoá đánh giá.');
+  }
+};
 
 watch(
   () => business.value?.view_count,
@@ -374,6 +401,20 @@ const formatPrice = (val: number | string) => {
               class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
               + {{ $t('business.publish_from_profile') }}
             </NuxtLink>
+            <button
+              v-if="viewerIsAdmin"
+              type="button"
+              @click="adminConsoleOpen = true"
+              class="px-3.5 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold transition">
+              👑 Trao quyền
+            </button>
+            <button
+              v-if="viewerIsAdmin"
+              type="button"
+              @click="deleteThisBusiness"
+              class="px-3.5 py-2 rounded-full bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-950/70 dark:text-red-300 text-xs font-extrabold transition">
+              🗑 Xoá Page
+            </button>
           </div>
           <button
             type="button"
@@ -792,9 +833,18 @@ const formatPrice = (val: number | string) => {
 
         <div v-if="reviews.length" class="space-y-3">
           <div v-for="rev in reviews" :key="rev.id" class="p-4 rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/60 space-y-1">
-            <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center justify-between text-xs gap-2">
               <span class="font-extrabold text-neutral-900 dark:text-white">{{ rev.author_name }}</span>
-              <span class="px-2 py-0.5 rounded-full bg-[#fbe454] text-[#1c2b12] font-black">★ {{ rev.rating }}/5</span>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-[#fbe454] text-[#1c2b12] font-black">★ {{ rev.rating }}/5</span>
+                <button
+                  v-if="viewerIsAdmin || (userId && rev.user_id === userId)"
+                  type="button"
+                  @click="deleteReview(rev.id)"
+                  class="text-[11px] font-extrabold text-red-600 dark:text-red-400 hover:underline">
+                  🗑 Xoá
+                </button>
+              </div>
             </div>
             <p class="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">{{ rev.comment }}</p>
           </div>

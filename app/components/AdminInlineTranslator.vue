@@ -337,37 +337,41 @@ watch(isAdmin, (val) => {
 <template>
   <!-- Toàn bộ giao diện sửa chữ chỉ xuất hiện khi tài khoản là ADMIN -->
   <div v-if="isAdmin" data-vl-admin-editor="1">
-    <!-- Thanh công cụ nổi dành riêng cho Admin -->
-    <div
-      class="fixed left-3 md:left-[84px] bottom-[74px] md:bottom-5 z-50 flex items-center gap-2 rounded-full px-3.5 py-2 shadow-2xl border transition-all"
-      :class="
-        editMode
-          ? 'bg-[#fbe454] text-[#1c2b12] border-[#1c2b12]/20 ring-4 ring-[#fbe454]/35'
-          : 'bg-[#1c2b12]/95 text-white border-white/15 hover:bg-[#263b18]'
-      ">
-      <button
-        type="button"
-        @click="toggleEditMode"
-        class="flex items-center gap-2 text-xs font-extrabold tracking-wide">
-        <span
-          class="w-2.5 h-2.5 rounded-full"
-          :class="editMode ? 'bg-red-600 animate-ping' : 'bg-[#fbe454]'"></span>
-        <span>
-          {{ editMode ? 'ĐANG BẬT SỬA CHỮ (Bấm vào chữ bất kỳ)' : '✎ Admin: Sửa chữ VI / EN' }}
+    <!-- Thanh công cụ nổi dành riêng cho Admin: Sửa chữ VI/EN + Nút Trao quyền & Quản trị toàn quyền -->
+    <div class="fixed left-3 md:left-[84px] bottom-[74px] md:bottom-5 z-50 flex flex-wrap items-center gap-2">
+      <div
+        class="flex items-center gap-2 rounded-full px-3.5 py-2 shadow-2xl border transition-all"
+        :class="
+          editMode
+            ? 'bg-[#fbe454] text-[#1c2b12] border-[#1c2b12]/20 ring-4 ring-[#fbe454]/35'
+            : 'bg-[#1c2b12]/95 text-white border-white/15 hover:bg-[#263b18]'
+        ">
+        <button
+          type="button"
+          @click="toggleEditMode"
+          class="flex items-center gap-2 text-xs font-extrabold tracking-wide">
+          <span
+            class="w-2.5 h-2.5 rounded-full"
+            :class="editMode ? 'bg-red-600 animate-ping' : 'bg-[#fbe454]'"></span>
+          <span>
+            {{ editMode ? 'ĐANG BẬT SỬA CHỮ (Bấm vào chữ bất kỳ)' : '✎ Admin: Sửa chữ VI / EN' }}
+          </span>
+        </button>
+
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/15">
+          {{ locale === 'vi' ? 'VI' : 'EN' }}
         </span>
-      </button>
 
-      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/15">
-        {{ locale === 'vi' ? 'Đang xem: VI' : 'Đang xem: EN' }}
-      </span>
+        <button
+          v-if="editMode"
+          type="button"
+          @click="toggleEditMode"
+          class="ml-1 px-2 py-0.5 rounded-full bg-[#1c2b12] text-[#fbe454] text-[10px] font-extrabold hover:opacity-90">
+          Tắt
+        </button>
+      </div>
 
-      <button
-        v-if="editMode"
-        type="button"
-        @click="toggleEditMode"
-        class="ml-1 px-2 py-0.5 rounded-full bg-[#1c2b12] text-[#fbe454] text-[10px] font-extrabold hover:opacity-90">
-        Tắt
-      </button>
+      <AdminPowerConsole />
     </div>
 
     <!-- Hộp thoại 2 ô: Nhãn Tiếng Việt & Nhãn Tiếng Anh -->

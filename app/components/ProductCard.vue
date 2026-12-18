@@ -12,10 +12,9 @@ import { slugifyVi } from '~/data/vietnamRegions';
 const localePath = useLocalePath();
 const { t } = useI18n();
 const { wishlist, toggleWishlist } = useWishlist();
-const user = useSupabaseUser();
-const session = useSupabaseSession();
+const { isAdmin, userId: currentUserId } = useAccountRole();
 
-defineProps<{
+const props = defineProps<{
   products: Array<any>;
 }>();
 
@@ -23,9 +22,31 @@ const emit = defineEmits<{
   (e: 'deleted', id: number): void;
 }>();
 
-const currentUserId = computed(() => user.value?.sub || session.value?.user?.id || null);
 const activeSlide = ref<Record<number, number>>({});
 const openMenuId = ref<number | null>(null);
+const deletedIds = ref<number[]>([]);
+
+const visibleProducts = computed(() =>
+  (props.products || []).filter((p) => !deletedIds.value.includes(Number(p.databaseId)))
+);
+
+const canEditOrDelete = (product: any) =>
+  Boolean(isAdmin.value || (currentUserId.value && product.userId === currentUserId.value));
+
+const handleQuickDelete = async (e: Event, product: any) => {
+  e.preventDefault();
+  e.stopPropagation();
+  openMenuId.value = null;
+  if (!confirm(`Xoá bài đăng "${product.name}"?`)) return;
+  try {
+    await $fetch(`/api/posts/${product.databaseId}`, { method: 'DELETE' });
+    deletedIds.value = [...deletedIds.value, Number(product.databaseId)];
+    emit('deleted', Number(product.databaseId));
+    push.success('Đã xoá bài đăng!');
+  } catch (err: any) {
+    push.error(err?.data?.statusMessage || 'Không thể xoá bài đăng.');
+  }
+};
 
 const isSaved = (id: number) => wishlist.value.some((item) => item.databaseId === id);
 
@@ -100,7 +121,7 @@ const pauseCardVideo = (e: Event) => {
 
 <template>
   <article
-    v-for="product in products"
+    v-for="product in visibleProducts"
     :key="product.databaseId"
     class="break-inside-avoid mb-4 sm:mb-5 relative group select-none vl-card-lift">
     <NuxtLink
@@ -254,12 +275,19 @@ const pauseCardVideo = (e: Event) => {
         {{ product.businessSlug ? $t('business.view_profile') : $t('profile.view_author_profile') }} →
       </NuxtLink>
       <NuxtLink
-        v-if="currentUserId && product.userId === currentUserId"
+        v-if="canEditOrDelete(product)"
         :to="localePath(`/create?edit=${product.databaseId}`)"
         @click="openMenuId = null"
         class="block px-3 py-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 text-amber-600 dark:text-amber-400">
-        {{ $t('card.edit_post_effect') }}
+        ✎ {{ $t('card.edit_post_effect') }}
       </NuxtLink>
+      <button
+        v-if="canEditOrDelete(product)"
+        type="button"
+        @click="handleQuickDelete($event, product)"
+        class="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/60 text-red-600 dark:text-red-400 font-bold">
+        🗑 Xoá bài đăng
+      </button>
       <button
         type="button"
         @click="copyLink($event, product)"

@@ -40,7 +40,29 @@ onMounted(() => {
 
 const product = computed(() => productResult.value);
 const { wishlist, toggleWishlist } = useWishlist();
-const { currentUser, userId: currentUserId, roleLabel } = useAccountRole();
+const { currentUser, userId: currentUserId, isAdmin, roleLabel } = useAccountRole();
+const canManagePost = computed(() =>
+  Boolean(isAdmin.value || (currentUserId.value && product.value?.userId === currentUserId.value))
+);
+
+const deleteCurrentPost = async () => {
+  if (!product.value?.databaseId) return;
+  if (!confirm(`Xoá vĩnh viễn bài đăng "${product.value.name}"?`)) return;
+  try {
+    await $fetch(`/api/posts/${product.value.databaseId}`, { method: 'DELETE' });
+    push.success('Đã xoá bài đăng!');
+    await router.push(localePath('/'));
+  } catch (err: any) {
+    push.error(err?.data?.statusMessage || 'Không thể xoá bài đăng.');
+  }
+};
+
+const removeComment = (idx: number) => {
+  comments.value.splice(idx, 1);
+  try {
+    localStorage.setItem(`vinalens-notes-${product.value.databaseId}`, JSON.stringify(comments.value));
+  } catch {}
+};
 const isSaved = computed(() => wishlist.value.some((item) => item.databaseId === product.value?.databaseId));
 
 const images = computed(() => {
@@ -332,22 +354,39 @@ const goBack = () => {
             </div>
 
             <div class="pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-3">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-sm font-bold text-neutral-900 dark:text-white">
                   {{ $t('post.notes_count', { count: comments.length }) }}
                 </span>
-                <NuxtLink
-                  v-if="currentUserId && product.userId === currentUserId"
-                  :to="localePath(`/create?edit=${product.databaseId}`)"
-                  class="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline">
-                  {{ $t('post.edit_post') }}
-                </NuxtLink>
+                <div v-if="canManagePost" class="flex items-center gap-2">
+                  <NuxtLink
+                    :to="localePath(`/create?edit=${product.databaseId}`)"
+                    class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 text-xs font-extrabold hover:opacity-90">
+                    ✎ {{ $t('post.edit_post') }}
+                  </NuxtLink>
+                  <button
+                    type="button"
+                    @click="deleteCurrentPost"
+                    class="px-3 py-1 rounded-full bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300 text-xs font-extrabold hover:opacity-90">
+                    🗑 Xoá bài
+                  </button>
+                </div>
               </div>
 
               <div v-if="comments.length" class="space-y-2 max-h-36 overflow-y-auto pr-1">
-                <div v-for="(c, i) in comments" :key="i" class="text-xs bg-neutral-50 dark:bg-neutral-800/60 rounded-xl px-3 py-2">
-                  <span class="font-bold text-neutral-900 dark:text-white mr-1.5">{{ c.author }}</span>
-                  <span class="text-neutral-700 dark:text-neutral-300">{{ c.text }}</span>
+                <div v-for="(c, i) in comments" :key="i" class="text-xs bg-neutral-50 dark:bg-neutral-800/60 rounded-xl px-3 py-2 flex items-start justify-between gap-2">
+                  <div>
+                    <span class="font-bold text-neutral-900 dark:text-white mr-1.5">{{ c.author }}</span>
+                    <span class="text-neutral-700 dark:text-neutral-300">{{ c.text }}</span>
+                  </div>
+                  <button
+                    v-if="isAdmin"
+                    type="button"
+                    @click="removeComment(i)"
+                    title="Xoá bình luận"
+                    class="text-[11px] font-bold text-red-500 hover:underline flex-shrink-0">
+                    Xoá
+                  </button>
                 </div>
               </div>
               <p v-else class="text-xs text-neutral-500 dark:text-neutral-400">

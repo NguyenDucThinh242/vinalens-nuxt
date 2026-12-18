@@ -120,6 +120,20 @@ const removePost = async (post: any) => {
   }
 };
 
+const adminConsoleOpen = useState<boolean>('vinalens_admin_console_open', () => false);
+
+const removeBusinessPage = async (biz: any) => {
+  if (!isAdmin.value) return;
+  if (!confirm(`Xoá vĩnh viễn Page SME "${biz.name}"?`)) return;
+  try {
+    await $fetch(`/api/businesses/${biz.slug}`, { method: 'DELETE' });
+    allBusinesses.value = allBusinesses.value.filter((b) => b.id !== biz.id);
+    push.success(`Đã xoá Page ${biz.name}!`);
+  } catch (err: any) {
+    push.error(err?.data?.statusMessage || 'Không thể xoá Page SME.');
+  }
+};
+
 const toggleBusinessStatus = async (biz: any) => {
   if (!isAdmin.value) return;
   const nextStatus = biz.status === 'approved' ? 'pending' : 'approved';
@@ -242,7 +256,14 @@ const toggleBusinessStatus = async (biz: any) => {
             </p>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              v-if="isAdmin"
+              type="button"
+              @click="adminConsoleOpen = true"
+              class="px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold transition">
+              👑 Trao quyền &amp; Quản trị
+            </button>
             <NuxtLink
               :to="localePath('/settings')"
               class="px-4 py-2 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-800 hover:opacity-85 transition">
@@ -366,6 +387,12 @@ const toggleBusinessStatus = async (biz: any) => {
                   @click="toggleBusinessStatus(biz)"
                   class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 text-[11px] font-bold">
                   {{ biz.status === 'approved' ? 'Tạm ẩn Page' : 'Duyệt Page' }}
+                </button>
+                <button
+                  type="button"
+                  @click="removeBusinessPage(biz)"
+                  class="px-3 py-1 rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300 text-[11px] font-extrabold">
+                  🗑 Xoá Page
                 </button>
               </div>
             </div>

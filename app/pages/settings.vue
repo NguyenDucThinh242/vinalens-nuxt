@@ -18,6 +18,7 @@ const localePath = useLocalePath();
 const colorMode = useColorMode();
 const { wishlist } = useWishlist();
 const { canPublish, isAdmin, roleLabel, refreshRoleAndAdmin } = useAccountRole();
+const adminConsoleOpen = useState<boolean>('vinalens_admin_console_open', () => false);
 
 const initialStudioTab = computed(() => {
   const q = route.query.tab?.toString();
@@ -290,7 +291,13 @@ const handleSignOut = async () => {
             <h2 class="text-xl font-bold">Bài biên tập của Admin (tách riêng với SMEs)</h2>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#53713a] text-white">{{ $t('settings.admin_badge') }}</span>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              @click="adminConsoleOpen = true"
+              class="px-4 py-2 rounded-full bg-[#1c2b12] text-[#fbe454] hover:opacity-90 text-xs font-extrabold transition">
+              👑 Trao quyền &amp; Toàn quyền
+            </button>
             <NuxtLink
               :to="localePath('/manage-posts')"
               class="px-4 py-2 rounded-full bg-[#fbe454] text-[#1c2b12] hover:opacity-90 text-xs font-extrabold transition">

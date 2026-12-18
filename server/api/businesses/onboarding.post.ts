@@ -30,6 +30,7 @@ export default defineEventHandler(async (event) => {
     contact_email?: string;
     website_url?: string;
     amenities?: string[];
+    owner_id?: string | null;
     offerings?: Array<{
       name: string;
       description?: string;
@@ -51,10 +52,16 @@ export default defineEventHandler(async (event) => {
   }
 
   const slug = toSlug(name);
+  const resolvedOwnerId = isAdmin
+    ? body?.owner_id !== undefined
+      ? body.owner_id || null
+      : null
+    : userId;
+
   const { data: biz, error } = await client
     .from('businesses')
     .insert({
-      owner_id: userId,
+      owner_id: resolvedOwnerId,
       name,
       slug,
       sector: (body?.sector || 'Resort & Lưu trú').trim(),

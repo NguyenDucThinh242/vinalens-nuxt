@@ -1,5 +1,16 @@
 import { push } from 'notivue';
 import type { Database } from '~/types/database.types';
+import { computeJourneyStats, resolvePinProvince } from '~/utils/travelMap';
+
+export interface SaveToastState {
+  visible: boolean;
+  provinceName: string;
+  provinceSlug: string;
+  provinceCount: number;
+  totalProvinces: number;
+  totalSaved: number;
+  timestamp: number;
+}
 
 export interface VinaPinItem {
   databaseId: number;
@@ -27,6 +38,19 @@ export const useWishlist = () => {
   const wishlist = useState<VinaPinItem[]>('wishlist', () => []);
   const isLoaded = useState<boolean>('wishlist_loaded', () => false);
   const loadedForUser = useState<string | null>('wishlist_user', () => null);
+  const saveToast = useState<SaveToastState>('save_journey_toast', () => ({
+    visible: false,
+    provinceName: '',
+    provinceSlug: '',
+    provinceCount: 0,
+    totalProvinces: 0,
+    totalSaved: 0,
+    timestamp: 0,
+  }));
+
+  const dismissSaveToast = () => {
+    saveToast.value = { ...saveToast.value, visible: false };
+  };
 
   const userId = computed(() => (user.value as any)?.id || (user.value as any)?.sub || session.value?.user?.id || null);
 
@@ -127,11 +151,34 @@ export const useWishlist = () => {
         // Đồng bộ lại từ DB nếu postId thật trên Postgres khác với ID tạm
         await loadWishlist(true);
       }
-      push.success(
-        exists
-          ? `Đã bỏ lưu "${item.location || item.name}"`
-          : `Đã lưu "${item.location || item.name}" vào tài khoản`
-      );
+
+      if (exists) {
+        push.success(`Đã bỏ lưu "${item.location || item.name}"`);
+      } else {
+        const stats = computeJourneyStats(wishlist.value);
+        const match = resolvePinProvince(item);
+        const provName = match?.province.name || item.location || 'Việt Nam';
+        const provSlug = match?.province.slug || '';
+        const provCount = provSlug ? stats.countsBySlug[provSlug] || 1 : wishlist.value.length;
+
+        const now = Date.now();
+        saveToast.value = {
+          visible: true,
+          provinceName: provName,
+          provinceSlug: provSlug,
+          provinceCount: provCount,
+          totalProvinces: stats.litProvinceCount,
+          totalSaved: wishlist.value.length,
+          timestamp: now,
+        };
+        if (import.meta.client) {
+          setTimeout(() => {
+            if (saveToast.value.timestamp === now) {
+              saveToast.value = { ...saveToast.value, visible: false };
+            }
+          }, 4200);
+        }
+      }
       return true;
     } catch (err: any) {
       wishlist.value = previous;
@@ -166,6 +213,8 @@ export const useWishlist = () => {
   return {
     wishlist,
     isLoaded,
+    saveToast,
+    dismissSaveToast,
     loadWishlist,
     toggleWishlist,
     removeFromList,

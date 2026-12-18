@@ -10,6 +10,10 @@ const props = defineProps<{
   activeTheme?: AtlasThemeKey;
   highlightedSlugs?: string[];
   provincePhotosMap?: Record<string, AtlasPhotoItem[]>;
+  savedCounts?: Record<string, number>;
+  showJourneyLine?: boolean;
+  dimmed?: boolean;
+  hideNinhBinhCallout?: boolean;
 }>();
 
 defineEmits<{
@@ -74,7 +78,70 @@ const endDrag = () => {
   dragging.value = false;
 };
 
+const isJourneyMode = computed(() => props.savedCounts !== undefined);
+
+const savedPinList = computed(() => {
+  if (!props.savedCounts) return [];
+  return atlasList
+    .filter((item) => (props.savedCounts?.[item.province.slug] || 0) > 0)
+    .map((item) => ({
+      slug: item.province.slug,
+      name: item.province.name,
+      x: item.meta.svgX,
+      y: item.meta.svgY,
+      count: props.savedCounts![item.province.slug]!,
+    }))
+    .sort((a, b) => a.y - b.y);
+});
+
+const journeyPathD = computed(() => {
+  const pts = savedPinList.value;
+  if (!props.showJourneyLine || pts.length < 2) return '';
+  let d = `M ${pts[0]!.x.toFixed(1)} ${pts[0]!.y.toFixed(1)}`;
+  for (let i = 1; i < pts.length; i++) {
+    const prev = pts[i - 1]!;
+    const curr = pts[i]!;
+    const dx = curr.x - prev.x;
+    const dy = curr.y - prev.y;
+    // Slight alternating curve arc over the East Sea / highlands for natural travel line feel
+    const sign = i % 2 === 1 ? 1 : -1;
+    const bend = Math.min(48, Math.max(16, Math.hypot(dx, dy) * 0.16));
+    const cx = (prev.x + curr.x) / 2 + sign * bend;
+    const cy = (prev.y + curr.y) / 2 - Math.abs(dx) * 0.08;
+    d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
+  }
+  return d;
+});
+
 const pathStyle = (slug: string) => {
+  if (props.dimmed) {
+    return {
+      fill: 'rgba(232, 233, 220, 0.22)',
+      stroke: 'rgba(251, 228, 84, 0.22)',
+      strokeWidth: '1.1',
+    };
+  }
+  if (isJourneyMode.value) {
+    const count = props.savedCounts?.[slug] || 0;
+    if (slug === props.modelValue && count > 0) {
+      return {
+        fill: '#fbe454',
+        stroke: '#13291d',
+        strokeWidth: '2.4',
+      };
+    }
+    if (count > 0) {
+      return {
+        fill: count >= 3 ? '#f6d448' : '#8fb573',
+        stroke: '#13291d',
+        strokeWidth: '1.6',
+      };
+    }
+    return {
+      fill: 'rgba(232, 233, 220, 0.34)',
+      stroke: 'rgba(46, 76, 54, 0.72)',
+    };
+  }
   if (!props.activeTheme || props.activeTheme === 'all') return {};
   if (slug === props.modelValue) return {};
   return highlightedSet.value.has(slug) ? { opacity: 1 } : { opacity: 0.42 };
@@ -664,8 +731,26 @@ watch(
         <text x="708" y="928" text-anchor="middle" class="island-label">QĐ. Trường Sa (Khánh Hòa)</text>
       </g>
 
+      <!-- Đường nối hành trình xuyên Việt (Journey Mode) -->
+      <g v-if="journeyPathD" class="pointer-events-none">
+        <path
+          :d="journeyPathD"
+          fill="none"
+          stroke="rgba(251, 228, 84, 0.25)"
+          stroke-width="6"
+          stroke-linecap="round" />
+        <path
+          :d="journeyPathD"
+          fill="none"
+          stroke="#fbe454"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-dasharray="7 6"
+          class="journey-dash" />
+      </g>
+
       <!-- Các chấm ghim tỉnh nổi bật theo chủ đề + Radar đỏ vàng tại tỉnh đang chọn -->
-      <g class="pointer-events-none">
+      <g v-if="!isJourneyMode && !dimmed" class="pointer-events-none">
         <template v-for="item in atlasList" :key="`pin-${item.province.slug}`">
           <circle
             v-if="(!activeTheme || activeTheme === 'all' || highlightedSet.has(item.province.slug)) && item.province.slug !== modelValue"
@@ -682,8 +767,44 @@ watch(
         </g>
       </g>
 
+      <!-- Pin phát sáng kèm số lượng (Journey Mode) -->
+      <g v-if="isJourneyMode && savedPinList.length" class="journey-pins">
+        <g
+          v-for="pin in savedPinList"
+          :key="`saved-pin-${pin.slug}`"
+          class="cursor-pointer"
+          @click.stop="$emit('update:modelValue', pin.slug)">
+          <circle
+            :cx="pin.x"
+            :cy="pin.y"
+            :r="modelValue === pin.slug ? 20 : 15"
+            fill="rgba(251,228,84,0.24)"
+            stroke="#fbe454"
+            stroke-width="1.4"
+            class="pulse-ring" />
+          <circle
+            :cx="pin.x"
+            :cy="pin.y"
+            :r="modelValue === pin.slug ? 12 : 10"
+            :fill="modelValue === pin.slug ? '#e15145' : '#162412'"
+            stroke="#fbe454"
+            stroke-width="2.2" />
+          <text
+            :x="pin.x"
+            :y="pin.y + 4"
+            text-anchor="middle"
+            :fill="modelValue === pin.slug ? '#ffffff' : '#fbe454'"
+            font-size="11.5"
+            font-weight="800">
+            {{ pin.count }}
+          </text>
+          <title>{{ pin.name }} · {{ pin.count }} điểm đã lưu</title>
+        </g>
+      </g>
+
       <!-- Notice + Mũi tên hiệu ứng chỉ vào Ninh Bình để bấm mở 3D Ninh Bình -->
       <g
+        v-if="!hideNinhBinhCallout"
         class="nb-callout-group"
         role="button"
         tabindex="0"
@@ -817,6 +938,9 @@ watch(
 }
 .nb-arrow-dash {
   animation: nbDashMove 1.4s linear infinite;
+}
+.journey-dash {
+  animation: nbDashMove 1.6s linear infinite;
 }
 .nb-beacon-ring {
   transform-box: fill-box;

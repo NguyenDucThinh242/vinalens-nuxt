@@ -5,8 +5,17 @@ const router = useRouter();
 const localePath = useLocalePath();
 const { name } = useAppConfig().site;
 const { canPublish } = useAccountRole();
+const { loadB2BConfig, getPackageImage } = useB2BShowcaseConfig();
 
 const { t } = useI18n();
+
+const b2bSlashStrips = computed(() => [
+  { code: '01', slug: 'local-explore', fallback: '/images/packages/01-local-explore.jpg', label: 'Gói 01 · 0đ' },
+  { code: '02', slug: 'local-starter', fallback: '/images/packages/02-local-starter.jpg', label: 'Gói 02 · 4,9tr' },
+  { code: '03', slug: 'local-story', fallback: '/images/packages/03-local-story.jpg', label: 'Gói 03 · 9,9tr' },
+  { code: '04', slug: 'local-signature', fallback: '/images/packages/04-local-signature.jpg', label: 'Gói 04 · 19,9tr+' },
+  { code: '05', slug: 'local-growth', fallback: '/images/packages/05-local-growth.jpg', label: 'Gói 05 · Duy trì' },
+]);
 
 const tabs = computed(() => [
   { key: '', label: t('tabs.for_you') },
@@ -181,6 +190,7 @@ async function fetchPosts() {
 onMounted(() => {
   updateColumnCount();
   window.addEventListener('resize', updateColumnCount);
+  loadB2BConfig();
   if (route.query.category === 'about-us') {
     router.replace(localePath('/b2b#about-us'));
     return;
@@ -260,22 +270,42 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
     </div>
 
-    <!-- Khối Spotlight Kép chuẩn Taste Skill 2.5: Art Map Việt Nam xoay ngang khớp khung + Map Ninh Bình 3D kèm logo VINALENS rõ nét -->
+    <!-- Khối Spotlight Kép: Ghép 5 lát chéo / / / / / đại diện 5 Gói B2B + Map Ninh Bình 3D kèm nhãn rõ tương phản -->
     <div class="vl-hero-enter mb-6 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-      <div class="lg:col-span-7 group relative overflow-hidden rounded-[22px] bg-[#172413] text-white px-5 sm:px-6 py-4.5 min-h-[168px] lg:h-[184px] flex flex-col justify-between gap-3.5 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
-        <img
-          src="/images/vietnam-art-map-banner.jpg"
-          alt="Art Map Việt Nam 34 tỉnh thành"
-          class="absolute inset-0 w-full h-full object-cover object-right vl-photo-zoom pointer-events-none select-none" />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#162211]/90 via-[#172413]/40 to-transparent pointer-events-none" />
+      <div class="lg:col-span-7 relative overflow-hidden rounded-[22px] bg-[#162211] text-white px-5 sm:px-6 py-4.5 min-h-[172px] lg:h-[184px] flex flex-col justify-between gap-3.5 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
+        <!-- 5 lát cắt chéo / / / / / tương ứng 5 gói B2B (bấm vào từng lát mở thẳng trang gói đó) -->
+        <div
+          class="absolute inset-y-0 right-[-24px] w-[64%] sm:w-[60%] flex -skew-x-[15deg] overflow-hidden select-none"
+          aria-label="5 gói giải pháp B2B">
+          <NuxtLink
+            v-for="strip in b2bSlashStrips"
+            :key="strip.code"
+            :to="localePath(`/b2b/demo/${strip.slug}`)"
+            :title="strip.label"
+            class="group/sl relative flex-1 h-full overflow-hidden border-l-2 border-[#162211] first:border-l-0 transition-[flex-grow] duration-300 hover:flex-[1.45]">
+            <img
+              :src="getPackageImage(strip.slug, strip.fallback)"
+              :alt="strip.label"
+              loading="eager"
+              class="w-[155%] max-w-none h-full -ml-[27%] skew-x-[15deg] scale-[1.16] object-cover transition-transform duration-500 group-hover/sl:scale-[1.25] brightness-[0.94] group-hover/sl:brightness-105" />
+            <span class="absolute top-2.5 right-2 skew-x-[15deg] px-1.5 py-0.5 rounded bg-[#181916]/80 text-[#fbe454] text-[9.5px] font-extrabold tracking-wider border border-[#fbe454]/35 opacity-85 group-hover/sl:opacity-100 group-hover/sl:bg-[#fbe454] group-hover/sl:text-[#181916] transition-colors">
+              {{ strip.code }}
+            </span>
+          </NuxtLink>
+        </div>
 
-        <div class="relative z-10 space-y-2 max-w-md">
+        <!-- Lớp chuyển mềm bên trái để chữ luôn nổi rõ mà vẫn khoe trọn 5 lát chéo / / / / / bên phải -->
+        <div
+          style="background: linear-gradient(90deg, #162211 0%, #162211 36%, rgba(22,34,17,0.78) 47%, rgba(22,34,17,0) 58%);"
+          class="absolute inset-0 pointer-events-none" />
+
+        <div class="relative z-10 space-y-2 max-w-[54%] sm:max-w-[46%] pointer-events-none">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#181916] text-[10px] font-extrabold uppercase tracking-wider shadow-2xs">
               {{ $t('home.b2b_badge') }}
             </span>
-            <span class="text-[11px] font-medium text-white/85 drop-shadow-2xs">
-              34 tỉnh thành · 5 SMEs Ninh Bình · Demo thực tế
+            <span class="hidden xl:inline text-[11px] font-medium text-white/85">
+              5 gói · 0đ – 19,9tr+
             </span>
           </div>
           <p class="text-sm sm:text-[16.5px] font-bold tracking-[-0.01em] text-[#fbfaf7] leading-snug drop-shadow-xs">
@@ -283,25 +313,25 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           </p>
         </div>
 
-        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-white/15">
-          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-white/15 pointer-events-none">
+          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold pointer-events-auto">
             <NuxtLink
               :to="localePath('/business')"
-              class="group/lnk inline-flex items-center gap-1 text-[#fbe454] hover:text-white transition-colors drop-shadow-2xs">
+              class="group/lnk inline-flex items-center gap-1 text-[#fbe454] hover:text-white transition-colors drop-shadow-xs">
               <span>5 SMEs Ninh Bình</span>
               <span aria-hidden="true" class="vl-arrow">→</span>
             </NuxtLink>
-            <span class="text-white/35">·</span>
+            <span class="text-white/40">·</span>
             <NuxtLink
               :to="localePath('/b2b/showcase')"
-              class="group/lnk inline-flex items-center gap-1 text-white/95 hover:text-[#fbe454] transition-colors drop-shadow-2xs">
+              class="group/lnk inline-flex items-center gap-1 text-white hover:text-[#fbe454] transition-colors drop-shadow-xs">
               <span>Kho Demo sản phẩm</span>
               <span aria-hidden="true" class="vl-arrow">→</span>
             </NuxtLink>
           </div>
           <NuxtLink
             :to="localePath('/b2b#packages')"
-            class="vl-btn px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f4db3b] text-[#181916] text-xs font-extrabold whitespace-nowrap shadow-sm inline-flex items-center gap-1">
+            class="vl-btn pointer-events-auto px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f4db3b] text-[#181916] text-xs font-extrabold whitespace-nowrap shadow-md inline-flex items-center gap-1">
             <span>{{ $t('home.b2b_cta') }}</span>
           </NuxtLink>
         </div>
@@ -314,17 +344,24 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           src="/images/ninh-binh-3d-map-banner.jpg"
           :alt="$t('home.nb3d_title')"
           class="w-full h-full object-cover object-center vl-photo-zoom block" />
-        <span class="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-[#181916]/82 backdrop-blur-md border border-white/20 text-[#fbe454] text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+        <!-- Nút/nhãn TIÊU ĐIỂM 3D nền đậm đặc 100% (#1c2817) tương phản rõ nét với chữ vàng #fbe454 -->
+        <span
+          style="background-color: #1c2817; color: #fbe454;"
+          class="absolute top-3.5 left-3.5 z-10 px-3 py-1 rounded-full border border-[#181916]/40 text-[10.5px] font-extrabold uppercase tracking-wider shadow-md">
           {{ $t('home.nb3d_badge') }}
         </span>
-        <!-- Logo VINALENS kéo xuống rõ nét trong khung, không bao giờ bị cắt mất đỉnh chữ -->
-        <div class="absolute top-3.5 right-3.5 z-10 px-2.5 py-1 rounded-xl bg-[#182412]/80 backdrop-blur-md border border-[#fbe454]/30 shadow-md pointer-events-none">
+        <!-- Logo VINALENS kéo xuống rõ nét trong khung -->
+        <div
+          style="background-color: #1c2817;"
+          class="absolute top-3.5 right-3.5 z-10 px-2.5 py-1 rounded-xl border border-[#fbe454]/35 shadow-md pointer-events-none">
           <img
             src="/logo-full.png"
             alt="VINALENS"
             class="h-6 sm:h-7 w-auto object-contain block" />
         </div>
-        <span class="absolute bottom-3 right-3 z-10 px-3.5 py-1.5 rounded-full bg-[#181916]/90 group-hover:bg-[#fbe454] group-hover:text-[#181916] backdrop-blur-md border border-[#fbe454]/50 text-[#fbe454] text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap shadow-md">
+        <span
+          style="background-color: #1c2817;"
+          class="absolute bottom-3 right-3 z-10 px-3.5 py-1.5 rounded-full group-hover:!bg-[#fbe454] text-[#fbe454] group-hover:!text-[#181916] border border-[#fbe454]/50 text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap shadow-md">
           {{ $t('home.nb3d_cta') }}
         </span>
       </NuxtLink>

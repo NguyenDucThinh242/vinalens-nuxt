@@ -34,6 +34,8 @@ const description = ref('');
 const activePreviewIndex = ref(0);
 
 const uploading = ref(false);
+const isDragging = ref(false);
+let dragCounter = 0;
 const submitting = ref(false);
 const errorMsg = ref('');
 const isAdmin = ref(false);
@@ -87,18 +89,22 @@ onMounted(async () => {
   }
 });
 
-const handleFileUpload = async (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  const files = input.files;
-  if (!files || !files.length || !userId.value) return;
+const uploadFiles = async (rawFiles: FileList | File[]) => {
+  const list = Array.from(rawFiles || []).filter(
+    (f) =>
+      f.type.startsWith('image/') ||
+      f.type.startsWith('video/') ||
+      /\.(jpe?g|png|webp|gif|avif|mp4|webm|mov)$/i.test(f.name)
+  );
+  if (!list.length || !userId.value) return;
 
   uploading.value = true;
   errorMsg.value = '';
   const uploadedUrls: string[] = [];
 
   try {
-    for (const file of Array.from(files)) {
-      const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    for (const file of list) {
+      const ext = file.name.split('.').pop()?.toLowerCase() || (file.type.startsWith('video/') ? 'mp4' : 'jpg');
       const isVid = file.type.startsWith('video/') || ['mp4', 'webm', 'mov'].includes(ext);
       const filePath = `${userId.value}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
       const { error } = await supabase.storage.from('post-images').upload(filePath, file, {
@@ -112,7 +118,7 @@ const handleFileUpload = async (event: Event) => {
       if (pub?.publicUrl) {
         if (isVid) {
           videoUrl.value = pub.publicUrl;
-          push.success('Đã tải video ngắn lên Supabase Storage!');
+          push.success('Đã tải video ngắn lên kho lưu trữ!');
         } else {
           uploadedUrls.push(pub.publicUrl);
         }
@@ -121,17 +127,68 @@ const handleFileUpload = async (event: Event) => {
 
     if (uploadedUrls.length > 0) {
       images.value = [...images.value, ...uploadedUrls];
-      activePreviewIndex.value = 0;
-      push.success(`Đã tải lên ${uploadedUrls.length} ảnh lên Supabase Storage!`);
+      activePreviewIndex.value = images.value.length - uploadedUrls.length;
+      push.success(`Đã tải lên ${uploadedUrls.length} ảnh thành công!`);
     }
   } catch (err: any) {
     errorMsg.value =
-      err?.message || 'Không thể tải ảnh lên bucket "post-images" (kiểm tra dung lượng tối đa 5MB hoặc dán URL ảnh bên dưới).';
+      err?.message || 'Không thể tải tệp lên kho lưu trữ (dung lượng tối đa 50MB hoặc dán đường dẫn bên dưới).';
   } finally {
     uploading.value = false;
-    input.value = '';
   }
 };
+
+const handleFileUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  if (input.files && input.files.length) {
+    await uploadFiles(input.files);
+  }
+  input.value = '';
+};
+
+const onDragEnter = (e: DragEvent) => {
+  if (!e.dataTransfer?.types?.includes('Files')) return;
+  dragCounter++;
+  isDragging.value = true;
+};
+
+const onDragLeave = () => {
+  dragCounter = Math.max(0, dragCounter - 1);
+  if (dragCounter === 0) isDragging.value = false;
+};
+
+const onDropFiles = async (e: DragEvent) => {
+  dragCounter = 0;
+  isDragging.value = false;
+  if (uploading.value) return;
+  const droppedFiles = e.dataTransfer?.files;
+  if (droppedFiles && droppedFiles.length) {
+    await uploadFiles(droppedFiles);
+  }
+};
+
+const onWindowPaste = async (e: ClipboardEvent) => {
+  if (uploading.value || !canPublish.value) return;
+  const target = e.target as HTMLElement | null;
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+  const items = Array.from(e.clipboardData?.items || []);
+  const files = items
+    .filter((it) => it.kind === 'file' && (it.type.startsWith('image/') || it.type.startsWith('video/')))
+    .map((it) => it.getAsFile())
+    .filter((f): f is File => Boolean(f));
+  if (files.length) {
+    e.preventDefault();
+    await uploadFiles(files);
+  }
+};
+
+onMounted(() => {
+  window.addEventListener('paste', onWindowPaste);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('paste', onWindowPaste);
+});
 
 const addImageUrl = () => {
   const val = urlInput.value.trim();
@@ -259,7 +316,18 @@ const handleSubmit = async () => {
 
       <form @submit.prevent="handleSubmit" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 space-y-4">
-          <div class="relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 aspect-[3/4] flex items-center justify-center">
+          <!-- Khung xem trước lớn cũng hỗ trợ Kéo & Thả trực tiếp ảnh/video vào -->
+          <div
+            @dragenter.prevent="onDragEnter"
+            @dragover.prevent
+            @dragleave.prevent="onDragLeave"
+            @drop.prevent="onDropFiles"
+            :class="[
+              'relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 aspect-[3/4] flex items-center justify-center border-2 transition-all',
+              isDragging
+                ? 'border-[#fbe454] ring-4 ring-[#fbe454]/30 scale-[1.01]'
+                : 'border-transparent',
+            ]">
             <video
               v-if="videoUrl"
               :src="videoUrl"
@@ -274,9 +342,36 @@ const handleSubmit = async () => {
               :src="images[activePreviewIndex]"
               alt="Preview"
               :class="['w-full h-full object-cover transition-all duration-300', getEffectFilterClass(imageEffect)]" />
-            <div v-else class="p-6 text-center text-xs text-neutral-500 dark:text-neutral-400">
-              {{ $t('create_page.no_media_yet') }}
+            <div v-else class="p-6 text-center space-y-2 text-xs text-neutral-500 dark:text-neutral-400">
+              <div class="w-12 h-12 mx-auto rounded-full bg-[#54713d]/15 text-[#54713d] dark:text-[#fbe454] flex items-center justify-center text-xl font-black">
+                ↑
+              </div>
+              <p class="font-extrabold text-sm text-neutral-800 dark:text-neutral-100">
+                Kéo &amp; thả ảnh hoặc video vào đây
+              </p>
+              <p>{{ $t('create_page.no_media_yet') }}</p>
+              <p class="text-[11px] opacity-80">Hoặc nhấn Ctrl + V để dán nhanh ảnh từ bộ nhớ tạm</p>
             </div>
+
+            <!-- Lớp phủ nổi lên khi người dùng đang rê file vào -->
+            <div
+              v-if="isDragging"
+              class="absolute inset-0 bg-[#1c2b12]/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-center p-6 text-white pointer-events-none">
+              <div class="w-14 h-14 rounded-full bg-[#fbe454] text-[#1c2b12] flex items-center justify-center text-2xl font-black animate-bounce">
+                ↓
+              </div>
+              <div class="text-base font-black text-[#fbe454]">Thả tệp vào đây để tải lên ngay!</div>
+              <div class="text-xs text-white/80">Hỗ trợ thả cùng lúc nhiều ảnh JPG, PNG, WebP hoặc video MP4, WebM</div>
+            </div>
+
+            <!-- Lớp phủ trạng thái đang tải -->
+            <div
+              v-if="uploading"
+              class="absolute inset-0 bg-black/65 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-white pointer-events-none">
+              <UIcon name="i-svg-spinners-90-ring-with-bg" size="30" class="text-[#fbe454]" />
+              <span class="text-xs font-extrabold">{{ $t('create_page.uploading_supabase') }}</span>
+            </div>
+
             <span v-if="images.length > 1" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-xs font-bold">
               {{ activePreviewIndex + 1 }}/{{ images.length }}
             </span>
@@ -302,12 +397,32 @@ const handleSubmit = async () => {
             </div>
           </div>
 
+          <!-- Vùng Kéo & Thả kiêm bấm chọn tệp -->
           <label
-            class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 hover:border-amber-500 p-4 cursor-pointer text-center transition">
+            @dragenter.prevent="onDragEnter"
+            @dragover.prevent
+            @dragleave.prevent="onDragLeave"
+            @drop.prevent="onDropFiles"
+            :class="[
+              'flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 cursor-pointer text-center transition-all',
+              isDragging
+                ? 'border-[#fbe454] bg-[#fbe454]/15 scale-[1.01]'
+                : 'border-neutral-300 dark:border-neutral-700 hover:border-[#54713d] dark:hover:border-[#fbe454] hover:bg-neutral-50 dark:hover:bg-neutral-800/60',
+            ]">
             <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple class="hidden" @change="handleFileUpload" :disabled="uploading" />
-            <UIcon :name="uploading ? 'i-svg-spinners-90-ring-with-bg' : 'i-iconamoon-sign-plus-bold'" size="22" class="mb-1 text-amber-500" />
-            <span class="text-xs font-bold">{{ uploading ? $t('create_page.uploading_supabase') : $t('create_page.choose_file') }}</span>
-            <span class="text-[11px] text-neutral-500 mt-0.5">{{ $t('create_page.file_formats_hint') }}</span>
+            <UIcon :name="uploading ? 'i-svg-spinners-90-ring-with-bg' : 'i-iconamoon-cloud-upload-fill'" size="26" class="mb-1.5 text-[#54713d] dark:text-[#fbe454]" />
+            <span class="text-xs sm:text-sm font-extrabold text-neutral-900 dark:text-white">
+              {{
+                uploading
+                  ? $t('create_page.uploading_supabase')
+                  : isDragging
+                    ? 'Thả ảnh / video vào đây!'
+                    : 'Kéo & thả ảnh hoặc video vào đây (hoặc bấm để chọn)'
+              }}
+            </span>
+            <span class="text-[11px] text-neutral-500 mt-1">
+              Hỗ trợ JPG, PNG, WebP và video ngắn MP4, WebM (tối đa 50MB) · Dán nhanh bằng Ctrl + V
+            </span>
           </label>
 
           <div class="space-y-1">

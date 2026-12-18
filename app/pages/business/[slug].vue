@@ -103,10 +103,9 @@ const asProductCards = computed(() => {
 
 const supabase = useSupabaseClient<any>();
 const uploadingAsset = ref<'cover' | 'logo' | null>(null);
+const draggingAsset = ref<'cover' | 'logo' | null>(null);
 
-const uploadPageImage = async (e: Event, kind: 'cover' | 'logo') => {
-  const input = e.target as HTMLInputElement;
-  const file = input.files?.[0];
+const uploadPageImageFile = async (file: File | undefined, kind: 'cover' | 'logo') => {
   if (!file || !userId.value) return;
   uploadingAsset.value = kind;
   try {
@@ -124,7 +123,20 @@ const uploadPageImage = async (e: Event, kind: 'cover' | 'logo') => {
     push.error(err?.message || 'Không thể tải ảnh lên.');
   } finally {
     uploadingAsset.value = null;
-    input.value = '';
+  }
+};
+
+const uploadPageImage = async (e: Event, kind: 'cover' | 'logo') => {
+  const input = e.target as HTMLInputElement;
+  await uploadPageImageFile(input.files?.[0], kind);
+  input.value = '';
+};
+
+const dropPageImage = async (e: DragEvent, kind: 'cover' | 'logo') => {
+  draggingAsset.value = null;
+  const file = e.dataTransfer?.files?.[0];
+  if (file && file.type.startsWith('image/')) {
+    await uploadPageImageFile(file, kind);
   }
 };
 
@@ -329,23 +341,57 @@ const formatPrice = (val: number | string) => {
           </div>
           <div class="space-y-1.5">
             <label class="block text-xs font-bold">{{ $t('business.field_cover_url') }}</label>
-            <div class="flex gap-2">
-              <input v-model="editForm.cover_url" type="url" class="flex-1 h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
-              <label class="px-3 h-10 rounded-xl bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold flex items-center cursor-pointer whitespace-nowrap">
-                {{ uploadingAsset === 'cover' ? 'Đang tải...' : 'Tải ảnh bìa' }}
-                <input type="file" accept="image/*" class="sr-only" @change="(e) => uploadPageImage(e, 'cover')" />
-              </label>
-            </div>
+            <label
+              @dragenter.prevent="draggingAsset = 'cover'"
+              @dragover.prevent="draggingAsset = 'cover'"
+              @dragleave.prevent="draggingAsset = null"
+              @drop.prevent="(e) => dropPageImage(e, 'cover')"
+              :class="[
+                'flex items-center gap-3 p-3 rounded-xl border-2 border-dashed cursor-pointer transition',
+                draggingAsset === 'cover'
+                  ? 'border-[#fbe454] bg-[#fbe454]/15'
+                  : 'border-neutral-300 dark:border-neutral-700 hover:border-[#54713d]',
+              ]">
+              <img
+                v-if="editForm.cover_url"
+                :src="editForm.cover_url"
+                alt="Cover"
+                class="w-14 h-12 rounded-lg object-cover flex-shrink-0 bg-neutral-200 dark:bg-neutral-800" />
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-extrabold text-neutral-900 dark:text-white">
+                  {{ uploadingAsset === 'cover' ? 'Đang tải ảnh bìa...' : 'Kéo & thả ảnh bìa vào đây (hoặc bấm chọn)' }}
+                </div>
+                <div class="text-[11px] text-neutral-500 truncate">{{ editForm.cover_url || 'Chưa có ảnh bìa' }}</div>
+              </div>
+              <input type="file" accept="image/*" class="sr-only" @change="(e) => uploadPageImage(e, 'cover')" />
+            </label>
           </div>
           <div class="space-y-1.5">
             <label class="block text-xs font-bold">{{ $t('business.field_logo_url') }}</label>
-            <div class="flex gap-2">
-              <input v-model="editForm.logo_url" type="url" class="flex-1 h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
-              <label class="px-3 h-10 rounded-xl bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold flex items-center cursor-pointer whitespace-nowrap">
-                {{ uploadingAsset === 'logo' ? 'Đang tải...' : 'Tải Logo' }}
-                <input type="file" accept="image/*" class="sr-only" @change="(e) => uploadPageImage(e, 'logo')" />
-              </label>
-            </div>
+            <label
+              @dragenter.prevent="draggingAsset = 'logo'"
+              @dragover.prevent="draggingAsset = 'logo'"
+              @dragleave.prevent="draggingAsset = null"
+              @drop.prevent="(e) => dropPageImage(e, 'logo')"
+              :class="[
+                'flex items-center gap-3 p-3 rounded-xl border-2 border-dashed cursor-pointer transition',
+                draggingAsset === 'logo'
+                  ? 'border-[#fbe454] bg-[#fbe454]/15'
+                  : 'border-neutral-300 dark:border-neutral-700 hover:border-[#54713d]',
+              ]">
+              <img
+                v-if="editForm.logo_url"
+                :src="editForm.logo_url"
+                alt="Logo"
+                class="w-12 h-12 rounded-full object-cover flex-shrink-0 bg-neutral-200 dark:bg-neutral-800" />
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-extrabold text-neutral-900 dark:text-white">
+                  {{ uploadingAsset === 'logo' ? 'Đang tải Logo...' : 'Kéo & thả Logo vào đây (hoặc bấm chọn)' }}
+                </div>
+                <div class="text-[11px] text-neutral-500 truncate">{{ editForm.logo_url || 'Chưa có Logo' }}</div>
+              </div>
+              <input type="file" accept="image/*" class="sr-only" @change="(e) => uploadPageImage(e, 'logo')" />
+            </label>
           </div>
         </div>
 

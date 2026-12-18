@@ -4,6 +4,7 @@ export const useAccountRole = () => {
   const supabase = useSupabaseClient<any>();
   const user = useSupabaseUser();
   const session = useSupabaseSession();
+  const { t } = useI18n();
 
   const currentUser = computed(() => user.value || session.value?.user || null);
   const userId = computed(() => (currentUser.value as any)?.id || (currentUser.value as any)?.sub || null);
@@ -27,9 +28,9 @@ export const useAccountRole = () => {
   const canPublish = computed(() => isBusiness.value);
 
   const roleLabel = computed(() => {
-    if (isAdmin.value) return 'Quản trị / SME';
-    if (accountRole.value === 'business') return 'Doanh nghiệp';
-    return 'Khách du lịch';
+    if (isAdmin.value) return t('roles.admin');
+    if (accountRole.value === 'business') return t('roles.business');
+    return t('roles.traveler');
   });
 
   const refreshRoleAndAdmin = async (force = false) => {

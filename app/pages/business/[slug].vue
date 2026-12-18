@@ -3,10 +3,11 @@
 import { push } from 'notivue';
 import { slugifyVi } from '~/data/vietnamRegions';
 import { useAccountRole } from '~/composables/useAccountRole';
+import { localizeSector } from '~/utils/localeFormat';
 
 const route = useRoute();
 const localePath = useLocalePath();
-const { t } = useI18n();
+const { locale, t } = useI18n();
 const { userId } = useAccountRole();
 
 const slug = computed(() => route.params.slug?.toString() || '');
@@ -62,13 +63,13 @@ const toggleFollow = () => {
       : list.filter((x) => x !== slug.value);
     localStorage.setItem('vinalens-followed-businesses', JSON.stringify(next));
   } catch {}
-  push.success(isFollowing.value ? 'Đã theo dõi doanh nghiệp!' : 'Đã bỏ theo dõi doanh nghiệp');
+  push.success(isFollowing.value ? t('profile.followed_toast') : t('profile.unfollowed_toast'));
 };
 
 const shareProfile = async () => {
   try {
     await navigator.clipboard.writeText(window.location.href);
-    push.success('Đã sao chép liên kết hồ sơ!');
+    push.success(t('profile.share_copied'));
   } catch {}
 };
 
@@ -215,7 +216,8 @@ const submitReview = async () => {
 
 const formatPrice = (val: number | string) => {
   const num = Number(val || 0);
-  if (!num) return 'Liên hệ';
+  if (!num) return t('general.contact_for_price');
+  if (locale.value === 'en') return `${new Intl.NumberFormat('en-US').format(num)} VND`;
   return `${new Intl.NumberFormat('vi-VN').format(num)}đ`;
 };
 </script>
@@ -255,7 +257,7 @@ const formatPrice = (val: number | string) => {
           <button
             type="button"
             @click="shareProfile"
-            title="Chia sẻ hồ sơ"
+            :title="$t('profile.share')"
             class="w-9 h-9 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
             <UIcon name="i-heroicons-arrow-up-tray" class="w-4 h-4" />
           </button>
@@ -273,18 +275,18 @@ const formatPrice = (val: number | string) => {
           <div>
             <label class="block text-xs font-bold mb-1">{{ $t('business.field_sector') }}</label>
             <select v-model="editForm.sector" class="w-full h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none">
-              <option value="Resort & Lưu trú">Resort &amp; Lưu trú</option>
-              <option value="Làng nghề & Thủ công">Làng nghề &amp; Thủ công</option>
-              <option value="Tour & Trải nghiệm">Tour &amp; Trải nghiệm</option>
-              <option value="Văn hoá & Đặc sản">Văn hoá &amp; Đặc sản</option>
+              <option value="Resort & Lưu trú">{{ localizeSector('Resort & Lưu trú', locale) }}</option>
+              <option value="Làng nghề & Thủ công">{{ localizeSector('Làng nghề & Thủ công', locale) }}</option>
+              <option value="Tour & Trải nghiệm">{{ localizeSector('Tour & Trải nghiệm', locale) }}</option>
+              <option value="Văn hoá & Đặc sản">{{ localizeSector('Văn hoá & Đặc sản', locale) }}</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">URL Ảnh bìa</label>
+            <label class="block text-xs font-bold mb-1">{{ $t('business.field_cover_url') }}</label>
             <input v-model="editForm.cover_url" type="url" class="w-full h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">URL Logo</label>
+            <label class="block text-xs font-bold mb-1">{{ $t('business.field_logo_url') }}</label>
             <input v-model="editForm.logo_url" type="url" class="w-full h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
           </div>
         </div>
@@ -295,35 +297,34 @@ const formatPrice = (val: number | string) => {
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input v-model="editForm.address" type="text" placeholder="Địa chỉ" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
-          <input v-model="editForm.geo_lat" type="text" placeholder="Vĩ độ (VD: 16.0544)" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
-          <input v-model="editForm.geo_lng" type="text" placeholder="Kinh độ (VD: 108.2022)" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
+          <input v-model="editForm.address" type="text" :placeholder="$t('business.field_address')" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
+          <input v-model="editForm.geo_lat" type="text" :placeholder="$t('business.field_lat')" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
+          <input v-model="editForm.geo_lng" type="text" :placeholder="$t('business.field_lng')" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input v-model="editForm.contact_phone" type="text" placeholder="SĐT / Zalo" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
-          <input v-model="editForm.contact_email" type="email" placeholder="Email" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
-          <input v-model="editForm.website_url" type="url" placeholder="Website" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
+          <input v-model="editForm.contact_phone" type="text" :placeholder="$t('business.field_phone')" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
+          <input v-model="editForm.contact_email" type="email" :placeholder="$t('business.field_email')" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
+          <input v-model="editForm.website_url" type="url" :placeholder="$t('business.field_website')" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input v-model="editForm.nearby_area" type="text" placeholder="Khu vực xung quanh" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
-          <input v-model="editForm.amenitiesText" type="text" placeholder="Tiện ích (ngăn bởi dấu phẩy)" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
+          <input v-model="editForm.nearby_area" type="text" :placeholder="$t('business.field_nearby')" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
+          <input v-model="editForm.amenitiesText" type="text" :placeholder="$t('business.field_amenities_ph')" class="h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs outline-none" />
         </div>
 
-        <!-- Quản lý Dịch vụ & Bảng giá -->
         <div class="space-y-2.5 pt-2 border-t border-black/10 dark:border-white/10">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase text-[#54713d] dark:text-[#fbe454]">{{ $t('business.section_offerings') }}</span>
             <button type="button" @click="addOfferRow" class="px-3 py-1 rounded-full bg-[#54713d]/15 text-[#54713d] dark:text-[#fbe454] text-xs font-bold">
-              + Thêm dịch vụ
+              {{ $t('business.add_service') }}
             </button>
           </div>
           <div v-for="(off, idx) in editForm.offerings" :key="idx" class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-[#f7f6f1] dark:bg-neutral-800/60">
-            <input v-model="off.name" type="text" placeholder="Tên gói/phòng/tour" class="sm:col-span-3 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
-            <input v-model="off.price" type="number" placeholder="Giá VNĐ" class="sm:col-span-2 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
-            <input v-model="off.unit" type="text" placeholder="Đơn vị" class="sm:col-span-2 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
-            <input v-model="off.description" type="text" placeholder="Mô tả ngắn" class="sm:col-span-4 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
+            <input v-model="off.name" type="text" :placeholder="$t('business.offer_name_ph')" class="sm:col-span-3 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
+            <input v-model="off.price" type="number" :placeholder="$t('business.offer_price_ph')" class="sm:col-span-2 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
+            <input v-model="off.unit" type="text" :placeholder="$t('business.offer_unit_ph')" class="sm:col-span-2 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
+            <input v-model="off.description" type="text" :placeholder="$t('business.offer_desc_ph')" class="sm:col-span-4 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
             <button type="button" @click="removeOfferRow(idx)" class="sm:col-span-1 h-9 rounded-lg bg-red-100 text-red-700 text-xs font-bold">✕</button>
           </div>
         </div>
@@ -357,12 +358,12 @@ const formatPrice = (val: number | string) => {
             </h1>
             <span
               class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#54713d] text-[#fbe454] text-[11px] font-black"
-              title="Đối tác B2B đã xác minh">
+              :title="$t('business.verified_partner_title')">
               ✓
             </span>
           </div>
           <p class="text-xs sm:text-sm font-medium text-neutral-500 dark:text-neutral-400">
-            @{{ business.slug }} · {{ business.sector }} · 📍 {{ business.province }}
+            @{{ business.slug }} · {{ localizeSector(business.sector, locale) }} · 📍 {{ business.province }}
           </p>
         </div>
 
@@ -393,26 +394,25 @@ const formatPrice = (val: number | string) => {
                 ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
                 : 'bg-[#54713d] hover:bg-[#435c30] text-white',
             ]">
-            {{ isFollowing ? 'Đang theo dõi' : 'Theo dõi' }}
+            {{ isFollowing ? $t('profile.following') : $t('profile.follow') }}
           </button>
 
           <NuxtLink
             v-if="business.province === 'Ninh Bình'"
             :to="localePath('/lens?view=ninh-binh-3d')"
             class="px-5 py-2.5 rounded-full text-sm font-bold bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition">
-            Xem trên Bản đồ 3D
+            {{ $t('business.view_on_3d_map') }}
           </NuxtLink>
 
           <a
             v-if="business.contact_phone"
             :href="`tel:${business.contact_phone.replace(/\s+/g, '')}`"
             class="px-5 py-2.5 rounded-full text-sm font-bold bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition">
-            Liên hệ trực tiếp
+            {{ $t('business.direct_contact') }}
           </a>
         </div>
       </header>
 
-      <!-- 2 TABS KIỂU PINTEREST: Đã tạo (Mặc định) | Thông tin & Bảng giá tham khảo (Danh mục con) -->
       <div class="border-b border-black/[0.08] dark:border-white/10">
         <div class="flex items-center justify-center gap-6 sm:gap-10">
           <button
@@ -424,7 +424,7 @@ const formatPrice = (val: number | string) => {
                 ? 'border-neutral-900 dark:border-white text-neutral-900 dark:text-white'
                 : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200',
             ]">
-            Đã tạo <span class="ml-1 text-xs opacity-70">({{ linkedPosts.length }})</span>
+            {{ $t('profile.tab_created') }} <span class="ml-1 text-xs opacity-70">({{ linkedPosts.length }})</span>
           </button>
           <button
             type="button"
@@ -435,12 +435,11 @@ const formatPrice = (val: number | string) => {
                 ? 'border-neutral-900 dark:border-white text-neutral-900 dark:text-white'
                 : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200',
             ]">
-            Thông tin &amp; Bảng giá tham khảo
+            {{ $t('business.tab_info_pricing') }}
           </button>
         </div>
       </div>
 
-      <!-- TAB 1: ĐÃ TẠO (Content của doanh nghiệp & content VINALENS sản xuất) -->
       <Transition name="vl-tab-switch" mode="out-in">
         <div v-if="activeProfileTab === 'created'" key="tab-created" class="space-y-5">
           <div v-if="asProductCards.length" class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 sm:gap-4">
@@ -449,9 +448,9 @@ const formatPrice = (val: number | string) => {
           <div
             v-else
             class="max-w-lg mx-auto py-14 text-center space-y-2 rounded-3xl bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 p-8">
-            <p class="text-sm font-bold text-neutral-900 dark:text-white">Doanh nghiệp chưa có bài ghim nào.</p>
+            <p class="text-sm font-bold text-neutral-900 dark:text-white">{{ $t('business.no_pins_yet') }}</p>
             <p class="text-xs text-neutral-500 dark:text-neutral-400">
-              Bạn có thể xem thông tin liên hệ và dịch vụ tại tab "Thông tin &amp; Bảng giá tham khảo".
+              {{ $t('business.no_pins_hint') }}
             </p>
           </div>
         </div>
@@ -516,9 +515,9 @@ const formatPrice = (val: number | string) => {
           <!-- Bảng giá tham khảo từ đối tác (không trung gian đặt dịch vụ) -->
           <section class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-7 space-y-4 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-extrabold text-neutral-900 dark:text-white">Bảng giá tham khảo từ đối tác</h2>
+              <h2 class="text-lg font-extrabold text-neutral-900 dark:text-white">{{ $t('business.section_offerings') }}</h2>
               <span class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
-                VINALENS chỉ giới thiệu thông tin — liên hệ trực tiếp cơ sở, không thu phí trung gian
+                {{ $t('business.offerings_disclaimer') }}
               </span>
             </div>
             <div v-if="offerings.length" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -578,9 +577,9 @@ const formatPrice = (val: number | string) => {
         </div>
         <div v-else-if="!userId" class="text-xs text-neutral-500">
           <NuxtLink :to="localePath('/login')" class="font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
-            Đăng nhập
+            {{ $t('header.login') }}
           </NuxtLink>
-          để gửi đánh giá trải nghiệm cho doanh nghiệp này.
+          {{ $t('business.login_to_review') }}
         </div>
 
         <div v-if="reviews.length" class="space-y-3">

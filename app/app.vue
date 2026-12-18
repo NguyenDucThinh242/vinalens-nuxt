@@ -2,9 +2,10 @@
 <script setup lang="ts">
 const { site } = useAppConfig();
 const { name, description } = site;
+const { locale, t } = useI18n();
 
-useHead({
-  htmlAttrs: { lang: 'vi' },
+useHead(() => ({
+  htmlAttrs: { lang: locale.value === 'en' ? 'en' : 'vi' },
   link: [
     { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
     { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
@@ -12,15 +13,15 @@ useHead({
     { rel: 'icon', type: 'image/png', href: '/favicon.png' },
     { rel: 'shortcut icon', href: '/favicon.ico' },
   ],
-  titleTemplate: (chunk?: string) => (chunk ? `${chunk} - ${name}` : `${name} - Khám phá Du lịch & Văn hoá Việt Nam`),
-});
+  titleTemplate: (chunk?: string) => (chunk ? `${chunk} - ${name}` : `${name} - ${t('general.site_tagline')}`),
+}));
 
 useSeoMeta({
   description,
   ogType: 'website',
   ogSiteName: name,
-  ogLocale: 'vi_VN',
-  keywords: `${name}, du lịch Việt Nam, văn hoá Việt Nam, lễ hội, pinterest`,
+  ogLocale: () => (locale.value === 'en' ? 'en_US' : 'vi_VN'),
+  keywords: `${name}, du lịch Việt Nam, văn hoá Việt Nam, Vietnam travel, Vietnam culture`,
   viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
 });
 </script>
@@ -30,7 +31,7 @@ useSeoMeta({
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#111111] focus:text-white focus:text-xs focus:font-bold">
-      Chuyển đến nội dung
+      {{ $t('general.skip_to_content') }}
     </a>
     <AppSidebar />
     <div class="flex-1 min-w-0 flex flex-col pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-6">
@@ -41,6 +42,9 @@ useSeoMeta({
       <AppFooter />
     </div>
     <VinaLensAssistant />
+    <ClientOnly>
+      <AdminInlineTranslator />
+    </ClientOnly>
     <Notivue v-slot="item">
       <Notification :item="item" :theme="materialTheme" />
     </Notivue>

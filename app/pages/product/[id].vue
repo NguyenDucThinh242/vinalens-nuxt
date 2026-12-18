@@ -4,9 +4,11 @@ import { push } from 'notivue';
 import { getEffectFilterClass } from '~/utils/imageEffects';
 import { findProvinceBySlug, slugifyVi } from '~/data/vietnamRegions';
 import { useAccountRole } from '~/composables/useAccountRole';
+import { localizeRegionName } from '~/utils/localeFormat';
 
 const { isOpenImageSliderModal } = useComponents();
 const localePath = useLocalePath();
+const { locale, t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
@@ -62,21 +64,21 @@ const handleToggleSave = async () => {
 
 const copyShareLink = async () => {
   await navigator.clipboard.writeText(window.location.href);
-  push.success('Đã sao chép liên kết bài ghim!');
+  push.success(t('card.pin_link_copied'));
 };
 
 const addComment = () => {
   const txt = newComment.value.trim();
   if (!txt || !product.value?.databaseId) return;
   if (!currentUserId.value) {
-    push.info('Vui lòng đăng nhập tài khoản Khách du lịch hoặc Doanh nghiệp để gửi bình luận.');
+    push.info(t('post.login_to_comment'));
     router.push(localePath('/login'));
     return;
   }
   const meta = (currentUser.value as any)?.user_metadata || {};
-  const baseName = meta.display_name || (currentUser.value as any)?.email?.split('@')[0] || 'Thành viên';
+  const baseName = meta.display_name || (currentUser.value as any)?.email?.split('@')[0] || t('post.member_fallback');
   const authorName = `${baseName} (${roleLabel.value})`;
-  comments.value.unshift({ author: authorName, text: txt, time: 'Vừa xong' });
+  comments.value.unshift({ author: authorName, text: txt, time: t('post.just_now') });
   try {
     localStorage.setItem(`vinalens-notes-${product.value.databaseId}`, JSON.stringify(comments.value));
   } catch {}
@@ -102,8 +104,8 @@ const goBack = () => {
             <button
               type="button"
               @click="goBack"
-              aria-label="Quay lại"
-              title="Quay lại"
+              :aria-label="$t('general.go_back')"
+              :title="$t('general.go_back')"
               class="absolute top-4 left-4 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-neutral-900 dark:bg-neutral-800/90 dark:text-white shadow-md flex items-center justify-center transition active:scale-95">
               <UIcon name="i-iconamoon-arrow-left-1-bold" size="20" />
             </button>
@@ -136,11 +138,11 @@ const goBack = () => {
                 v-if="!product.videoUrl || !showVideo"
                 type="button"
                 @click.stop="isOpenImageSliderModal = true"
-                aria-label="Phóng to toàn màn hình"
-                title="Phóng to ảnh"
+                :aria-label="$t('post.fullscreen_aria')"
+                :title="$t('post.fullscreen_aria')"
                 class="absolute bottom-3 right-3 px-3 py-2 rounded-full bg-white/90 hover:bg-white text-neutral-900 shadow-md text-xs font-bold flex items-center gap-1.5 backdrop-blur-sm transition">
                 <UIcon name="i-iconamoon-screen-full-duotone" size="16" />
-                <span>Mở rộng</span>
+                <span>{{ $t('general.expand') }}</span>
               </button>
             </div>
 
@@ -180,7 +182,7 @@ const goBack = () => {
                   <button
                     type="button"
                     @click="liked = !liked"
-                    aria-label="Thích địa điểm này"
+                    :aria-label="$t('post.like_aria')"
                     :class="[
                       'h-10 px-3 rounded-full flex items-center gap-1.5 text-sm font-bold transition active:scale-95',
                       liked
@@ -194,15 +196,15 @@ const goBack = () => {
                   <button
                     type="button"
                     @click="copyShareLink"
-                    aria-label="Sao chép liên kết chia sẻ"
-                    title="Chia sẻ liên kết"
+                    :aria-label="$t('general.share')"
+                    :title="$t('general.share')"
                     class="w-10 h-10 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-700 dark:text-neutral-200 transition">
                     <UIcon name="i-iconamoon-share-2-duotone" size="20" />
                   </button>
 
                   <NuxtLink
                     :to="localePath(`/provinces/${slugifyVi(product.province || product.location || '')}`)"
-                    title="Mở trang cẩm nang tỉnh"
+                    :title="$t('post.province_guide', { province: product.province || product.location || '' })"
                     class="w-10 h-10 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-700 dark:text-neutral-200 transition">
                     <UIcon name="i-iconamoon-location-pin-duotone" size="20" />
                   </NuxtLink>
@@ -215,7 +217,7 @@ const goBack = () => {
                     'h-11 px-5 rounded-full font-bold text-white text-sm flex items-center justify-center gap-1.5 transition active:scale-95 shadow-sm',
                     isSaved ? 'bg-[#262622] dark:bg-white dark:text-neutral-900' : 'bg-[#54713d] hover:bg-[#435c30]',
                   ]">
-                  <span>{{ isSaved ? 'Đã lưu' : 'Lưu' }}</span>
+                  <span>{{ isSaved ? $t('post.saved') : $t('post.save') }}</span>
                 </button>
               </div>
 
@@ -304,42 +306,41 @@ const goBack = () => {
                 v-if="provinceMeta"
                 class="rounded-2xl bg-[#f6f6f3] dark:bg-neutral-800/70 p-4 space-y-2 border border-black/[0.04] dark:border-white/[0.05]">
                 <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-bold text-[#53713a] dark:text-[#a3c585]">{{ provinceMeta.region.name }}</span>
+                  <span class="font-bold text-[#53713a] dark:text-[#a3c585]">{{ localizeRegionName(provinceMeta.region.name, locale) }}</span>
                   <NuxtLink
                     :to="localePath(`/provinces/${provinceMeta.province.slug}`)"
                     class="font-bold text-[#54713d] dark:text-[#8fb573] hover:underline">
-                    Cẩm nang {{ provinceMeta.province.name }} →
+                    {{ $t('post.province_guide', { province: provinceMeta.province.name }) }}
                   </NuxtLink>
                 </div>
                 <div class="text-xs text-neutral-600 dark:text-neutral-300">
-                  <strong>Thời điểm đẹp:</strong> {{ provinceMeta.province.bestTime }}
+                  <strong>{{ $t('post.best_time_label') }}:</strong> {{ provinceMeta.province.bestTime }}
                 </div>
                 <div class="flex flex-wrap gap-1.5 pt-1">
                   <NuxtLink
                     :to="localePath(`/?province=${encodeURIComponent(provinceMeta.province.name)}`)"
                     class="px-2.5 py-1 rounded-full bg-white dark:bg-neutral-900 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100">
-                    Xem tất cả ảnh {{ provinceMeta.province.name }}
+                    {{ $t('post.view_all_province_photos', { province: provinceMeta.province.name }) }}
                   </NuxtLink>
                   <NuxtLink
                     :to="localePath('/lens')"
                     class="px-2.5 py-1 rounded-full bg-white dark:bg-neutral-900 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100">
-                    Bản đồ 34 tỉnh →
+                    {{ $t('post.open_lens') }}
                   </NuxtLink>
                 </div>
               </div>
             </div>
 
-            <!-- Khu vực nhận xét / Ghi chú lịch trình giống Pinterest -->
             <div class="pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-bold text-neutral-900 dark:text-white">
-                  {{ comments.length }} Ghi chú &amp; Nhận xét
+                  {{ $t('post.notes_count', { count: comments.length }) }}
                 </span>
                 <NuxtLink
                   v-if="currentUserId && product.userId === currentUserId"
                   :to="localePath(`/create?edit=${product.databaseId}`)"
                   class="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline">
-                  Chỉnh sửa bài →
+                  {{ $t('post.edit_post') }}
                 </NuxtLink>
               </div>
 
@@ -350,20 +351,20 @@ const goBack = () => {
                 </div>
               </div>
               <p v-else class="text-xs text-neutral-500 dark:text-neutral-400">
-                Chưa có nhận xét nào. Chia sẻ quán ăn ngon hoặc kinh nghiệm đi {{ product.province || product.location }} nhé!
+                {{ $t('post.no_comments', { place: product.province || product.location }) }}
               </p>
 
               <form @submit.prevent="addComment" class="flex items-center gap-2">
                 <input
                   v-model="newComment"
                   type="text"
-                  placeholder="Thêm nhận xét hoặc ghi chú lịch trình…"
-                  aria-label="Thêm nhận xét"
+                  :placeholder="$t('post.comment_placeholder')"
+                  :aria-label="$t('post.comment_placeholder')"
                   class="flex-1 h-10 px-4 rounded-full bg-[#efefef] dark:bg-neutral-800 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#53713a]" />
                 <button
                   type="submit"
                   class="h-10 px-4 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold transition active:scale-95">
-                  Gửi
+                  {{ $t('general.send') }}
                 </button>
               </form>
             </div>
@@ -371,18 +372,16 @@ const goBack = () => {
         </div>
       </div>
 
-      <!-- Cột phải ngay bên cạnh bài ghim giống Pinterest -->
       <aside class="xl:col-span-3 space-y-3">
-        <h2 class="text-sm font-bold text-neutral-700 dark:text-neutral-300 px-1">Khám phá thêm</h2>
+        <h2 class="text-sm font-bold text-neutral-700 dark:text-neutral-300 px-1">{{ $t('post.discover_more') }}</h2>
         <div class="columns-2 xl:columns-2 gap-3">
           <ProductCard :products="sideRelated" />
         </div>
       </aside>
     </div>
 
-    <!-- Lưới masonry rộng bên dưới -->
     <section v-if="bottomRelated.length">
-      <h2 class="text-lg font-bold mb-4 text-neutral-900 dark:text-white">Địa điểm &amp; trải nghiệm tương tự</h2>
+      <h2 class="text-lg font-bold mb-4 text-neutral-900 dark:text-white">{{ $t('post.similar') }}</h2>
       <div class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 lg:gap-4">
         <ProductCard :products="bottomRelated" />
       </div>

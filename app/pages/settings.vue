@@ -4,7 +4,12 @@ import { push } from 'notivue';
 import { getEffectFilterClass } from '~/utils/imageEffects';
 import { useAccountRole } from '~/composables/useAccountRole';
 
-useHead({ title: 'Tài khoản & Quản lý bài đăng' });
+const { locale, setLocale, t } = useI18n();
+const router = useRouter();
+const route = useRoute();
+const switchLocalePath = useSwitchLocalePath();
+
+useHead(() => ({ title: t('settings.page_title') }));
 
 const supabase = useSupabaseClient<any>();
 const user = useSupabaseUser();
@@ -13,6 +18,15 @@ const localePath = useLocalePath();
 const colorMode = useColorMode();
 const { wishlist } = useWishlist();
 const { canPublish, isAdmin, roleLabel } = useAccountRole();
+
+const switchLanguage = async (targetCode: 'vi' | 'en') => {
+  if (locale.value === targetCode) return;
+  const targetPath = switchLocalePath(targetCode);
+  await setLocale(targetCode);
+  if (targetPath) {
+    await router.push({ path: targetPath, query: route.query, hash: route.hash });
+  }
+};
 
 const userId = computed(() => user.value?.sub || session.value?.user?.id || null);
 const userEmail = computed(() => (user.value as any)?.email || session.value?.user?.email || '');
@@ -33,9 +47,9 @@ const changeAvatar = async (e: Event) => {
     const { error } = await supabase.from('profiles').upsert({ id: userId.value, avatar_url: url });
     if (error) throw error;
     avatarUrl.value = url;
-    push.success('Đã đổi ảnh đại diện!');
+    push.success(t('settings.avatar_updated'));
   } catch (err: any) {
-    push.error(err?.message || 'Không đổi được ảnh đại diện.');
+    push.error(err?.message || t('settings.avatar_error'));
   }
   input.value = '';
 };
@@ -71,9 +85,9 @@ const updateProfile = async () => {
       updated_at: new Date().toISOString(),
     });
     if (error) throw error;
-    push.success('Đã cập nhật hồ sơ thành công!');
+    push.success(t('settings.profile_updated'));
   } catch (err: any) {
-    push.error(err?.message || 'Không thể cập nhật hồ sơ.');
+    push.error(err?.message || t('settings.profile_error'));
   } finally {
     saving.value = false;
   }
@@ -83,15 +97,15 @@ const deletePost = async (id: number) => {
   try {
     await $fetch(`/api/posts/${id}`, { method: 'DELETE' });
     myPosts.value = myPosts.value.filter((p) => p.id !== id);
-    push.success('Đã xoá bài ghim!');
+    push.success(t('settings.pin_deleted'));
   } catch (err: any) {
-    push.error(err?.data?.statusMessage || err?.statusMessage || 'Không thể xoá bài đăng này.');
+    push.error(err?.data?.statusMessage || err?.statusMessage || t('settings.delete_error'));
   }
 };
 
 const handleSignOut = async () => {
   await supabase.auth.signOut();
-  push.info('Bạn đã đăng xuất.');
+  push.info(t('settings.signed_out_toast'));
   await navigateTo(localePath('/'));
 };
 </script>
@@ -103,7 +117,7 @@ const handleSignOut = async () => {
         <div>
           <div class="flex flex-wrap items-center gap-2 mb-2">
             <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-              Đã đăng nhập
+              {{ $t('settings.logged_in_badge') }}
             </span>
             <span
               :class="[
@@ -112,25 +126,45 @@ const handleSignOut = async () => {
                   ? 'bg-[#54713d] text-white'
                   : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
               ]">
-              {{ roleLabel }} · {{ canPublish ? 'Được đăng content' : 'Chỉ xem, lưu & bình luận' }}
+              {{ roleLabel }} · {{ canPublish ? $t('settings.can_publish_note') : $t('settings.read_only_note') }}
             </span>
           </div>
-          <h1 class="text-2xl font-black">Tài khoản & Cài đặt VINALENS</h1>
+          <h1 class="text-2xl font-black">{{ $t('settings.heading') }}</h1>
           <p class="text-sm text-neutral-500 dark:text-neutral-400">{{ userEmail }}</p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center p-1 rounded-full bg-neutral-100 dark:bg-neutral-800">
+            <button
+              type="button"
+              @click="switchLanguage('vi')"
+              :class="[
+                'px-3 py-1 rounded-full text-xs font-extrabold transition',
+                locale === 'vi' ? 'bg-[#54713d] text-white' : 'text-neutral-600 dark:text-neutral-300',
+              ]">
+              🇻🇳 {{ $t('general.vi_name') }}
+            </button>
+            <button
+              type="button"
+              @click="switchLanguage('en')"
+              :class="[
+                'px-3 py-1 rounded-full text-xs font-extrabold transition',
+                locale === 'en' ? 'bg-[#54713d] text-white' : 'text-neutral-600 dark:text-neutral-300',
+              ]">
+              🇬🇧 {{ $t('general.en_name') }}
+            </button>
+          </div>
           <button
             type="button"
             @click="colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'"
             class="px-4 py-2 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-800 hover:opacity-85 transition">
-            {{ colorMode.value === 'dark' ? '☀️ Giao diện Sáng' : '🌙 Dark Mode' }}
+            {{ colorMode.value === 'dark' ? $t('settings.light_mode_btn') : $t('settings.dark_mode_btn') }}
           </button>
           <button
             type="button"
             @click="handleSignOut"
             class="px-4 py-2 rounded-full bg-red-50 hover:bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 font-bold text-xs transition">
-            Đăng xuất
+            {{ $t('settings.sign_out') }}
           </button>
         </div>
       </div>
@@ -138,20 +172,20 @@ const handleSignOut = async () => {
       <div class="grid grid-cols-2 gap-3">
         <NuxtLink :to="localePath('/favorites')" class="p-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 hover:opacity-90 transition">
           <div class="text-2xl font-black">{{ wishlist.length }}</div>
-          <div class="text-xs text-neutral-500 dark:text-neutral-400 font-semibold">Địa điểm đã lưu</div>
+          <div class="text-xs text-neutral-500 dark:text-neutral-400 font-semibold">{{ $t('settings.saved_places') }}</div>
         </NuxtLink>
         <div class="p-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800">
           <div class="text-2xl font-black">{{ myPosts.length }}</div>
           <div class="text-xs text-neutral-500 dark:text-neutral-400 font-semibold">
-            {{ isAdmin ? 'Tổng bài ghim đang quản lý' : 'Bài ghim bạn đã đăng' }}
+            {{ isAdmin ? $t('settings.total_managed_pins') : $t('settings.your_published_pins') }}
           </div>
         </div>
       </div>
 
       <label class="flex items-center gap-3 cursor-pointer text-sm font-semibold">
-        <img v-if="avatarUrl" :src="avatarUrl" alt="Ảnh đại diện" class="w-16 h-16 rounded-full object-cover" />
+        <img v-if="avatarUrl" :src="avatarUrl" :alt="$t('settings.change_avatar')" class="w-16 h-16 rounded-full object-cover" />
         <span v-else class="w-16 h-16 rounded-full bg-neutral-200 dark:bg-neutral-800" />
-        Đổi ảnh đại diện
+        {{ $t('settings.change_avatar') }}
         <input type="file" accept="image/*" class="sr-only" @change="changeAvatar" />
       </label>
 
@@ -160,23 +194,22 @@ const handleSignOut = async () => {
           v-model="displayName"
           type="text"
           required
-          placeholder="Tên hiển thị"
+          :placeholder="$t('settings.display_name_ph')"
           class="flex-1 h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none text-sm" />
         <button
           type="submit"
           :disabled="saving"
           class="px-6 h-11 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold text-sm transition active:scale-[0.99]">
-          {{ saving ? 'Đang lưu...' : 'Lưu tên hiển thị' }}
+          {{ saving ? $t('settings.saving') : $t('settings.save_display_name') }}
         </button>
       </form>
     </div>
 
-    <!-- Quản lý bài đăng: CHỈ dành cho Doanh nghiệp / Admin -->
     <div v-if="canPublish" class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-8">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-2">
-          <h2 class="text-xl font-bold">{{ isAdmin ? 'Quản lý toàn bộ bài đăng (Admin)' : 'Quản lý bài đăng của bạn' }}</h2>
-          <span v-if="isAdmin" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#53713a] text-white">ADMIN</span>
+          <h2 class="text-xl font-bold">{{ isAdmin ? $t('settings.admin_posts_heading') : $t('settings.my_posts_heading') }}</h2>
+          <span v-if="isAdmin" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#53713a] text-white">{{ $t('settings.admin_badge') }}</span>
         </div>
         <div class="flex items-center gap-2">
           <NuxtLink
@@ -187,13 +220,13 @@ const handleSignOut = async () => {
           <NuxtLink
             :to="localePath('/create')"
             class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold transition">
-            + Đăng ảnh mới
+            {{ $t('settings.publish_new_photo') }}
           </NuxtLink>
         </div>
       </div>
 
       <div v-if="!myPosts.length" class="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center text-sm text-neutral-500">
-        Bạn chưa đăng bài ghim nào. Bấm <strong>+ Đăng ảnh mới</strong> để tải ảnh từ máy và chọn hiệu ứng ngay!
+        {{ $t('settings.no_posts_yet') }}
       </div>
 
       <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -208,19 +241,19 @@ const handleSignOut = async () => {
           <div class="flex-1 min-w-0 flex flex-col justify-between">
             <div>
               <div class="text-sm font-bold line-clamp-1">{{ post.title }}</div>
-              <div class="text-xs text-neutral-500 dark:text-neutral-400">{{ post.province || post.location }} · {{ post.image_effect || 'none' }}</div>
+              <div class="text-xs text-neutral-500 dark:text-neutral-400">{{ post.province || post.location }}</div>
             </div>
             <div class="flex items-center gap-2 mt-2">
               <NuxtLink
                 :to="localePath(`/create?edit=${post.id}`)"
                 class="px-3 py-1 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-[11px] font-bold">
-                Sửa ảnh / Effect
+                {{ $t('settings.edit_photo_effect') }}
               </NuxtLink>
               <button
                 type="button"
                 @click="deletePost(post.id)"
                 class="px-3 py-1 rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300 text-[11px] font-bold">
-                Xoá
+                {{ $t('general.delete') }}
               </button>
             </div>
           </div>
@@ -233,25 +266,25 @@ const handleSignOut = async () => {
       class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="space-y-1.5 max-w-xl">
         <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-          Quyền tài khoản Khách du lịch
+          {{ $t('settings.traveler_badge') }}
         </span>
         <h2 class="text-lg font-bold text-neutral-900 dark:text-white">
-          Xem ảnh 4K, lưu điểm đến &amp; bình luận trải nghiệm
+          {{ $t('settings.traveler_heading') }}
         </h2>
         <p class="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-          Tài khoản Khách du lịch không có chức năng đăng content mới. Nếu bạn là thương hiệu/SME muốn đăng câu chuyện &amp; hình ảnh lên VINALENS, hãy đăng nhập với vai trò <strong>Doanh nghiệp</strong> hoặc xem các gói hợp tác B2B.
+          {{ $t('settings.traveler_desc') }}
         </p>
       </div>
       <div class="flex flex-wrap gap-2 flex-shrink-0">
         <NuxtLink
           :to="localePath('/favorites')"
           class="px-4 py-2 rounded-full bg-neutral-100 dark:bg-neutral-800 text-xs font-bold text-neutral-800 dark:text-neutral-200">
-          Địa điểm đã lưu
+          {{ $t('settings.saved_places') }}
         </NuxtLink>
         <NuxtLink
           :to="localePath('/b2b')"
           class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold transition">
-          Dịch vụ Doanh nghiệp B2B →
+          {{ $t('settings.b2b_cta') }}
         </NuxtLink>
       </div>
     </div>

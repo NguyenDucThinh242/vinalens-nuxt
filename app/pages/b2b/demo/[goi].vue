@@ -3,13 +3,14 @@ import { findB2BPackage } from '~/data/b2bPackages';
 
 const route = useRoute();
 const localePath = useLocalePath();
+const { locale, t } = useI18n();
 
-const pkg = computed(() => findB2BPackage(String(route.params.goi || '')));
+const pkg = computed(() => findB2BPackage(String(route.params.goi || ''), locale.value));
 
 useHead(() => ({
   title: pkg.value
-    ? `${pkg.value.code} ${pkg.value.name} · Ví dụ minh hoạ | VINALENS B2B`
-    : 'Demo Gói B2B | VINALENS',
+    ? `${pkg.value.code} ${pkg.value.name} · ${t('b2b.demo_badge')} | VINALENS B2B`
+    : 'VINALENS B2B',
 }));
 </script>
 
@@ -92,7 +93,7 @@ useHead(() => ({
             <div class="absolute inset-0 bg-gradient-to-t from-[#1a2613] via-transparent to-black/25"></div>
             <div class="absolute bottom-4 left-4 right-4 rounded-2xl bg-black/65 backdrop-blur-md border border-white/15 p-3.5">
               <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454]">
-                {{ $t('b2b.demo_badge') }} · Concept Visual
+                {{ $t('b2b.demo_badge') }} · {{ $t('b2b.demo_visual_sub') }}
               </div>
               <div class="text-sm font-bold text-white mt-0.5">{{ pkg.name }} — {{ pkg.goal }}</div>
             </div>

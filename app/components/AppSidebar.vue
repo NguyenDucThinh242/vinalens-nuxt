@@ -1,14 +1,26 @@
 <!--app/components/AppSidebar.vue-->
 <script setup lang="ts">
 const localePath = useLocalePath();
+const switchLocalePath = useSwitchLocalePath();
+const router = useRouter();
 const route = useRoute();
 const colorMode = useColorMode();
+const { locale, setLocale } = useI18n();
 const { wishlist } = useWishlist();
 const { isBusiness, isTraveler } = useAccountRole();
 
 const isDark = computed(() => colorMode.value === 'dark');
 const toggleDark = () => {
   colorMode.preference = isDark.value ? 'light' : 'dark';
+};
+
+const toggleLocale = async () => {
+  const next = locale.value === 'vi' ? 'en' : 'vi';
+  const targetPath = switchLocalePath(next);
+  await setLocale(next);
+  if (targetPath) {
+    await router.push({ path: targetPath, query: route.query, hash: route.hash });
+  }
 };
 
 const isActive = (path: string) => {
@@ -21,13 +33,13 @@ const isActive = (path: string) => {
 
 <template>
   <aside
-    aria-label="Điều hướng chính"
+    :aria-label="$t('nav.main_aria')"
     class="fixed md:sticky bottom-0 md:top-0 left-0 right-0 md:right-auto z-40 w-full md:w-[72px] min-h-[60px] pb-[env(safe-area-inset-bottom)] md:pb-5 md:h-screen bg-[#54713d] dark:bg-[#3f572c] text-white border-t md:border-t-0 md:border-r border-[#435c30] dark:border-[#2f4220] flex md:flex-col items-center justify-around md:justify-between py-1.5 md:py-5 px-2 flex-shrink-0 transition-colors">
     <div class="flex md:flex-col items-center justify-around md:justify-start w-full md:w-auto gap-1 md:gap-3">
       <NuxtLink
         :to="localePath('/')"
-        aria-label="Trang chủ"
-        title="Trang chủ"
+        :aria-label="$t('nav.home')"
+        :title="$t('nav.home')"
         :class="[
           'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/')
@@ -41,8 +53,8 @@ const isActive = (path: string) => {
 
       <NuxtLink
         :to="localePath('/business')"
-        aria-label="Điểm đến du lịch và Doanh nghiệp"
-        title="Doanh nghiệp hợp tác"
+        :aria-label="$t('nav.business_aria')"
+        :title="$t('nav.business_title')"
         :class="[
           'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/business') || isActive('/brands')
@@ -57,8 +69,8 @@ const isActive = (path: string) => {
 
       <NuxtLink
         :to="localePath('/lens')"
-        aria-label="Bản đồ 6 vùng Việt Nam"
-        title="Lens - Bản đồ 6 vùng Việt Nam"
+        :aria-label="$t('nav.lens')"
+        :title="$t('nav.lens_title')"
         :class="[
           'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/lens') || isActive('/regions') || isActive('/provinces')
@@ -74,8 +86,8 @@ const isActive = (path: string) => {
 
       <NuxtLink
         :to="localePath('/favorites')"
-        aria-label="Địa điểm đã lưu"
-        title="Đã lưu"
+        :aria-label="$t('nav.favorites_aria')"
+        :title="$t('nav.favorites')"
         :class="[
           'relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/favorites')
@@ -94,8 +106,8 @@ const isActive = (path: string) => {
       <NuxtLink
         v-if="isBusiness"
         :to="localePath('/b2b')"
-        aria-label="Dịch vụ B2B và About Us"
-        title="Cửa hàng Dịch vụ B2B & Về VINALENS"
+        :aria-label="$t('nav.b2b_title')"
+        :title="$t('nav.b2b_title')"
         :class="[
           'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/b2b')
@@ -127,19 +139,32 @@ const isActive = (path: string) => {
     </div>
 
     <div class="flex md:flex-col items-center gap-1.5 sm:gap-2">
+      <!-- Nút chuyển ngữ cảnh Tiếng Việt / Tiếng Anh trên thanh dọc -->
+      <button
+        type="button"
+        @click="toggleLocale"
+        :aria-label="locale === 'vi' ? 'Chuyển sang Tiếng Anh (EN)' : 'Switch to Vietnamese (VI)'"
+        :title="locale === 'vi' ? 'Đang xem Tiếng Việt — bấm để chuyển sang Tiếng Anh (EN)' : 'Viewing English — click to switch to Vietnamese (VI)'"
+        class="flex flex-col items-center justify-center w-10 sm:w-11 py-1 rounded-2xl bg-black/25 hover:bg-black/35 border border-white/20 text-white transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbe454]">
+        <span class="flex items-center gap-0.5 text-[10px] font-black leading-none tracking-tight">
+          <span :class="locale === 'vi' ? 'px-1 py-0.5 rounded bg-[#fbe454] text-[#1c2b12]' : 'px-1 py-0.5 text-white/65'">VI</span>
+          <span :class="locale === 'en' ? 'px-1 py-0.5 rounded bg-[#fbe454] text-[#1c2b12]' : 'px-1 py-0.5 text-white/65'">EN</span>
+        </span>
+      </button>
+
       <button
         type="button"
         @click="toggleDark"
-        :aria-label="isDark ? 'Chuyển sang Giao diện Sáng' : 'Chuyển sang Dark Mode'"
-        :title="isDark ? 'Chuyển sang Giao diện Sáng' : 'Chuyển sang Dark Mode'"
+        :aria-label="isDark ? $t('theme.switch_to_light') : $t('theme.switch_to_dark')"
+        :title="isDark ? $t('theme.switch_to_light') : $t('theme.switch_to_dark')"
         class="w-10 h-10 rounded-2xl flex items-center justify-center text-white/90 hover:bg-white/15 hover:text-white transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
         <UIcon :name="isDark ? 'i-iconamoon-mode-light-fill' : 'i-iconamoon-mode-dark-fill'" size="20" aria-hidden="true" />
       </button>
 
       <NuxtLink
         :to="localePath('/settings')"
-        aria-label="Quản lý bài đăng và cài đặt"
-        title="Quản lý bài đăng & Cài đặt"
+        :aria-label="$t('nav.settings_title')"
+        :title="$t('nav.settings_title')"
         :class="[
           'w-10 h-10 rounded-2xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
           isActive('/settings')

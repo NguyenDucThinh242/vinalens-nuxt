@@ -5,8 +5,10 @@ import { VIETNAM_REGIONS } from '~/data/vietnamRegions';
 import { IMAGE_EFFECTS, getEffectFilterClass } from '~/utils/imageEffects';
 import { useAccountRole } from '~/composables/useAccountRole';
 import { POST_CATEGORIES } from '~~/shared/constants/categories';
+import { localizeRegionName } from '~/utils/localeFormat';
 
-useHead({ title: 'Đăng ảnh & Quản lý bài ghim' });
+const { locale, t } = useI18n();
+useHead(() => ({ title: t('create_page.page_title') }));
 
 const supabase = useSupabaseClient<any>();
 const user = useSupabaseUser();
@@ -217,20 +219,20 @@ const handleSubmit = async () => {
   <div class="max-w-5xl mx-auto px-3 lg:px-6 py-4">
     <div v-if="!canPublish" class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 sm:p-10 text-center max-w-xl mx-auto my-6 space-y-4">
       <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-        Giới hạn vai trò · Tài khoản Khách du lịch
+        {{ $t('create_page.restricted_badge') }}
       </span>
       <h1 class="text-2xl font-black text-neutral-900 dark:text-white">
-        Khách du lịch chỉ được bình luận, không đăng content mới
+        {{ $t('create_page.restricted_title') }}
       </h1>
       <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-        Chỉ tài khoản <strong>Doanh nghiệp (SME / Đối tác B2B)</strong> mới có quyền tải ảnh và đăng bài viết thương hiệu lên hệ thống VINALENS.
+        {{ $t('create_page.restricted_desc') }}
       </p>
       <div class="flex flex-wrap justify-center gap-3 pt-2">
         <NuxtLink :to="localePath('/')" class="px-5 py-2.5 rounded-full bg-[#f0f0ec] dark:bg-neutral-800 text-sm font-bold text-neutral-800 dark:text-white">
-          ← Quay lại khám phá
+          {{ $t('create_page.back_explore') }}
         </NuxtLink>
         <NuxtLink :to="localePath('/b2b')" class="px-5 py-2.5 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-sm font-bold transition">
-          Tìm hiểu tài khoản Doanh nghiệp B2B →
+          {{ $t('create_page.learn_b2b') }}
         </NuxtLink>
       </div>
     </div>
@@ -239,19 +241,18 @@ const handleSubmit = async () => {
       <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 mb-2">
-            Route bảo vệ · Tự quản lý ảnh & hiệu ứng
+            {{ $t('create_page.protected_badge') }}
           </span>
-          <h1 class="text-2xl font-black">{{ editId ? 'Chỉnh sửa bài ghim' : 'Tạo bài ghim VINALENS mới' }}</h1>
+          <h1 class="text-2xl font-black">{{ editId ? $t('create_page.edit_heading') : $t('create_page.create_heading') }}</h1>
         </div>
         <NuxtLink
           :to="localePath('/manage-posts')"
           class="px-4 py-2 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition">
-          Quản lý bài đăng →
+          {{ $t('create_page.manage_posts_link') }}
         </NuxtLink>
       </div>
 
       <form @submit.prevent="handleSubmit" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Cột trái: Upload ảnh, Album nhiều ảnh, Hiệu ứng -->
         <div class="lg:col-span-5 space-y-4">
           <div class="relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 aspect-[3/4] flex items-center justify-center">
             <video
@@ -266,17 +267,16 @@ const handleSubmit = async () => {
             <img
               v-else-if="images[activePreviewIndex]"
               :src="images[activePreviewIndex]"
-              alt="Xem trước"
+              alt="Preview"
               :class="['w-full h-full object-cover transition-all duration-300', getEffectFilterClass(imageEffect)]" />
             <div v-else class="p-6 text-center text-xs text-neutral-500 dark:text-neutral-400">
-              Chưa có ảnh hoặc video — hãy tải lên từ máy hoặc dán URL bên dưới.
+              {{ $t('create_page.no_media_yet') }}
             </div>
             <span v-if="images.length > 1" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-xs font-bold">
               {{ activePreviewIndex + 1 }}/{{ images.length }}
             </span>
           </div>
 
-          <!-- Thumbnail album nhiều ảnh -->
           <div class="flex flex-wrap items-center gap-2">
             <div
               v-for="(img, idx) in images"
@@ -297,52 +297,48 @@ const handleSubmit = async () => {
             </div>
           </div>
 
-          <!-- Nút tải ảnh hoặc video ngắn từ máy tính -->
           <label
             class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 hover:border-amber-500 p-4 cursor-pointer text-center transition">
             <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple class="hidden" @change="handleFileUpload" :disabled="uploading" />
             <UIcon :name="uploading ? 'i-svg-spinners-90-ring-with-bg' : 'i-iconamoon-sign-plus-bold'" size="22" class="mb-1 text-amber-500" />
-            <span class="text-xs font-bold">{{ uploading ? 'Đang tải lên Supabase...' : 'Chọn ảnh hoặc video ngắn từ máy' }}</span>
-            <span class="text-[11px] text-neutral-500 mt-0.5">Hỗ trợ JPG, PNG, WebP và Video MP4/WebM</span>
+            <span class="text-xs font-bold">{{ uploading ? $t('create_page.uploading_supabase') : $t('create_page.choose_file') }}</span>
+            <span class="text-[11px] text-neutral-500 mt-0.5">{{ $t('create_page.file_formats_hint') }}</span>
           </label>
 
-          <!-- Video ngắn URL (MP4 / WebM) kiểu Pinterest -->
           <div class="space-y-1">
-            <label class="block text-xs font-bold text-neutral-600 dark:text-neutral-300">Video ngắn (tuỳ chọn · Link MP4 / WebM)</label>
+            <label class="block text-xs font-bold text-neutral-600 dark:text-neutral-300">{{ $t('create_page.video_label') }}</label>
             <div class="flex gap-2">
               <input
                 v-model="videoUrl"
                 type="url"
-                placeholder="Dán link video ngắn .mp4 / .webm hoặc tải từ máy..."
+                :placeholder="$t('create_page.video_placeholder')"
                 class="flex-1 h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 outline-none text-xs" />
               <button
                 v-if="videoUrl"
                 type="button"
                 @click="videoUrl = ''"
                 class="px-3 h-10 rounded-xl bg-red-100 text-red-700 text-xs font-bold">
-                Xoá
+                {{ $t('general.delete') }}
               </button>
             </div>
           </div>
 
-          <!-- Hoặc dán URL ảnh -->
           <div class="flex gap-2">
             <input
               v-model="urlInput"
               type="url"
-              placeholder="Hoặc dán link URL ảnh bạn tự kiếm..."
+              :placeholder="$t('create_page.image_url_placeholder')"
               class="flex-1 h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 outline-none text-xs" />
             <button
               type="button"
               @click="addImageUrl"
               class="px-3.5 h-10 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-bold">
-              Thêm URL
+              {{ $t('create_page.add_url') }}
             </button>
           </div>
 
-          <!-- Hiệu ứng ảnh -->
           <div>
-            <label class="block text-xs font-bold mb-2 text-neutral-600 dark:text-neutral-300">Hiệu ứng ảnh (Effect)</label>
+            <label class="block text-xs font-bold mb-2 text-neutral-600 dark:text-neutral-300">{{ $t('create_page.effect_label') }}</label>
             <div class="grid grid-cols-3 gap-2">
               <button
                 v-for="eff in IMAGE_EFFECTS"
@@ -355,27 +351,26 @@ const handleSubmit = async () => {
                     ? 'border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
                     : 'border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800',
                 ]">
-                {{ eff.label }}
+                {{ locale === 'en' ? eff.labelEn : eff.label }}
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Cột phải: Thông tin địa điểm -->
         <div class="lg:col-span-7 space-y-4">
           <div>
-            <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">Tiêu đề ghim</label>
+            <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">{{ $t('create_page.pin_title_label') }}</label>
             <input
               v-model="title"
               type="text"
               required
-              placeholder="Ví dụ: Săn mây sáng sớm ở Cao Bằng"
+              :placeholder="$t('create_page.pin_title_ph')"
               class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none text-sm" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">Tỉnh / Thành phố (34 tỉnh)</label>
+              <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">{{ $t('create_page.province_label') }}</label>
               <select v-model="province" class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none text-sm">
                 <option v-for="item in allProvinces" :key="item.province" :value="item.province">
                   {{ item.province }}
@@ -384,9 +379,9 @@ const handleSubmit = async () => {
             </div>
 
             <div>
-              <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">Vùng miền (tự khớp)</label>
+              <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">{{ $t('create_page.region_label') }}</label>
               <input
-                v-model="region"
+                :value="localizeRegionName(region, locale)"
                 type="text"
                 readonly
                 class="w-full h-11 px-4 rounded-2xl bg-neutral-100/70 dark:bg-neutral-800/60 text-neutral-600 dark:text-neutral-300 outline-none text-sm" />
@@ -394,20 +389,20 @@ const handleSubmit = async () => {
           </div>
 
           <div>
-            <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">Tab hiển thị trên trang chủ</label>
+            <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">{{ $t('create_page.category_label') }}</label>
             <select v-model="category" class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none text-sm">
               <option v-for="cat in POST_CATEGORIES" :key="cat.key" :value="cat.key">
-                {{ cat.label }}
+                {{ locale === 'en' ? cat.labelEn : cat.label }}
               </option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">Mô tả chi tiết (tuỳ chọn)</label>
+            <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">{{ $t('create_page.desc_label') }}</label>
             <textarea
               v-model="description"
               rows="5"
-              placeholder="Ghi chú điểm đẹp, góc chụp, thời điểm ghé thăm hoặc trải nghiệm văn hoá..."
+              :placeholder="$t('create_page.desc_ph')"
               class="w-full p-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none text-sm"></textarea>
           </div>
 
@@ -419,7 +414,7 @@ const handleSubmit = async () => {
             type="submit"
             :disabled="submitting"
             class="w-full h-12 rounded-full bg-[#54713d] hover:bg-[#435c30] disabled:opacity-60 text-white font-bold text-sm transition active:scale-[0.99]">
-            {{ submitting ? 'Đang lưu...' : editId ? 'Cập nhật bài ghim' : 'Đăng bài lên VINALENS' }}
+            {{ submitting ? $t('create_page.submitting') : editId ? $t('create_page.update_btn') : $t('create_page.publish_btn') }}
           </button>
         </div>
       </form>

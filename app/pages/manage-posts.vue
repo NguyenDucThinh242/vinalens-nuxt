@@ -5,7 +5,7 @@ import { getEffectFilterClass } from '~/utils/imageEffects';
 import { useAccountRole } from '~/composables/useAccountRole';
 import { POST_CATEGORIES } from '~~/shared/constants/categories';
 
-const { t } = useI18n();
+const { locale, t } = useI18n();
 useHead(() => ({ title: t('manage_posts.title') }));
 
 const supabase = useSupabaseClient<any>();
@@ -18,7 +18,11 @@ const userId = computed(() => (user.value as any)?.id || (user.value as any)?.su
 const posts = ref<any[]>([]);
 const loading = ref(true);
 
-const getCatLabel = (key: string) => POST_CATEGORIES.find((c) => c.key === key)?.label || key;
+const getCatLabel = (key: string) => {
+  const found = POST_CATEGORIES.find((c) => c.key === key);
+  if (!found) return key;
+  return locale.value === 'en' ? found.labelEn : found.label;
+};
 
 const loadPosts = async () => {
   loading.value = true;

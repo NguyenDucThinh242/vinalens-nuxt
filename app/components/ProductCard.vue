@@ -5,6 +5,7 @@ import { getEffectFilterClass } from '~/utils/imageEffects';
 import { slugifyVi } from '~/data/vietnamRegions';
 
 const localePath = useLocalePath();
+const { t } = useI18n();
 const { wishlist, toggleWishlist } = useWishlist();
 const user = useSupabaseUser();
 const session = useSupabaseSession();
@@ -64,7 +65,7 @@ const copyLink = async (e: Event, product: any) => {
   openMenuId.value = null;
   const url = `${window.location.origin}${localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)}`;
   await navigator.clipboard.writeText(url);
-  push.success('Đã sao chép liên kết bài ghim!');
+  push.success(t('card.pin_link_copied'));
 };
 
 const playCardVideo = (e: Event) => {
@@ -118,7 +119,7 @@ const pauseCardVideo = (e: Event) => {
         <span
           v-if="product.videoUrl"
           class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-md text-white text-[10px] font-extrabold tracking-wide flex items-center gap-1 pointer-events-none">
-          <span>▶</span><span>Video</span>
+          <span>▶</span><span>{{ $t('card.video_badge') }}</span>
         </span>
 
         <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
@@ -126,27 +127,27 @@ const pauseCardVideo = (e: Event) => {
         <button
           type="button"
           @click="handleQuickSave($event, product)"
-          :aria-label="isSaved(product.databaseId) ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm'"
+          :aria-label="isSaved(product.databaseId) ? $t('card.unsave_place') : $t('card.save_place')"
           :class="[
             'absolute top-2 right-2 sm:top-2.5 sm:right-2.5 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
             isSaved(product.databaseId)
               ? 'bg-[#262622] text-white opacity-100'
               : 'bg-[#54713d] hover:bg-[#435c30] text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',
           ]">
-          {{ isSaved(product.databaseId) ? 'Đã lưu' : 'Lưu' }}
+          {{ isSaved(product.databaseId) ? $t('card.saved') : $t('card.save') }}
         </button>
 
         <template v-if="getImages(product).length > 1">
           <button
             type="button"
-            aria-label="Ảnh trước"
+            :aria-label="$t('card.prev_photo')"
             @click="stepSlide($event, product, -1)"
             class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-neutral-900 shadow flex items-center justify-center text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white">
             ‹
           </button>
           <button
             type="button"
-            aria-label="Ảnh tiếp theo"
+            :aria-label="$t('card.next_photo')"
             @click="stepSlide($event, product, 1)"
             class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-neutral-900 shadow flex items-center justify-center text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white">
             ›
@@ -165,7 +166,7 @@ const pauseCardVideo = (e: Event) => {
           :key="idx"
           type="button"
           @click="setSlide($event, product.databaseId, idx)"
-          :aria-label="`Ảnh ${idx + 1}`"
+          :aria-label="$t('card.photo_num', { num: idx + 1 })"
           :class="[
             'w-1.5 h-1.5 rounded-full transition-all',
             getSlideIndex(product.databaseId) === idx
@@ -201,8 +202,8 @@ const pauseCardVideo = (e: Event) => {
         <button
           type="button"
           @click="toggleMenu($event, product.databaseId)"
-          aria-label="Tuỳ chọn bài ghim"
-          title="Tuỳ chọn"
+          :aria-label="$t('card.options_aria')"
+          :title="$t('card.options_title')"
           class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-500 dark:text-neutral-400 hover:bg-[#efefef] dark:hover:bg-neutral-800 hover:text-[#111111] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d]">
           <span aria-hidden="true" class="text-sm leading-none font-bold tracking-tighter">•••</span>
         </button>
@@ -216,13 +217,13 @@ const pauseCardVideo = (e: Event) => {
         type="button"
         @click="handleQuickSave($event, product); openMenuId = null"
         class="w-full text-left px-3 py-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between">
-        <span>{{ isSaved(product.databaseId) ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm' }}</span>
+        <span>{{ isSaved(product.databaseId) ? $t('card.unsave_place') : $t('card.save_place') }}</span>
       </button>
       <NuxtLink
         :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
         @click="openMenuId = null"
         class="block px-3 py-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800">
-        Xem chi tiết
+        {{ $t('general.view_detail') }}
       </NuxtLink>
       <NuxtLink
         :to="localePath(product.businessSlug ? `/business/${product.businessSlug}` : `/profile/${slugifyVi(product.author || 'vinalens-editorial')}`)"
@@ -235,13 +236,13 @@ const pauseCardVideo = (e: Event) => {
         :to="localePath(`/create?edit=${product.databaseId}`)"
         @click="openMenuId = null"
         class="block px-3 py-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 text-amber-600 dark:text-amber-400">
-        Chỉnh sửa bài & hiệu ứng
+        {{ $t('card.edit_post_effect') }}
       </NuxtLink>
       <button
         type="button"
         @click="copyLink($event, product)"
         class="w-full text-left px-3 py-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800">
-        Sao chép liên kết
+        {{ $t('general.copy_link') }}
       </button>
     </div>
   </article>

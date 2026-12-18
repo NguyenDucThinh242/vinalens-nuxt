@@ -3,6 +3,9 @@
 const config = useRuntimeConfig();
 const colorMode = useColorMode();
 const { locale, locales, setLocale } = useI18n();
+const router = useRouter();
+const route = useRoute();
+const switchLocalePath = useSwitchLocalePath();
 
 const isOpen = ref(false);
 const dropdownRef = ref();
@@ -17,8 +20,12 @@ onClickOutside(dropdownRef, () => (isOpen.value = false));
 
 const currentLocale = computed(() => locales.value.find((l) => l.code === locale.value));
 
-const chooseLocale = (code) => {
-  setLocale(code);
+const chooseLocale = async (code) => {
+  const targetPath = switchLocalePath(code);
+  await setLocale(code);
+  if (targetPath) {
+    await router.push({ path: targetPath, query: route.query, hash: route.hash });
+  }
   isOpen.value = false;
 };
 </script>
@@ -28,7 +35,7 @@ const chooseLocale = (code) => {
     <div class="min-w-0">
       <span>VINALENS v{{ config.public.version }}</span>
       —
-      {{ $t('footer.developed_by_author', { author: 'Du lịch & Văn hoá Việt Nam' }) }}
+      {{ $t('footer.developed_by_author', { author: $t('footer.author_org') }) }}
     </div>
 
     <div class="flex flex-none items-center gap-3">

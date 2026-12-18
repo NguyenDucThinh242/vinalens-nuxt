@@ -56,8 +56,8 @@ export const B2B_PACKAGES: B2BPackage[] = [
   {
     code: '01',
     slug: 'local-explore',
-    tier: 'FREE ENTRY',
-    name: 'Local Explore',
+    tier: 'KHỞI ĐẦU MIỄN PHÍ',
+    name: 'Khám Phá Bản Địa',
     price: '0đ',
     tagline: 'Mở hồ sơ nhận diện & Đánh giá tiềm năng câu chuyện bản địa cho doanh nghiệp địa phương.',
     goal: 'Thu hút SME, homestay, quán bản địa & làng nghề gia nhập hệ sinh thái VINALENS.',
@@ -123,14 +123,14 @@ export const B2B_PACKAGES: B2BPackage[] = [
   {
     code: '02',
     slug: 'local-starter',
-    tier: 'ENTRY PRODUCT',
-    name: 'Local Starter',
+    tier: 'GÓI KHỞI ĐỘNG',
+    name: 'Khởi Động Thương Hiệu',
     price: '4,9 triệu',
     priceUnit: '/ gói sản xuất',
     tagline: 'Sản xuất thử nghiệm gọn nhẹ, có ngay bộ tư liệu hình ảnh & video chuẩn điện ảnh để kiểm chứng phản hồi B2C.',
     goal: 'Chuyển đổi khách hàng B2B lần đầu với chi phí dễ quyết định.',
     image: '/images/packages/02-local-starter.jpg',
-    cta: 'Chọn Local Starter',
+    cta: 'Chọn gói Khởi Động',
     deliverables: [
       'Local Story Audit cơ bản — rà soát điểm chạm văn hoá & góc kể thu hút du khách',
       '01 Video thương hiệu (45–60 giây) truyền tải bối cảnh và con người bản địa',
@@ -203,15 +203,15 @@ export const B2B_PACKAGES: B2BPackage[] = [
   {
     code: '03',
     slug: 'local-story',
-    tier: 'CORE PRODUCT',
-    name: 'Local Story',
+    tier: 'GÓI CHỦ LỰC',
+    name: 'Câu Chuyện Bản Địa',
     price: '9,9 triệu',
     priceUnit: '/ trọn gói chiến dịch',
     featured: true,
     tagline: 'Hệ thống kể chuyện toàn diện từ chiến lược trục nội dung, phim flagship đến phân phối & báo cáo chuyển đổi B2C.',
     goal: 'Gói chủ lực tối ưu độ phủ thương hiệu, lưu ghim và chuyển đổi khách thật.',
     image: '/images/packages/03-local-story.jpg',
-    cta: 'Đặt lịch Local Story',
+    cta: 'Đặt lịch gói Chủ Lực',
     deliverables: [
       'Local Value Audit & Story Map — định hình bản sắc độc bản theo bản đồ 34 tỉnh',
       'Xây dựng 03–04 Content Pillars (trụ cột nội dung) xuyên suốt cho thương hiệu',
@@ -285,14 +285,14 @@ export const B2B_PACKAGES: B2BPackage[] = [
   {
     code: '04',
     slug: 'local-signature',
-    tier: 'CUSTOM PROJECT',
-    name: 'Local Signature',
+    tier: 'DỰ ÁN MAY ĐO',
+    name: 'Dấu Ấn Thương Hiệu',
     price: 'Từ 19,9 triệu',
     priceUnit: '/ dự án may đo',
     tagline: 'Nghiên cứu văn hoá chuyên sâu tại thực địa, sản xuất phim tài liệu chủ lực và chiến dịch đa nền tảng theo brief.',
     goal: 'Dành cho Resort, DMC/Tour lớn, Nhãn hàng & Làng nghề muốn tạo dấu ấn đẳng cấp.',
     image: '/images/packages/04-local-signature.jpg',
-    cta: 'Gửi Brief dự án lớn',
+    cta: 'Gửi yêu cầu dự án lớn',
     deliverables: [
       'Nghiên cứu văn hoá & bối cảnh bản địa chuyên sâu trực tiếp tại địa phương',
       'Xây dựng Local Story Bank — ngân hàng câu chuyện & tư liệu dùng trọn năm',
@@ -359,15 +359,15 @@ export const B2B_PACKAGES: B2BPackage[] = [
   {
     code: '05',
     slug: 'local-growth',
-    tier: 'RECURRING SERVICE',
-    name: 'Local Growth',
+    tier: 'DUY TRÌ HÀNG THÁNG',
+    name: 'Đồng Hành Tăng Trưởng',
     price: '1,9 – 2,9 triệu',
     priceUnit: '/ tháng',
     tagline: 'Tái khai thác kho tư liệu đã sản xuất thành nội dung mới đều đặn hàng tháng theo mùa lễ hội 6 vùng.',
     goal: 'Duy trì hiện diện liên tục & tối ưu ROI dài hạn mà không tốn chi phí quay mới.',
     note: 'Áp dụng cho khách hàng đã hoàn thành dự án Production. Không bao gồm chi phí quay mới.',
     image: '/images/packages/05-local-growth.jpg',
-    cta: 'Đăng ký Local Growth',
+    cta: 'Đăng ký gói Đồng Hành',
     deliverables: [
       'Tái khai thác & dựng mới 02–04 Short Clips/tháng từ kho tư liệu gốc đã quay',
       'Cập nhật Content Roadmap hàng tháng khớp lịch lễ hội & mùa du lịch 34 tỉnh',
@@ -427,9 +427,389 @@ export const B2B_PACKAGES: B2BPackage[] = [
   },
 ];
 
-export function findB2BPackage(param: string): B2BPackage | undefined {
+export const B2B_PACKAGES_EN: B2BPackage[] = [
+  {
+    code: '01',
+    slug: 'local-explore',
+    tier: 'FREE ENTRY',
+    name: 'Local Explore',
+    price: '0 VND',
+    tagline: 'Open a verified partner profile & receive an initial local brand story assessment at zero cost.',
+    goal: 'Welcome local SMEs, homestays, eateries & craft villages into the VINALENS ecosystem.',
+    image: '/images/packages/01-local-explore.jpg',
+    cta: 'Register Free Profile',
+    deliverables: [
+      'Official Business Profile setup on the VINALENS partner directory',
+      'Initial brand story review through a regional cultural lens',
+      'Recommended storytelling angles tailored to your offerings & destination',
+      'Opportunity to appear before B2C travelers across the platform (upon editorial review)',
+    ],
+    demo: {
+      isIllustrativeDemo: true,
+      headline: 'Sample Deliverables · Tier 01 · Local Explore (Free)',
+      subtitle:
+        'Preview of what your business receives upon free onboarding: a verified Business Profile layout plus an initial 3-angle cultural story assessment.',
+      sampleProfile: {
+        displayName: '[Sample] Heritage Craft Workshop',
+        sector: 'Craft Village & Cultural Experience',
+        province: 'Hue · North Central Coast',
+        storyScore: '8.4 / 10 — Regional Identity Fit',
+        summary:
+          'A clean partner showcase displaying your local story, nearby landmarks, reference service rates, and direct contact links for travelers.',
+        contentAngle: [
+          'Angle 01: Three-generation artisan craft heritage connected to nearby landmarks',
+          'Angle 02: 60-minute hands-on workshop tailored for independent travelers & families',
+          'Angle 03: Compact handcrafted keepsakes carrying the story of Central Vietnam',
+        ],
+      },
+      videoDeliverables: [
+        {
+          timecode: 'Audit 01',
+          shotTitle: 'Core Cultural Touchpoint Positioning',
+          visualNote: 'Highlight the heritage or craft details travelers remember most rather than generic amenities.',
+          channel: 'PDF Audit Brief',
+        },
+        {
+          timecode: 'Audit 02',
+          shotTitle: '03 Starter Visual Formats',
+          visualNote: 'Actionable vertical photo pin, short story map, and artisan portrait ideas easy to film by phone.',
+          channel: 'VINALENS Home Feed',
+        },
+      ],
+      storyPagePreview: [
+        {
+          label: 'Placement 01',
+          headline: 'Partner Card in Business Directory & Province Guide',
+          body: 'Published once onboarding is completed and verified against VINALENS local authenticity standards.',
+        },
+      ],
+      analyticsReport: [
+        { label: 'Setup Cost', value: '0 VND', note: 'Complimentary initial story assessment' },
+        { label: 'Turnaround', value: '3 – 5 days', note: 'Includes profile setup + 3 content angles' },
+        { label: 'Listing Criteria', value: 'Verified', note: 'Clear imagery, transparent info, accurate province' },
+      ],
+      roadmapHighlights: [
+        'Step 1: Submit the Business Onboarding form with your existing photos.',
+        'Step 2: VINALENS editors review cultural highlights and suggest 3 storytelling directions.',
+        'Step 3: Launch your verified partner profile to gauge real traveler interest.',
+      ],
+    },
+  },
+  {
+    code: '02',
+    slug: 'local-starter',
+    tier: 'ENTRY PRODUCT',
+    name: 'Local Starter',
+    price: '4.9M VND',
+    priceUnit: '/ production pack',
+    tagline: 'Agile first production delivering cinematic video & editorial photography to validate traveler response.',
+    goal: 'Accessible entry investment for first-time B2B brand partners.',
+    image: '/images/packages/02-local-starter.jpg',
+    cta: 'Choose Local Starter',
+    deliverables: [
+      'Essential Local Story Audit — identifying your strongest cultural & visual hooks',
+      '01 Brand Video (45–60s) capturing atmosphere, people, and place',
+      '02 Vertical Short Clips optimized for Reels, TikTok & YouTube Shorts',
+      '10 High-resolution editorial photos ready for web, social & OTAs',
+      '05 Next-step content briefs + 01 Official Story Page on VINALENS',
+    ],
+    demo: {
+      isIllustrativeDemo: true,
+      headline: 'Sample Deliverables · Tier 02 · Local Starter (4.9M VND)',
+      subtitle:
+        'Includes 1 hero video (45–60s), 2 vertical short clips, 10 high-resolution editorial photos, and 1 official Story Page on VINALENS.',
+      sampleProfile: {
+        displayName: '[Sample] Highland Homestay & Kitchen',
+        sector: 'Homestay & Regional Dining',
+        province: 'Lao Cai · Northern Midlands & Mountains',
+        storyScore: 'Starter Pack — 1 Video + 2 Clips + 10 Photos',
+        summary:
+          'Designed so your business can immediately upgrade visuals across VINALENS, social channels, and Booking/Agoda within 2 weeks.',
+        contentAngle: [
+          'Hero Video 45–60s: Morning mist, hearthside warmth, and local host hospitality',
+          'Vertical Clip 01: 25-second preparation of a signature regional dish',
+          'Vertical Clip 02: 3 serene scenic corners right around the property',
+        ],
+      },
+      videoDeliverables: [
+        {
+          timecode: '00:00 – 00:12',
+          shotTitle: 'Hero Video (45–60s) · Establishing the Landscape',
+          visualNote: 'Wide dawn scenery with authentic ambient soundscapes.',
+          channel: 'Website / Story Page / Social',
+        },
+        {
+          timecode: '00:12 – 00:38',
+          shotTitle: 'Hero Video · People & Core Experience',
+          visualNote: 'Close-ups of artisan hands, local ingredients, and genuine guest moments.',
+          channel: 'Storytelling Frame',
+        },
+        {
+          timecode: '9:16 Clips (#1 & #2)',
+          shotTitle: '02 Vertical Short Clips (15–30s)',
+          visualNote: 'Strong 2-second visual hook with clean captions for high retention.',
+          channel: 'Reels / TikTok / Shorts',
+        },
+      ],
+      storyPagePreview: [
+        {
+          label: 'Story Page · Block 01',
+          headline: 'Hero Banner + 10 Editorial Photos from Dawn to Dusk',
+          body: 'Each frame includes concise notes on local architecture, ingredients, and the best time of day to experience.',
+        },
+        {
+          label: 'Story Page · Block 02',
+          headline: 'Direct Navigation to Reference Rates & Contact',
+          body: 'Geo-tagged on the 34-Province Map so travelers jump seamlessly from discovery pins to your profile.',
+        },
+      ],
+      analyticsReport: [
+        { label: 'Video Output', value: '01 + 02', note: '1 Horizontal 45–60s + 2 Vertical Clips' },
+        { label: 'High-Res Photos', value: '10 photos', note: 'Color-graded for web & print' },
+        { label: 'Follow-up Ideas', value: '05 briefs', note: 'Ready for your in-house team' },
+      ],
+      roadmapHighlights: [
+        'Days 1–2: Story Audit & on-location shotlist confirmation.',
+        'Day 3: Full-day production shoot on-site.',
+        'Days 4–7: Editing, color grading, master file delivery & VINALENS Story Page launch.',
+      ],
+    },
+  },
+  {
+    code: '03',
+    slug: 'local-story',
+    tier: 'CORE PRODUCT',
+    name: 'Local Story',
+    price: '9.9M VND',
+    priceUnit: '/ full campaign',
+    featured: true,
+    tagline: 'End-to-end storytelling system from content pillars and a flagship film to B2C distribution & impact reporting.',
+    goal: 'Our flagship package maximizing brand visibility, pin saves, and direct traveler inquiries.',
+    image: '/images/packages/03-local-story.jpg',
+    cta: 'Book Local Story',
+    deliverables: [
+      'Local Value Audit & Story Map — positioning your brand on the 34-province cultural map',
+      '03–04 Core Content Pillars structured for consistent brand storytelling',
+      '01 Flagship Brand Film (2–3 minutes) exploring people, craft & place in depth',
+      '04 Vertical Short Clips + 20 Multi-format Editorial Photos',
+      '01 In-depth Editorial Feature + 30-Day Content Roadmap + B2C Distribution Report',
+    ],
+    demo: {
+      isIllustrativeDemo: true,
+      headline: 'Sample Deliverables · Tier 03 · Local Story (9.9M VND)',
+      subtitle:
+        'Full flagship campaign featuring a 4-pillar Story Map, 2–3 min Flagship Film, 4 Short Clips, 20 Editorial Photos, Longform Feature, 30-Day Roadmap, and B2C Report.',
+      sampleProfile: {
+        displayName: '[Sample] Riverside Heritage Retreat & Craft Village',
+        sector: 'Resort & Heritage Experience',
+        province: 'Da Nang · South Central Coast & Central Highlands',
+        storyScore: 'Flagship Tier · Full-Funnel Storytelling',
+        summary:
+          'Every photo, film, and article is geo-tagged and cross-linked across the 34-Province Atlas, Home Discovery Feed, and your Partner Profile.',
+        contentAngle: [
+          'Pillar 01 · Land & Architecture: Indigenous materials and regional heritage',
+          'Pillar 02 · Keepers of the Craft: Portraits of local chefs and artisans',
+          'Pillar 03 · Local Rhythm: Morning market walks, river rowing & hands-on workshops',
+          'Pillar 04 · Signature Stays & Experiences: Highlighted rooms, tours & guest stories',
+        ],
+      },
+      videoDeliverables: [
+        {
+          timecode: '00:00 – 02:45',
+          shotTitle: '01 Flagship Brand Film (2–3 minutes)',
+          visualNote: 'Founder narrative interwoven with 4K regional B-roll and curated sound design.',
+          channel: 'Story Page / YouTube / Sales Kit',
+        },
+        {
+          timecode: '04 Short Clips',
+          shotTitle: '4 Vertical Videos Aligned to 4 Content Pillars',
+          visualNote: 'Each clip serves a clear role: destination reach, experience preview, social proof, and direct inquiry.',
+          channel: 'TikTok / Reels / Shorts',
+        },
+        {
+          timecode: '20 HD Photos',
+          shotTitle: '20 Editorial Photos Cropped for Every Touchpoint',
+          visualNote: 'Delivered in landscape banners, vertical Pinterest pins, and square social carousels.',
+          channel: 'Home Feed / Atlas Map / OTAs',
+        },
+      ],
+      storyPagePreview: [
+        {
+          label: 'Editorial Feature',
+          headline: '01 Longform Storytelling Article Linked to the Interactive Map',
+          body: 'Combines founder quotes, nearby landmark guides, and reference service cards for instant bookmarking.',
+        },
+        {
+          label: '30-Day Content Roadmap',
+          headline: 'Day-by-day publishing calendar for 4 weeks post-launch',
+          body: 'Specifies which clip, photo, regional tag, and call-to-action to publish each week.',
+        },
+      ],
+      analyticsReport: [
+        { label: 'Sample Campaign Reach', value: '18,500+', note: 'Illustrative 30-day distribution metric' },
+        { label: 'Sample Pin Saves', value: '640+', note: 'Travelers saving pins to trip collections' },
+        { label: 'Profile Click-Through', value: '4.2%', note: 'Visitors exploring your profile & rates' },
+      ],
+      roadmapHighlights: [
+        'Week 1: Local Value Audit, remote discovery call & locking the 4 Content Pillars.',
+        'Week 2: Two-day on-site production capturing the Flagship Film, 4 Clips & 20 Photos.',
+        'Weeks 3–4: Editorial Story Page launch, 30-day rollout & distribution report.',
+      ],
+    },
+  },
+  {
+    code: '04',
+    slug: 'local-signature',
+    tier: 'CUSTOM PROJECT',
+    name: 'Local Signature',
+    price: 'From 19.9M VND',
+    priceUnit: '/ bespoke project',
+    tagline: 'In-depth field cultural research, documentary production, and bespoke multi-platform campaigns.',
+    goal: 'Built for Resorts, Destination Operators, Cultural Brands & Craft Guilds seeking landmark positioning.',
+    image: '/images/packages/04-local-signature.jpg',
+    cta: 'Submit Bespoke Brief',
+    deliverables: [
+      'On-location cultural & historical field research with local specialists',
+      'Year-round Local Story Bank — structured archive of stories & visual assets',
+      'Flagship Brand Documentary & multi-format visual ecosystem',
+      '90-Day Content Strategy + bespoke Business Showcase Page',
+      'Integrated distribution campaign tailored to your brand & partnership KPIs',
+    ],
+    demo: {
+      isIllustrativeDemo: true,
+      headline: 'Sample Deliverables · Tier 04 · Local Signature (From 19.9M VND)',
+      subtitle:
+        'Bespoke production for Resorts, DMCs, or Cultural Brands: Field Research Dossier, Local Story Bank, Brand Documentary, Custom Showcase Page, and 90-Day Strategy.',
+      sampleProfile: {
+        displayName: '[Sample] Heritage Trail & Highland Eco-Lodge Collection',
+        sector: 'DMC / Resort Group / Regional Specialty Brand',
+        province: 'Ninh Binh & Multi-Region Routes',
+        storyScore: 'Bespoke Tier · Documentary & Story Bank',
+        summary:
+          'Crafted like a digital exhibition combining field ethnography, documentary cinema, and a dedicated showcase for domestic and international audiences.',
+        contentAngle: [
+          'Field Cultural Dossier: Verified historical notes, artisan interviews & regional lore',
+          'Local Story Bank: 30+ seasonal story capsules covering all 4 quarters of the year',
+          'Custom Showcase Page: High-impact presentation tailored for travelers & B2B trade partners',
+        ],
+      },
+      videoDeliverables: [
+        {
+          timecode: '04:00 – 06:00',
+          shotTitle: 'Flagship Documentary · Cinematic Brand Film',
+          visualNote: 'Bilingual Vietnamese–English subtitles ready for trade shows, press & digital flagships.',
+          channel: 'Showcase Page / Trade Shows / Press',
+        },
+        {
+          timecode: 'Multi-Format Suite',
+          shotTitle: 'Short Clip Series + Master Photo Archive + Ambient Soundscape',
+          visualNote: 'Organized with clear commercial usage rights for your marketing team year-round.',
+          channel: 'Digital, Print & Exhibitions',
+        },
+      ],
+      storyPagePreview: [
+        {
+          label: 'Bespoke Showcase Page',
+          headline: 'Dedicated Brand Showcase Linked to Regional Discovery Feeds',
+          body: 'Integrates high-res galleries, multi-tier service catalogs, route maps, and group inquiry contacts.',
+        },
+        {
+          label: '90-Day Content Strategy',
+          headline: 'Three-month campaign across Launch – Peak Season – Sustain phases',
+          body: 'Structured milestones tracking brand awareness, pin saves, and direct partner inquiries.',
+        },
+      ],
+      analyticsReport: [
+        { label: 'Strategy Horizon', value: '90 days', note: 'Covers Launch – Peak – Sustain phases' },
+        { label: 'Local Story Bank', value: '30+ items', note: 'Ready-to-use visuals & stories all year' },
+        { label: 'Bespoke Scope', value: '1-on-1', note: 'Tailored to executive brand objectives' },
+      ],
+      roadmapHighlights: [
+        'Phase 1: Field research & interviews with local artisans and cultural hosts.',
+        'Phase 2: Documentary filming & full Local Story Bank production.',
+        'Phase 3: Custom Showcase Page launch & 90-day multi-channel rollout.',
+      ],
+    },
+  },
+  {
+    code: '05',
+    slug: 'local-growth',
+    tier: 'RECURRING SERVICE',
+    name: 'Local Growth',
+    price: '1.9M – 2.9M VND',
+    priceUnit: '/ month',
+    tagline: 'Repurpose your existing production archive into fresh monthly stories aligned with Vietnam’s 6-region festival calendar.',
+    goal: 'Sustain year-round visibility & maximize long-term ROI without new filming costs.',
+    note: 'Available for partners who have completed a Production package. Excludes new on-site filming.',
+    image: '/images/packages/05-local-growth.jpg',
+    cta: 'Subscribe to Local Growth',
+    deliverables: [
+      'Re-edit & deliver 02–04 fresh Vertical Short Clips/month from your master footage',
+      'Monthly Content Roadmap synced with 34-province travel seasons & festivals',
+      'Actionable smartphone B-roll prompts for your on-site team',
+      'Monthly Business Profile refresh on VINALENS & performance summary',
+    ],
+    demo: {
+      isIllustrativeDemo: true,
+      headline: 'Sample Deliverables · Tier 05 · Local Growth (1.9M – 2.9M VND/month)',
+      subtitle:
+        'Helps partners with an existing visual archive stay active every month in sync with regional travel seasons — with zero new filming costs.',
+      sampleProfile: {
+        displayName: '[Sample] Post-Production Partner · Monthly Retainer',
+        sector: 'Ongoing B2B Brand Growth',
+        province: 'Nationwide (34 Provinces / 6 Regions)',
+        storyScore: 'Monthly Retainer · Archive Optimization',
+        summary:
+          'At the start of each month, VINALENS aligns your master footage with upcoming seasonal highlights, refreshes your profile rates, and delivers new short clips.',
+        contentAngle: [
+          'Seasonal Hook: Re-cut footage for harvest season, spring festivals, or summer getaways',
+          'Offer Refresh: Keep reference rates and seasonal highlights current on your Profile',
+          'On-Site Prompts: Simple 10-second phone shot guides for authentic behind-the-scenes moments',
+        ],
+      },
+      videoDeliverables: [
+        {
+          timecode: '02 – 04 Clips/mo',
+          shotTitle: 'Fresh Hooks & Pacing from Master Footage',
+          visualNote: 'Updated opening hooks, captions, and seasonal storytelling angles.',
+          channel: 'Home Feed / Reels / TikTok',
+        },
+        {
+          timecode: 'On-Site Prompts',
+          shotTitle: 'Smartphone B-Roll Guide (5–10s clips)',
+          visualNote: 'Empowers your staff to capture quick seasonal updates without a film crew.',
+          channel: 'In-House Team',
+        },
+      ],
+      storyPagePreview: [
+        {
+          label: 'Monthly Profile Refresh',
+          headline: 'Seasonal banners, updated reference rates & featured pins',
+          body: 'Ensures travelers visiting your profile always see timely visuals and accurate information.',
+        },
+      ],
+      analyticsReport: [
+        { label: 'Monthly Short Clips', value: '2 – 4 / mo', note: 'Edited from existing master archive' },
+        { label: 'Seasonal Sync', value: '6 regions', note: 'Aligned with peak local travel dates' },
+        { label: 'Performance Review', value: 'Monthly', note: 'Tracks views, saves, and profile clicks' },
+      ],
+      roadmapHighlights: [
+        'Day 01 each month: Deliver monthly Content Roadmap matched to regional travel seasons.',
+        'Days 05–20: Deliver 02–04 re-edited Short Clips & refresh your VINALENS Business Profile.',
+        'Day 28: Share monthly performance summary & next month’s focus.',
+      ],
+    },
+  },
+];
+
+export function getLocalizedB2BPackages(_locale?: string): B2BPackage[] {
+  return B2B_PACKAGES;
+}
+
+export function findB2BPackage(param: string, locale = 'vi'): B2BPackage | undefined {
   const normalized = decodeURIComponent(param || '').trim().toLowerCase();
-  return B2B_PACKAGES.find(
+  const list = getLocalizedB2BPackages(locale);
+  return list.find(
     (pkg) => pkg.slug.toLowerCase() === normalized || pkg.code.toLowerCase() === normalized,
   );
 }

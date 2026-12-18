@@ -1,8 +1,9 @@
 <!--app/pages/business/index.vue-->
 <script setup lang="ts">
 import { useAccountRole } from '~/composables/useAccountRole';
+import { localizeSector } from '~/utils/localeFormat';
 
-const { t } = useI18n();
+const { locale, t } = useI18n();
 const localePath = useLocalePath();
 const { canPublish } = useAccountRole();
 
@@ -112,7 +113,7 @@ const filteredBusinesses = computed(() => {
                 ? 'bg-[#54713d] text-white shadow-sm'
                 : 'bg-white dark:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-300 border border-black/[0.06] dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800',
             ]">
-            {{ sec }}
+            {{ localizeSector(sec, locale) }}
           </button>
         </div>
         <div class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
@@ -176,7 +177,7 @@ const filteredBusinesses = computed(() => {
             <div class="space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#8fb573]">
-                  {{ biz.sector }}
+                  {{ localizeSector(biz.sector, locale) }}
                 </span>
                 <span class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
                   {{ biz.province }}

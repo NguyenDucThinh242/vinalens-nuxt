@@ -64,8 +64,8 @@ onClickOutside(dropdownRef, () => (isDropdownVisible.value = false));
       @click="isDropdownVisible = !isDropdownVisible"
       :aria-expanded="isDropdownVisible"
       aria-haspopup="menu"
-      aria-label="Sắp xếp bài ghim"
-      title="Sắp xếp bài ghim"
+      :aria-label="$t('filter.sort_aria')"
+      :title="$t('filter.sort_aria')"
       class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d]"
       :class="{
         'bg-[#111111] text-white hover:bg-black dark:bg-white dark:text-[#111111] hover:dark:bg-neutral-200': isDropdownVisible,

@@ -3,7 +3,8 @@
 import { push } from 'notivue';
 import type { VinaAccountRole } from '~/composables/useAccountRole';
 
-useHead({ title: 'Đăng nhập & Đăng ký' });
+const { t } = useI18n();
+useHead(() => ({ title: t('auth.page_title') }));
 
 const supabase = useSupabaseClient();
 const user = useSupabaseUser();
@@ -52,7 +53,7 @@ const handleSubmit = async () => {
       if (error) throw error;
 
       await refreshRoleAndAdmin(true);
-      push.success('Đăng nhập thành công!');
+      push.success(t('auth.login_success'));
       await finishRedirect();
     } else if (mode.value === 'register') {
       const { data, error } = await supabase.auth.signUp({
@@ -80,10 +81,14 @@ const handleSubmit = async () => {
           );
         }
         await refreshRoleAndAdmin(true);
-        push.success(`Tạo tài khoản ${accountRole.value === 'business' ? 'Doanh nghiệp' : 'Khách du lịch'} thành công!`);
+        push.success(
+          t('auth.register_success', {
+            role: accountRole.value === 'business' ? t('roles.business') : t('roles.traveler'),
+          })
+        );
         await finishRedirect();
       } else {
-        infoMsg.value = 'Đã gửi email xác nhận! Hãy kiểm tra hộp thư của bạn và bấm vào liên kết để kích hoạt tài khoản.';
+        infoMsg.value = t('auth.verify_email_sent');
       }
     } else {
       const { error } = await supabase.auth.signInWithOtp({
@@ -93,10 +98,10 @@ const handleSubmit = async () => {
         },
       });
       if (error) throw error;
-      infoMsg.value = 'Đã gửi liên kết đăng nhập nhanh (Magic Link) tới email của bạn!';
+      infoMsg.value = t('auth.magic_link_sent');
     }
   } catch (err: any) {
-    errorMsg.value = err?.message || 'Đã xảy ra lỗi xác thực, vui lòng thử lại.';
+    errorMsg.value = err?.message || t('auth.auth_error');
   } finally {
     loading.value = false;
   }
@@ -109,17 +114,16 @@ const handleSubmit = async () => {
       <div class="flex flex-col items-center text-center mb-5">
         <img src="/logo-icon.png" alt="VINALENS" class="w-16 h-16 object-contain mb-3" />
         <h1 class="text-2xl font-black tracking-tight">
-          Chào mừng đến <span class="text-[#54713d] dark:text-[#8fb573]">VINALENS</span>
+          {{ $t('auth.welcome') }} <span class="text-[#54713d] dark:text-[#8fb573]">VINALENS</span>
         </h1>
         <p class="text-sm text-[#5f5f5f] dark:text-[#a3a3a3] mt-1">
-          Chọn đúng loại tài khoản Khách du lịch hoặc Doanh nghiệp để trải nghiệm
+          {{ $t('auth.subtitle') }}
         </p>
       </div>
 
-      <!-- Chọn loại tài khoản CHỈ khi đăng ký (không thể tự đổi sau khi tạo) -->
       <div v-if="mode === 'register'" class="mb-5 space-y-2">
         <div class="text-xs font-bold text-neutral-700 dark:text-neutral-300">
-          Chọn vai trò tài khoản (cố định sau khi đăng ký):
+          {{ $t('auth.choose_role') }}
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <button
@@ -132,11 +136,11 @@ const handleSubmit = async () => {
                 : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300 dark:hover:border-neutral-600',
             ]">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold text-neutral-900 dark:text-white">Khách du lịch</span>
+              <span class="text-xs font-extrabold text-neutral-900 dark:text-white">{{ $t('roles.traveler') }}</span>
               <span v-if="accountRole === 'traveler'" class="w-2 h-2 rounded-full bg-[#54713d] dark:bg-[#fbe454]"></span>
             </div>
             <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
-              Xem ảnh, lưu bài &amp; bình luận (không đăng bài)
+              {{ $t('auth.traveler_desc') }}
             </p>
           </button>
 
@@ -150,11 +154,11 @@ const handleSubmit = async () => {
                 : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300 dark:hover:border-neutral-600',
             ]">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold text-neutral-900 dark:text-white">Doanh nghiệp</span>
+              <span class="text-xs font-extrabold text-neutral-900 dark:text-white">{{ $t('roles.business') }}</span>
               <span v-if="accountRole === 'business'" class="w-2 h-2 rounded-full bg-[#54713d] dark:bg-[#fbe454]"></span>
             </div>
             <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-snug">
-              Đăng bài, quản lý hồ sơ &amp; dịch vụ B2B
+              {{ $t('auth.business_desc') }}
             </p>
           </button>
         </div>
@@ -165,36 +169,36 @@ const handleSubmit = async () => {
           type="button"
           @click="mode = 'login'; errorMsg = ''; infoMsg = ''"
           :class="['py-2 rounded-full transition', mode === 'login' ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm' : 'text-neutral-600 dark:text-neutral-300']">
-          Đăng nhập
+          {{ $t('auth.tab_login') }}
         </button>
         <button
           type="button"
           @click="mode = 'register'; errorMsg = ''; infoMsg = ''"
           :class="['py-2 rounded-full transition', mode === 'register' ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm' : 'text-neutral-600 dark:text-neutral-300']">
-          Đăng ký
+          {{ $t('auth.tab_register') }}
         </button>
         <button
           type="button"
           @click="mode = 'magic'; errorMsg = ''; infoMsg = ''"
           :class="['py-2 rounded-full transition', mode === 'magic' ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm' : 'text-neutral-600 dark:text-neutral-300']">
-          Magic Link
+          {{ $t('auth.tab_magic') }}
         </button>
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <div v-if="mode === 'register'">
           <label class="block text-xs font-semibold mb-1.5 text-neutral-600 dark:text-neutral-300">
-            {{ accountRole === 'business' ? 'Tên Doanh nghiệp / Thương hiệu' : 'Tên hiển thị' }}
+            {{ $t('auth.display_name_label') }}
           </label>
           <input
             v-model="displayName"
             type="text"
-            :placeholder="accountRole === 'business' ? 'Ví dụ: Làng gốm Mộc An' : 'Ví dụ: Minh Anh'"
+            :placeholder="accountRole === 'business' ? $t('auth.display_name_business_ph') : $t('auth.display_name_traveler_ph')"
             class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none focus:ring-2 focus:ring-[#54713d] text-sm" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold mb-1.5 text-neutral-600 dark:text-neutral-300">Email</label>
+          <label class="block text-xs font-semibold mb-1.5 text-neutral-600 dark:text-neutral-300">{{ $t('auth.email_label') }}</label>
           <input
             v-model="email"
             type="email"
@@ -205,14 +209,14 @@ const handleSubmit = async () => {
         </div>
 
         <div v-if="mode !== 'magic'">
-          <label class="block text-xs font-semibold mb-1.5 text-neutral-600 dark:text-neutral-300">Mật khẩu</label>
+          <label class="block text-xs font-semibold mb-1.5 text-neutral-600 dark:text-neutral-300">{{ $t('auth.password_label') }}</label>
           <input
             v-model="password"
             type="password"
             required
             minlength="6"
             autocomplete="current-password"
-            placeholder="Tối thiểu 6 ký tự"
+            :placeholder="$t('auth.password_placeholder')"
             class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 outline-none focus:ring-2 focus:ring-[#54713d] text-sm" />
         </div>
 
@@ -231,10 +235,12 @@ const handleSubmit = async () => {
           <span v-else>
             {{
               mode === 'login'
-                ? `Đăng nhập (${accountRole === 'business' ? 'Doanh nghiệp' : 'Khách du lịch'})`
+                ? $t('auth.submit_login')
                 : mode === 'register'
-                  ? `Tạo tài khoản ${accountRole === 'business' ? 'Doanh nghiệp' : 'Khách du lịch'}`
-                  : 'Gửi Magic Link'
+                  ? accountRole === 'business'
+                    ? $t('auth.submit_register_business')
+                    : $t('auth.submit_register_traveler')
+                  : $t('auth.submit_magic')
             }}
           </span>
         </button>

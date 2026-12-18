@@ -2,7 +2,12 @@
 <script setup lang="ts">
 import { VIETNAM_REGIONS } from '~/data/vietnamRegions';
 import {
-  ATLAS_THEMES,
+  localizeRegionName,
+  localizeRegionHeritageTitle,
+  localizeRegionDesc,
+  localizeSector,
+} from '~/utils/localeFormat';
+import {
   getAllAtlasProvinces,
   getAtlasProvinceBySlug,
   getCuratedAtlasPhotos,
@@ -11,12 +16,13 @@ import {
 } from '~/data/atlasCatalog';
 
 const localePath = useLocalePath();
+const { locale, t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-useHead({
-  title: 'Explore 34 Provinces — Bản đồ Triển lãm Số VINALENS',
-});
+useHead(() => ({
+  title: t('lens.page_title'),
+}));
 
 const is3DMode = ref(route.query.view === 'ninh-binh-3d');
 watch(
@@ -187,13 +193,13 @@ const collectionSpots = computed(() => {
                 ? 'bg-[#54713d] text-white shadow-sm'
                 : 'bg-white dark:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-300 border border-black/[0.08] dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800',
             ]">
-            {{ reg.name }}
+            {{ localizeRegionName(reg.name, locale) }}
             <span class="opacity-70 ml-1">({{ reg.provinces.length }})</span>
           </button>
         </div>
         <div v-else class="flex items-center gap-2">
           <span class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-xs font-black tracking-wide">
-            ✨ CHẾ ĐỘ 3D · MÙA TIỆC NINH BÌNH
+            {{ $t('lens.mode_3d_badge') }}
           </span>
         </div>
 
@@ -208,7 +214,7 @@ const collectionSpots = computed(() => {
                   ? 'bg-[#54713d] text-white'
                   : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white',
               ]">
-              Bản đồ 34 tỉnh
+              {{ $t('lens.tab_34_provinces') }}
             </button>
             <button
               type="button"
@@ -219,7 +225,7 @@ const collectionSpots = computed(() => {
                   ? 'bg-[#fbe454] text-[#1c2b12]'
                   : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white',
               ]">
-              <span>✨ Ninh Bình 3D</span>
+              <span>{{ $t('lens.tab_nb_3d') }}</span>
             </button>
           </div>
         </div>
@@ -235,29 +241,28 @@ const collectionSpots = computed(() => {
             <template #fallback>
               <div class="w-full h-[calc(100vh-140px)] min-h-[560px] flex flex-col items-center justify-center gap-3 text-neutral-600 dark:text-neutral-300">
                 <div class="w-10 h-10 rounded-full border-4 border-[#54713d] border-t-[#fbe454] animate-spin" />
-                <p class="text-sm font-bold">Đang khởi tạo bản đồ Ninh Bình 3D...</p>
+                <p class="text-sm font-bold">{{ $t('lens.loading_3d') }}</p>
               </div>
             </template>
           </ClientOnly>
         </div>
 
         <div v-else key="lens-2d" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- CỘT TRÁI: Bản đồ tương tác 34 tỉnh + Zoom/Pan + Quần đảo Hoàng Sa/Trường Sa -->
         <div class="lg:col-span-5 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/[0.08] p-4 sm:p-5 space-y-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#8fb573]">
-              <span>BẢN ĐỒ SỐ 34 TỈNH / THÀNH</span>
+              <span>{{ $t('lens.digital_map_heading') }}</span>
             </div>
             <div class="flex items-center gap-1.5">
               <button
                 type="button"
                 @click="open3DInLens"
                 class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-[11px] font-extrabold shadow-sm transition active:scale-95">
-                <span>✨ Ninh Bình 3D</span>
+                <span>{{ $t('lens.tab_nb_3d') }}</span>
                 <span aria-hidden="true">→</span>
               </button>
               <span class="px-3 py-1 rounded-full bg-[#54713d]/15 text-[#3c4d1f] dark:bg-[#fbe454]/20 dark:text-[#fbe454] text-[11px] font-extrabold">
-                {{ viewScope === 'region' ? activeRegionObj.name : currentProvince.name }}
+                {{ viewScope === 'region' ? localizeRegionName(activeRegionObj.name, locale) : currentProvince.name }}
               </span>
             </div>
           </div>
@@ -276,8 +281,8 @@ const collectionSpots = computed(() => {
             <input
               v-model="provinceSearch"
               type="search"
-              placeholder="Tìm nhanh trong 34 tỉnh/thành…"
-              aria-label="Tìm nhanh tỉnh thành"
+              :placeholder="$t('lens.quick_search_placeholder')"
+              :aria-label="$t('lens.quick_search_placeholder')"
               class="w-full h-9 px-3.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#54713d]" />
 
             <div class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
@@ -322,7 +327,7 @@ const collectionSpots = computed(() => {
                     </span>
                     <div class="text-sm sm:text-base font-extrabold mt-1">{{ regionGalleryItems[0]!.landmark }}</div>
                   </div>
-                  <span class="text-xs font-bold text-[#fbe454]">Xem tỉnh →</span>
+                  <span class="text-xs font-bold text-[#fbe454]">{{ $t('lens.view_province') }}</span>
                 </div>
               </button>
 
@@ -352,21 +357,21 @@ const collectionSpots = computed(() => {
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#fbe454]">
-                    {{ activeRegionObj.heritageTitle }} · {{ activeRegionObj.provinces.length }} tỉnh/thành
+                    {{ localizeRegionHeritageTitle(activeRegionObj.slug, activeRegionObj.heritageTitle, locale) }} · {{ $t('lens.provinces_count', { count: activeRegionObj.provinces.length }) }}
                   </div>
                   <h2 class="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white tracking-tight mt-0.5">
-                    {{ activeRegionObj.name }}
+                    {{ localizeRegionName(activeRegionObj.name, locale) }}
                   </h2>
                 </div>
                 <NuxtLink
                   :to="localePath(`/regions/${activeRegionObj.slug}`)"
                   class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
-                  Xem chi tiết vùng →
+                  {{ $t('lens.view_region_detail') }}
                 </NuxtLink>
               </div>
 
               <p class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                {{ activeRegionObj.desc }}
+                {{ localizeRegionDesc(activeRegionObj.slug, activeRegionObj.desc, locale) }}
               </p>
 
               <ul v-if="activeRegionObj.heritagePoints?.length" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -378,10 +383,9 @@ const collectionSpots = computed(() => {
                 </li>
               </ul>
 
-              <!-- Danh sách các tỉnh trong vùng (bấm để vào chi tiết từng tỉnh) -->
               <div class="pt-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">
-                  Các tỉnh/thành thuộc {{ activeRegionObj.name }} (bấm để khám phá chi tiết):
+                  {{ $t('lens.provinces_in_region', { region: localizeRegionName(activeRegionObj.name, locale) }) }}
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   <button
@@ -396,13 +400,12 @@ const collectionSpots = computed(() => {
               </div>
             </div>
 
-            <!-- Doanh nghiệp SMEs trong Vùng (chỉ hiện nếu vùng có doanh nghiệp thật) -->
             <div
               v-if="matchingBrands.length > 0"
               class="rounded-2xl border border-[#54713d]/35 dark:border-[#fbe454]/35 bg-[#f7f6f1] dark:bg-[#1f261b]/85 p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#fbe454]">
-                  ✨ Đối tác SME tại {{ activeRegionObj.name }} ({{ matchingBrands.length }})
+                  {{ $t('lens.regional_partners', { region: localizeRegionName(activeRegionObj.name, locale), count: matchingBrands.length }) }}
                 </div>
                 <NuxtLink :to="localePath('/business')" class="text-xs font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
                   {{ $t('business.directory_title') }} →
@@ -422,24 +425,22 @@ const collectionSpots = computed(() => {
                   <div class="min-w-0">
                     <div class="text-[10px] font-extrabold text-[#54713d] dark:text-[#fbe454] uppercase truncate">{{ brand.province }}</div>
                     <div class="text-xs font-extrabold text-neutral-900 dark:text-white truncate">{{ brand.name }}</div>
-                    <div class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">{{ brand.sector }}</div>
+                    <div class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">{{ localizeSector(brand.sector, locale) }}</div>
                   </div>
                 </NuxtLink>
               </div>
             </div>
           </div>
 
-          <!-- CHẾ ĐỘ XEM CHI TIẾT 1 TỈNH -->
           <div v-else class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/[0.08] overflow-hidden shadow-sm">
             <div class="px-4 sm:px-5 pt-3 flex items-center justify-between">
               <button
                 type="button"
                 @click="viewScope = 'region'"
                 class="text-xs font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
-                ← Tổng quan vùng {{ activeRegionObj.name }}
+                {{ $t('lens.back_to_region', { region: localizeRegionName(activeRegionObj.name, locale) }) }}
               </button>
             </div>
-            <!-- Hero Photo Banner đọc trực tiếp từ FOR YOU -->
             <div class="relative aspect-[16/8] bg-[#16291c] overflow-hidden">
               <img
                 v-if="heroImage"
@@ -456,7 +457,7 @@ const collectionSpots = computed(() => {
 
               <div class="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2">
                 <span class="px-3 py-1 rounded-full bg-black/55 text-[#fbe454] text-[11px] font-extrabold backdrop-blur-md">
-                  {{ currentRegion.name }} · {{ atlasGallery.length ? `${activePreviewIndex + 1}/${atlasGallery.length} ảnh` : '0 ảnh' }}
+                  {{ localizeRegionName(currentRegion.name, locale) }} · {{ atlasGallery.length ? $t('lens.photos_count', { current: activePreviewIndex + 1, total: atlasGallery.length }) : $t('lens.zero_photos') }}
                 </span>
                 <span class="px-2.5 py-1 rounded-full bg-black/55 text-white/90 text-[11px] font-semibold backdrop-blur-md">
                   {{ currentMeta.geoCoords }}
@@ -528,7 +529,7 @@ const collectionSpots = computed(() => {
                     </div>
                     <div class="min-w-0">
                       <div class="text-[10px] font-extrabold text-[#54713d] dark:text-[#fbe454] uppercase truncate">
-                        {{ brand.sector }}
+                        {{ localizeSector(brand.sector, locale) }}
                       </div>
                       <div class="text-xs font-extrabold text-neutral-900 dark:text-white truncate">
                         {{ brand.name }}
@@ -578,7 +579,7 @@ const collectionSpots = computed(() => {
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                 <div class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/60 p-4 space-y-1.5">
                   <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#8fb573]">
-                    Bản sắc &amp; Địa lý
+                    {{ $t('lens.identity_geography') }}
                   </div>
                   <p class="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed">
                     {{ currentProvince.about }}
@@ -586,7 +587,7 @@ const collectionSpots = computed(() => {
                 </div>
                 <div class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/60 p-4 space-y-1.5">
                   <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#8fb573]">
-                    Ý nghĩa Văn hoá &amp; Di sản
+                    {{ $t('lens.cultural_meaning') }}
                   </div>
                   <p class="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed">
                     {{ currentMeta.culturalMeaning }}
@@ -594,37 +595,35 @@ const collectionSpots = computed(() => {
                 </div>
               </div>
 
-              <!-- Thanh CTA & Doanh nghiệp đối tác -->
               <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
                 <div class="flex flex-wrap items-center gap-2">
                   <NuxtLink
                     :to="localePath(`/provinces/${currentProvince.slug}`)"
                     class="px-5 py-2.5 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs sm:text-sm font-extrabold transition active:scale-95 flex items-center gap-1.5">
-                    <span>Mở Triển lãm 7 không gian {{ currentProvince.name }}</span>
+                    <span>{{ $t('lens.open_7_spaces', { province: currentProvince.name }) }}</span>
                     <span aria-hidden="true">→</span>
                   </NuxtLink>
                   <NuxtLink
                     v-if="matchingBrands.length"
                     :to="localePath(`/business/${matchingBrands[0]!.slug}`)"
                     class="px-4 py-2.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold transition">
-                    {{ matchingBrands.length }} Doanh nghiệp tại {{ currentProvince.name }}
+                    {{ $t('lens.businesses_in_province', { count: matchingBrands.length, province: currentProvince.name }) }}
                   </NuxtLink>
                 </div>
                 <span class="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  Mùa đẹp: <strong>{{ currentProvince.bestTime }}</strong>
+                  {{ $t('lens.best_season') }} <strong>{{ currentProvince.bestTime }}</strong>
                 </span>
               </div>
             </div>
           </div>
 
-          <!-- Bộ sưu tập chạm để định vị trên bản đồ (kiểu Ấn Triện Di Sản) -->
           <div class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/[0.08] p-4 sm:p-5 shadow-sm space-y-3">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
-                Bộ sưu tập Địa phương (Chạm để định vị trên bản đồ)
+                {{ $t('lens.collection_heading') }}
               </h2>
               <span class="text-[11px] text-neutral-500 dark:text-neutral-400">
-                {{ collectionSpots.length }} / {{ highlightedProvinces.length }} tỉnh khớp bộ lọc
+                {{ $t('lens.collection_matched', { shown: collectionSpots.length, total: highlightedProvinces.length }) }}
               </span>
             </div>
 
@@ -656,7 +655,7 @@ const collectionSpots = computed(() => {
                   <div class="text-[10px] font-semibold text-[#54713d] dark:text-[#fbe454] truncate">
                     {{ provincePhotosMap[spot.province.slug]?.[0]?.landmark || $t('atlas.no_photos') }}
                   </div>
-                  <div class="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">{{ spot.region.name }}</div>
+                  <div class="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">{{ localizeRegionName(spot.region.name, locale) }}</div>
                 </div>
               </button>
             </div>

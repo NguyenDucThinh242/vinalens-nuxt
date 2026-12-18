@@ -3,8 +3,9 @@
 import { push } from 'notivue';
 import { VIETNAM_REGIONS } from '~/data/vietnamRegions';
 import { useAccountRole } from '~/composables/useAccountRole';
+import { localizeSector } from '~/utils/localeFormat';
 
-const { t } = useI18n();
+const { locale, t } = useI18n();
 const localePath = useLocalePath();
 const { canPublish, userId } = useAccountRole();
 
@@ -139,15 +140,15 @@ const handleSubmit = async () => {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold mb-1.5">{{ $t('business.field_name') }} *</label>
-            <input v-model="name" type="text" required placeholder="Tên thương hiệu / resort / làng nghề..." class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+            <input v-model="name" type="text" required :placeholder="$t('b2b.form_biz_ph')" class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1.5">{{ $t('business.field_sector') }}</label>
             <select v-model="sector" class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none">
-              <option value="Resort & Lưu trú">Resort &amp; Lưu trú</option>
-              <option value="Làng nghề & Thủ công">Làng nghề &amp; Thủ công</option>
-              <option value="Tour & Trải nghiệm">Tour &amp; Trải nghiệm</option>
-              <option value="Văn hoá & Đặc sản">Văn hoá &amp; Đặc sản</option>
+              <option value="Resort & Lưu trú">{{ localizeSector('Resort & Lưu trú', locale) }}</option>
+              <option value="Làng nghề & Thủ công">{{ localizeSector('Làng nghề & Thủ công', locale) }}</option>
+              <option value="Tour & Trải nghiệm">{{ localizeSector('Tour & Trải nghiệm', locale) }}</option>
+              <option value="Văn hoá & Đặc sản">{{ localizeSector('Văn hoá & Đặc sản', locale) }}</option>
             </select>
           </div>
         </div>
@@ -161,40 +162,40 @@ const handleSubmit = async () => {
           </div>
           <div>
             <label class="block text-xs font-bold mb-1.5">{{ $t('business.field_address') }}</label>
-            <input v-model="address" type="text" placeholder="Địa chỉ cụ thể..." class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+            <input v-model="address" type="text" :placeholder="$t('business.field_address')" class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-bold mb-1.5">{{ $t('business.field_intro') }}</label>
-          <textarea v-model="description" rows="4" placeholder="Giới thiệu câu chuyện, giá trị bản địa và trải nghiệm..." class="w-full p-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none"></textarea>
+          <textarea v-model="description" rows="4" :placeholder="$t('create_page.desc_ph')" class="w-full p-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none"></textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold mb-1.5">URL Ảnh bìa</label>
+            <label class="block text-xs font-bold mb-1.5">{{ $t('business.field_cover_url') }}</label>
             <input v-model="coverUrl" type="url" placeholder="https://..." class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1.5">URL Logo</label>
+            <label class="block text-xs font-bold mb-1.5">{{ $t('business.field_logo_url') }}</label>
             <input v-model="logoUrl" type="url" placeholder="https://..." class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <input v-model="contactPhone" type="text" placeholder="SĐT / Zalo liên hệ" class="h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
-          <input v-model="contactEmail" type="email" placeholder="Email liên hệ" class="h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
-          <input v-model="websiteUrl" type="url" placeholder="Website / Booking link" class="h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+          <input v-model="contactPhone" type="text" :placeholder="$t('business.field_phone')" class="h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+          <input v-model="contactEmail" type="email" :placeholder="$t('business.field_email')" class="h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+          <input v-model="websiteUrl" type="url" :placeholder="$t('business.field_website')" class="h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
         </div>
 
         <div>
           <label class="block text-xs font-bold mb-1.5">{{ $t('business.field_nearby') }}</label>
-          <input v-model="nearbyArea" type="text" placeholder="Ví dụ: Cách Phố cổ Hội An 10 phút, gần bến thuyền..." class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+          <input v-model="nearbyArea" type="text" :placeholder="$t('business.field_nearby')" class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
         </div>
 
         <div>
           <label class="block text-xs font-bold mb-1.5">{{ $t('business.field_amenities') }}</label>
-          <input v-model="amenitiesText" type="text" placeholder="Ngăn cách bởi dấu phẩy..." class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+          <input v-model="amenitiesText" type="text" :placeholder="$t('business.field_amenities_ph')" class="w-full h-11 px-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
         </div>
 
         <div class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 p-4 space-y-3">
@@ -202,9 +203,9 @@ const handleSubmit = async () => {
             {{ $t('business.first_offering_optional') }}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input v-model="firstOfferName" type="text" placeholder="Tên dịch vụ / phòng / tour" class="h-10 px-3.5 rounded-xl bg-white dark:bg-neutral-900 text-xs outline-none" />
-            <input v-model="firstOfferPrice" type="number" min="0" placeholder="Giá (VNĐ)" class="h-10 px-3.5 rounded-xl bg-white dark:bg-neutral-900 text-xs outline-none" />
-            <input v-model="firstOfferUnit" type="text" placeholder="Đơn vị (đêm / người / gói)" class="h-10 px-3.5 rounded-xl bg-white dark:bg-neutral-900 text-xs outline-none" />
+            <input v-model="firstOfferName" type="text" :placeholder="$t('business.offer_name_ph')" class="h-10 px-3.5 rounded-xl bg-white dark:bg-neutral-900 text-xs outline-none" />
+            <input v-model="firstOfferPrice" type="number" min="0" :placeholder="$t('business.offer_price_ph')" class="h-10 px-3.5 rounded-xl bg-white dark:bg-neutral-900 text-xs outline-none" />
+            <input v-model="firstOfferUnit" type="text" :placeholder="$t('business.offer_unit_ph')" class="h-10 px-3.5 rounded-xl bg-white dark:bg-neutral-900 text-xs outline-none" />
           </div>
         </div>
 

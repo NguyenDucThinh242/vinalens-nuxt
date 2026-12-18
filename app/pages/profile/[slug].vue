@@ -6,7 +6,7 @@ import { slugifyVi } from '~/data/vietnamRegions';
 const route = useRoute();
 const router = useRouter();
 const localePath = useLocalePath();
-const { t } = useI18n();
+const { locale, t } = useI18n();
 
 const slug = computed(() => route.params.slug?.toString() || 'vinalens-editorial');
 
@@ -164,7 +164,7 @@ useHead(() => ({
           <span class="mx-1.5 text-neutral-400">·</span>
           <span>{{ coveredProvincesCount }} {{ $t('profile.stats_provinces') }}</span>
           <span class="mx-1.5 text-neutral-400">·</span>
-          <span>{{ totalLikes.toLocaleString('vi-VN') }} {{ $t('profile.stats_likes') }}</span>
+          <span>{{ totalLikes.toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN') }} {{ $t('profile.stats_likes') }}</span>
         </p>
 
         <!-- Bio -->

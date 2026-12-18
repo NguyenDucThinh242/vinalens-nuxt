@@ -1,0 +1,4 @@
+Thư mục chứa các file video ngắn (.mp4, .webm) trên máy tính cho VINALENS.
+- Định dạng khuyên dùng: .mp4 (chuẩn H.264), tỷ lệ dọc 9:16 hoặc 4:5 (kiểu Pinterest/Reels), dung lượng dưới 20 MB để web và GitHub/Cloudflare Pages tải mượt (giới hạn file tĩnh trên Cloudflare Pages là 25 MB/file).
+- Cách đặt tên gợi ý (không dấu, gạch ngang): tam-coc-flycam-01.mp4, bai-dinh-coffee-01.mp4...
+- Đường dẫn hiển thị trên web tương ứng sẽ là: /videos/ten-file.mp4

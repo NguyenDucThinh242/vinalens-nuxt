@@ -2,7 +2,8 @@
 <script setup lang="ts">
 import * as THREE from 'three';
 import { NINH_BINH_3D_DATA } from '~/data/ninhBinh3DMapData';
-import { NINH_BINH_HERITAGE_SPOTS, type NinhBinhHeritageSpot } from '~/data/ninhBinhSpots';
+import { NINH_BINH_HERITAGE_SPOTS, getLocalizedNinhBinhSpots, type NinhBinhHeritageSpot } from '~/data/ninhBinhSpots';
+import { localizeSector } from '~/utils/localeFormat';
 
 const props = withDefaults(
   defineProps<{
@@ -18,6 +19,8 @@ const emit = defineEmits<{
 
 const localePath = useLocalePath();
 const router = useRouter();
+const { locale } = useI18n();
+const localizedSpots = computed(() => getLocalizedNinhBinhSpots(locale.value));
 
 interface PartnerPin {
   id: number;
@@ -72,7 +75,7 @@ try {
 // Active spot for LEFT info card (locked selection)
 const activeHeritage = computed<NinhBinhHeritageSpot | null>(() => {
   if (selectedKind.value === 'heritage' && selectedIndex.value >= 0) {
-    return NINH_BINH_HERITAGE_SPOTS[selectedIndex.value] || null;
+    return localizedSpots.value[selectedIndex.value] || null;
   }
   return null;
 });
@@ -80,10 +83,10 @@ const activeHeritage = computed<NinhBinhHeritageSpot | null>(() => {
 // Active spot for RIGHT gallery preview (hovered takes instant priority, otherwise locked selection)
 const previewHeritage = computed<NinhBinhHeritageSpot | null>(() => {
   if (hoveredHeritageIndex.value >= 0) {
-    return NINH_BINH_HERITAGE_SPOTS[hoveredHeritageIndex.value] || null;
+    return localizedSpots.value[hoveredHeritageIndex.value] || null;
   }
   if (selectedKind.value === 'heritage' && selectedIndex.value >= 0) {
-    return NINH_BINH_HERITAGE_SPOTS[selectedIndex.value] || null;
+    return localizedSpots.value[selectedIndex.value] || null;
   }
   return null;
 });
@@ -670,7 +673,7 @@ onMounted(() => {
   }));
 
   // Heritage pins (yellow #fbe454)
-  const heritagePins: HeritagePinRuntime[] = NINH_BINH_HERITAGE_SPOTS.map((spot, i) => {
+  const heritagePins: HeritagePinRuntime[] = localizedSpots.value.map((spot, i) => {
     const [x, y] = GEO(spot.lon, spot.lat);
     const el = mkEl('nb-pin nb-pin-heritage', `<i></i><em>${spot.name}</em>`);
     el.addEventListener('mouseenter', () => {
@@ -683,6 +686,13 @@ onMounted(() => {
       triggerPickHeritage?.(i);
     });
     return { spot, p: new THREE.Vector3(x * S, 0, y * S), el };
+  });
+
+  watch(localizedSpots, (spots) => {
+    spots.forEach((s, i) => {
+      const em = heritagePins[i]?.el.querySelector('em');
+      if (em) em.textContent = s.name;
+    });
   });
 
   // Partner pins (B2B green #54713d icon badges + 3D mini buildings on terrain)
@@ -1086,18 +1096,17 @@ const goBackHome = () => {
           type="button"
           @click="goBackHome"
           class="px-3.5 py-2 rounded-full bg-white/85 dark:bg-[#161b16]/85 backdrop-blur-md border border-black/10 dark:border-white/15 text-xs font-bold text-neutral-900 dark:text-white hover:bg-white dark:hover:bg-[#1e241e] transition shadow-sm">
-          {{ embeddedInLens ? '← Bản đồ 34 tỉnh' : '← Trang chủ' }}
+          {{ embeddedInLens ? $t('nb3d.back_to_map') : $t('nb3d.back_to_home') }}
         </button>
         <button
           v-if="isDeep"
           type="button"
           @click="handleBack"
           class="px-3.5 py-2 rounded-full bg-white/85 dark:bg-[#161b16]/85 backdrop-blur-md border border-black/10 dark:border-white/15 text-xs font-bold text-neutral-900 dark:text-white hover:bg-white dark:hover:bg-[#1e241e] transition shadow-sm">
-          {{ selectedIndex >= 0 ? '← Toàn cảnh Ninh Bình' : '← Bản đồ Việt Nam 2D' }}
+          {{ selectedIndex >= 0 ? $t('nb3d.back_to_nb_overview') : $t('nb3d.back_to_vn_2d') }}
         </button>
       </div>
 
-      <!-- Filter tabs: Tất cả | Di sản | Đối tác địa phương -->
       <div
         v-if="isDeep"
         class="pointer-events-auto inline-flex items-center gap-1 p-1 rounded-full bg-white/85 dark:bg-[#161b16]/85 backdrop-blur-md border border-black/10 dark:border-white/15 shadow-sm">
@@ -1110,7 +1119,7 @@ const goBackHome = () => {
               ? 'bg-[#54713d] text-white shadow-sm'
               : 'text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10',
           ]">
-          Tất cả
+          {{ $t('nb3d.filter_all') }}
         </button>
         <button
           type="button"
@@ -1122,7 +1131,7 @@ const goBackHome = () => {
               : 'text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10',
           ]">
           <span class="w-2 h-2 rounded-full bg-[#f1d93a]" />
-          Di sản ({{ NINH_BINH_HERITAGE_SPOTS.length }})
+          {{ $t('nb3d.filter_heritage', { count: localizedSpots.length }) }}
         </button>
         <button
           type="button"
@@ -1134,12 +1143,11 @@ const goBackHome = () => {
               : 'text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10',
           ]">
           <span class="w-2 h-2 rounded-full bg-[#54713d] ring-1 ring-white" />
-          Đối tác ({{ partners.length }})
+          {{ $t('nb3d.filter_partners', { count: partners.length }) }}
         </button>
       </div>
     </div>
 
-    <!-- 2D Overview Hero -->
     <div
       :class="[
         'absolute left-4 right-4 sm:left-6 sm:right-6 bottom-6 z-20 flex flex-col items-start gap-3 transition-all duration-500',
@@ -1147,24 +1155,23 @@ const goBackHome = () => {
       ]">
       <div>
         <p class="text-[11px] font-extrabold tracking-widest uppercase text-[#4f6b36] dark:text-[#fbe454]">
-          MÙA TIỆC NINH BÌNH · DI SẢN KÉP TRÀNG AN
+          {{ $t('nb3d.hero_eyebrow') }}
         </p>
         <h1 class="text-3xl sm:text-5xl font-black text-neutral-900 dark:text-white tracking-tight mt-1">
-          Ninh Bình 3D
+          {{ $t('nb3d.hero_title') }}
         </h1>
       </div>
       <p class="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 max-w-md leading-relaxed">
-        Bay từ bản đồ Việt Nam 34 tỉnh qua làn mây xuống địa hình 3D cố đô Hoa Lư — nơi hội tụ 7 di sản trọng điểm và mạng lưới đối tác bản địa.
+        {{ $t('nb3d.hero_desc') }}
       </p>
       <button
         type="button"
         @click="triggerGo?.()"
         class="px-5 py-2.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#2b2a05] text-sm font-extrabold shadow-lg transition active:scale-95">
-        Tìm hiểu sâu về Ninh Bình →
+        {{ $t('nb3d.hero_cta') }}
       </button>
     </div>
 
-    <!-- LEFT CARD: Info & Navigation (compact, no duplicate gallery) -->
     <aside
       v-if="isDeep"
       :class="[
@@ -1174,51 +1181,49 @@ const goBackHome = () => {
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <p class="text-[10px] font-extrabold tracking-wider uppercase text-[#54713d] dark:text-[#fbe454]">
-            <template v-if="activePartner">ĐỐI TÁC ĐỊA PHƯƠNG · B2B</template>
+            <template v-if="activePartner">{{ $t('nb3d.partner_eyebrow') }}</template>
             <template v-else-if="activeHeritage">{{ activeHeritage.eyebrow }}</template>
-            <template v-else>KHÁM PHÁ NINH BÌNH 3D</template>
+            <template v-else>{{ $t('nb3d.overview_eyebrow') }}</template>
           </p>
           <h2 class="text-lg font-black text-neutral-900 dark:text-white leading-snug mt-0.5 truncate">
             <template v-if="activePartner">{{ activePartner.name }}</template>
             <template v-else-if="activeHeritage">{{ activeHeritage.name }}</template>
-            <template v-else>Ninh Bình · 7 Di sản trọng điểm</template>
+            <template v-else>{{ $t('nb3d.overview_title') }}</template>
           </h2>
         </div>
 
         <button
           type="button"
           @click="cardMinimized = !cardMinimized"
-          :aria-label="cardMinimized ? 'Mở rộng' : 'Thu gọn'"
+          :aria-label="cardMinimized ? $t('general.expand') : $t('general.collapse')"
           class="w-7 h-7 rounded-full border border-black/10 dark:border-white/15 flex items-center justify-center text-sm font-bold text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 flex-shrink-0">
           {{ cardMinimized ? '+' : '–' }}
         </button>
       </div>
 
       <template v-if="!cardMinimized">
-        <!-- Partner selected -->
         <div v-if="activePartner" class="mt-2.5 space-y-2.5">
           <div class="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-300">
             <span class="px-2 py-0.5 rounded-full bg-[#54713d]/15 text-[#54713d] dark:text-[#fbe454] font-bold">
-              {{ activePartner.sector || 'Doanh nghiệp bản địa' }}
+              {{ activePartner.sector ? localizeSector(activePartner.sector, locale) : $t('nb3d.local_business_fallback') }}
             </span>
             <span class="truncate">📍 {{ activePartner.address || 'Ninh Bình' }}</span>
           </div>
           <p class="text-xs text-neutral-600 dark:text-neutral-300 line-clamp-2 leading-relaxed">
-            {{ activePartner.description || 'Đối tác trải nghiệm & lưu trú bản địa tại Ninh Bình.' }}
+            {{ activePartner.description || $t('nb3d.partner_desc_fallback') }}
           </p>
           <NuxtLink
             :to="localePath(`/business/${activePartner.slug}`)"
             class="inline-flex items-center justify-center w-full py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
-            Xem hồ sơ &amp; Đặt trải nghiệm →
+            {{ $t('nb3d.view_partner_cta') }}
           </NuxtLink>
         </div>
 
-        <!-- Heritage spot selected or overview -->
         <div v-else class="mt-2 space-y-2.5">
           <p class="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
             <template v-if="activeHeritage">{{ activeHeritage.description }}</template>
             <template v-else>
-              Rờ chuột vào các <strong>chấm vàng</strong> để xem nhanh bộ ảnh bên phải, hoặc bấm vào để bay camera tới từng điểm đến.
+              {{ $t('nb3d.hover_hint') }}
             </template>
           </p>
 
@@ -1226,7 +1231,6 @@ const goBackHome = () => {
             🗓 {{ activeHeritage.bestTime }}
           </div>
 
-          <!-- Mobile inline preview photo when screen < md -->
           <div v-if="activeHeritage" class="md:hidden space-y-2 pt-1">
             <img
               :src="activeHeritage.photos[activePhotoIndex]?.url"
@@ -1247,18 +1251,17 @@ const goBackHome = () => {
             </div>
           </div>
 
-          <!-- Prev / Dots / Next controls -->
           <div class="flex items-center justify-between pt-1">
             <button
               type="button"
               @click="stepHeritage(-1)"
-              aria-label="Điểm trước"
+              :aria-label="$t('nb3d.prev_spot')"
               class="w-8 h-8 rounded-full border border-black/15 dark:border-white/15 flex items-center justify-center text-base font-bold text-neutral-800 dark:text-neutral-100 hover:bg-[#fbe454] hover:text-[#2b2a05] hover:border-[#fbe454] transition">
               ‹
             </button>
             <div class="flex items-center gap-1.5">
               <button
-                v-for="(s, idx) in NINH_BINH_HERITAGE_SPOTS"
+                v-for="(s, idx) in localizedSpots"
                 :key="s.id"
                 type="button"
                 :aria-label="s.name"
@@ -1273,7 +1276,7 @@ const goBackHome = () => {
             <button
               type="button"
               @click="stepHeritage(1)"
-              aria-label="Điểm tiếp theo"
+              :aria-label="$t('nb3d.next_spot')"
               class="w-8 h-8 rounded-full border border-black/15 dark:border-white/15 flex items-center justify-center text-base font-bold text-neutral-800 dark:text-neutral-100 hover:bg-[#fbe454] hover:text-[#2b2a05] hover:border-[#fbe454] transition">
               ›
             </button>
@@ -1282,7 +1285,6 @@ const goBackHome = () => {
       </template>
     </aside>
 
-    <!-- RIGHT PANEL: Hover / Click Heritage Gallery Preview (desktop md+) -->
     <Transition name="nb-slide">
       <aside
         v-if="isDeep && previewHeritage"
@@ -1297,7 +1299,7 @@ const goBackHome = () => {
           </Transition>
           <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3.5 text-white">
             <span class="inline-block px-2 py-0.5 rounded-full bg-[#fbe454] text-[#2b2a05] text-[10px] font-black mb-1">
-              {{ activePhotoIndex + 1 }} / {{ previewHeritage.photos.length }} ẢNH ĐẸP
+              {{ $t('nb3d.photos_badge', { current: activePhotoIndex + 1, total: previewHeritage.photos.length }) }}
             </span>
             <h3 class="text-base font-extrabold leading-snug">{{ previewHeritage.name }}</h3>
             <p class="text-[11px] text-white/85 line-clamp-2 mt-0.5">
@@ -1307,7 +1309,6 @@ const goBackHome = () => {
         </div>
 
         <div class="p-3.5 space-y-3 border-t border-black/5 dark:border-white/10">
-          <!-- Thumbnails strip -->
           <div class="grid grid-cols-3 gap-2">
             <button
               v-for="(ph, idx) in previewHeritage.photos"
@@ -1324,10 +1325,9 @@ const goBackHome = () => {
             </button>
           </div>
 
-          <!-- Highlights -->
           <div class="space-y-1">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-              Điểm nhấn tại khu vực
+              {{ $t('nb3d.area_highlights') }}
             </div>
             <div class="flex flex-wrap gap-1.5">
               <span
@@ -1346,7 +1346,7 @@ const goBackHome = () => {
             <NuxtLink
               :to="localePath('/provinces/ninh-binh')"
               class="text-xs font-extrabold text-[#54713d] dark:text-[#fbe454] hover:underline">
-              Cẩm nang Ninh Bình →
+              {{ $t('nb3d.nb_guide_cta') }}
             </NuxtLink>
           </div>
         </div>

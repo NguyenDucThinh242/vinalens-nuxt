@@ -1,13 +1,16 @@
 <!--app/pages/favorites.vue-->
 <script setup>
+import { localizeCategoryLabel } from '~/utils/localeFormat';
+
 const { removeFromList, wishlist, loadWishlist } = useWishlist();
 const { name } = useAppConfig().site;
 const localePath = useLocalePath();
+const { locale, t } = useI18n();
 
-useHead({
-  title: 'Đã lưu',
-  meta: [{ name: 'description', content: `Các địa điểm và lễ hội bạn đã lưu trên ${name}.` }],
-});
+useHead(() => ({
+  title: t('favorites.page_title'),
+  meta: [{ name: 'description', content: t('favorites.page_desc', { name }) }],
+}));
 
 onMounted(() => {
   loadWishlist(true);
@@ -31,13 +34,13 @@ onMounted(() => {
             class="absolute inset-0 bg-gradient-to-t from-black/65 hover:from-black/75 flex items-end p-5"
             :to="localePath(`/product/${product.slug}-${(product.sku || `VL${product.databaseId}`).split('-')[0]}`)">
             <div class="grid gap-1 text-white">
-              <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">{{ product.categoryLabel || 'Khám phá' }}</span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">{{ localizeCategoryLabel(product.category || product.categoryLabel, locale) }}</span>
               <div class="font-bold leading-snug">{{ product.name }}</div>
               <div class="text-sm font-medium text-white/80">{{ product.allPaStyle?.nodes?.[0]?.name }}</div>
             </div>
           </NuxtLink>
         </div>
-        <button class="absolute top-4 right-4 group" title="Bỏ lưu" @click="removeFromList(product.databaseId)">
+        <button class="absolute top-4 right-4 group" :title="$t('favorites.unsave_title')" @click="removeFromList(product.databaseId)">
           <div class="w-11 h-11 rounded-full flex justify-center items-center bg-[#54713d]/90 shadow-md">
             <UIcon name="i-iconamoon-heart-fill" size="24" class="text-white group-hover:scale-110 transition pulse-heart" />
           </div>

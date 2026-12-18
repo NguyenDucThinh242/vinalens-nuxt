@@ -9,7 +9,7 @@ const { canPublish } = useAccountRole();
 const { t } = useI18n();
 
 const tabs = computed(() => [
-  { key: '', label: 'FOR YOU' },
+  { key: '', label: t('tabs.for_you') },
   { key: 'lang-nghe', label: t('tabs.craft') },
   { key: 'am-thuc', label: t('tabs.cuisine') },
   { key: 'di-san', label: t('tabs.heritage') },
@@ -21,12 +21,12 @@ const tabs = computed(() => [
 useHead(() => {
   const q = typeof route.query.q === 'string' ? route.query.q : undefined;
   const category = typeof route.query.category === 'string' ? route.query.category : undefined;
-  const tabMatch = tabs.value.find((t) => t.key === category);
+  const tabMatch = tabs.value.find((tItem) => tItem.key === category);
   let title = '';
-  if (category === 'about-us') title = 'About Us';
+  if (category === 'about-us') title = t('header.about_us');
   else if (tabMatch && tabMatch.key) title = tabMatch.label;
   else if (category) title = category;
-  if (q) title = `Tìm kiếm "${q}"`;
+  if (q) title = t('search.search_title', { query: q });
   return {
     title,
     ogTitle: title || name,
@@ -148,7 +148,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           v-if="activeRegionOrProvince"
           class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#54713d] text-white text-xs font-bold whitespace-nowrap max-w-full">
           <span class="truncate">{{ activeRegionOrProvince }}</span>
-          <button type="button" @click="clearFilter" class="hover:opacity-75 ml-0.5 flex-shrink-0" aria-label="Xoá lọc">✕</button>
+          <button type="button" @click="clearFilter" class="hover:opacity-75 ml-0.5 flex-shrink-0" :aria-label="$t('filter.clear_filter')">✕</button>
         </div>
       </div>
 
@@ -156,35 +156,34 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
         <NuxtLink
           :to="localePath('/b2b')"
           class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition-colors shadow-sm active:scale-95">
-          <span>Cửa hàng B2B</span>
+          <span>{{ $t('header.b2b_store_mobile') }}</span>
           <span aria-hidden="true">→</span>
         </NuxtLink>
         <NuxtLink
           :to="localePath('/lens')"
           class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#efefef] hover:bg-[#e2e2df] dark:bg-[#1e1e1e] dark:hover:bg-[#2a2a2a] text-xs font-bold text-neutral-800 dark:text-neutral-200 transition-colors">
-          <span>Bản đồ 6 vùng</span>
+          <span>{{ $t('home.map_6_regions') }}</span>
           <span aria-hidden="true">→</span>
         </NuxtLink>
         <ButtonSortBy />
       </div>
     </div>
 
-    <!-- Thanh gộp For Brands B2B + Mùa Tiệc Ninh Bình 3D (tiết kiệm không gian) -->
     <div class="mb-5 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
       <div class="lg:col-span-6 rounded-2xl bg-gradient-to-r from-[#233318] via-[#3f572c] to-[#54713d] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
           <span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#1c2b12] text-[10px] font-black uppercase tracking-wider flex-shrink-0">
-            For Brands · B2B
+            {{ $t('home.b2b_badge') }}
           </span>
           <p class="text-xs sm:text-[13px] font-medium text-white/95 leading-snug">
-            Kể chuyện thương hiệu 34 tỉnh — Từ <strong>0đ</strong> đến <strong>19,9tr+</strong>
+            {{ $t('home.b2b_desc') }}
           </p>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
           <NuxtLink
             :to="localePath('/b2b#packages')"
             class="px-3.5 py-1.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-[11px] sm:text-xs font-extrabold transition active:scale-95 whitespace-nowrap">
-            Xem 5 gói B2B →
+            {{ $t('home.b2b_cta') }}
           </NuxtLink>
         </div>
       </div>
@@ -196,84 +195,83 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           <div class="w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 border border-[#fbe454]/40 bg-[#111]">
             <img
               src="/images/atlas/ninh-binh-01.jpg"
-              alt="Mùa Tiệc Ninh Bình 3D"
+              :alt="$t('home.nb3d_title')"
               class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span class="px-2 py-0.5 rounded-full bg-[#fbe454]/20 text-[#fbe454] text-[10px] font-black uppercase tracking-wider">
-                Spotlight 3D
+                {{ $t('home.nb3d_badge') }}
               </span>
               <span class="text-xs sm:text-[13px] font-extrabold text-white truncate">
-                Mùa Tiệc Ninh Bình
+                {{ $t('home.nb3d_title') }}
               </span>
             </div>
             <p class="text-[11px] sm:text-xs text-white/75 truncate mt-0.5">
-              Bay từ bản đồ 2D xuống địa hình Cố đô 3D &amp; điểm hẹn đối tác
+              {{ $t('home.nb3d_desc') }}
             </p>
           </div>
         </div>
         <span class="px-3.5 py-1.5 rounded-full bg-white/10 group-hover:bg-[#fbe454] group-hover:text-[#1c2b12] text-[#fbe454] text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap flex-shrink-0">
-          Mở Map 3D →
+          {{ $t('home.nb3d_cta') }}
         </span>
       </NuxtLink>
     </div>
 
-    <!-- Tab About Us (Official VINALENS Hero Banner Format) -->
     <Transition name="vl-tab-switch" mode="out-in">
       <div v-if="activeTabKey === 'about-us'" key="about-us" class="max-w-5xl mx-auto py-4 vl-hero-enter">
       <div class="rounded-[28px] sm:rounded-[32px] bg-[#fbfbf9] dark:bg-[#1a1a1a] border border-[#e5e5e0] dark:border-white/[0.08] p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
         <div class="overflow-hidden rounded-2xl sm:rounded-[24px] bg-[#54713d] shadow-md">
           <img
             src="/about-banner.jpg"
-            alt="VINALENS - Local Stories, Through A Brand Lens"
+            alt="VINALENS"
             class="w-full h-auto aspect-[16/9] object-cover block" />
         </div>
 
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 px-1">
           <div class="space-y-2.5 max-w-2xl">
             <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#54713d] dark:text-[#8fb573]">
-              240 Ảnh 720p–4K · 6 Vùng · 34 Tỉnh Thành
+              {{ $t('home.about_eyebrow') }}
             </span>
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] dark:text-white leading-tight">
-              Khám phá du lịch và văn hoá Việt Nam qua từng khung hình thật.
+              {{ $t('home.about_title') }}
             </h1>
             <p class="text-sm sm:text-base text-[#33332e] dark:text-neutral-300 leading-relaxed">
-              VINALENS lưu giữ bản đồ 34 tỉnh thành sau sáp nhập, 180 góc ảnh cảnh đẹp và 60 lễ hội đặc sắc 6 vùng miền theo bố cục ghim ảnh trực quan.
+              {{ $t('home.about_desc') }}
             </p>
           </div>
           <div class="flex flex-wrap gap-3 flex-shrink-0">
             <NuxtLink
               :to="localePath('/lens')"
               class="px-5 py-2.5 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-sm font-bold transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2">
-              Mở bản đồ 6 vùng
+              {{ $t('home.open_6_regions') }}
             </NuxtLink>
             <NuxtLink
               v-if="canPublish"
               :to="localePath('/create')"
               class="px-5 py-2.5 rounded-full bg-[#e5e5e0] hover:bg-[#dadad3] dark:bg-neutral-800 dark:hover:bg-neutral-700 text-[#111111] dark:text-white text-sm font-bold transition-colors active:scale-95">
-              Đăng ảnh chia sẻ
+              {{ $t('home.share_photos') }}
             </NuxtLink>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[#e5e5e0] dark:border-white/[0.08]">
           <div class="rounded-2xl bg-white dark:bg-[#111111] p-5 border border-[#e5e5e0] dark:border-white/[0.08]">
-            <div class="text-base font-bold text-[#54713d] dark:text-[#8fb573] mb-1.5">Bản đồ 34 tỉnh tương tác</div>
+            <div class="text-base font-bold text-[#54713d] dark:text-[#8fb573] mb-1.5">{{ $t('home.card1_title') }}</div>
             <p class="text-sm leading-relaxed text-[#62625b] dark:text-neutral-400">
-              Bấm trực tiếp từng tỉnh để xem bộ ảnh thật, thời điểm đẹp nhất, khí hậu và cách di chuyển.
+              {{ $t('home.card1_desc') }}
             </p>
           </div>
           <div class="rounded-2xl bg-white dark:bg-[#111111] p-5 border border-[#e5e5e0] dark:border-white/[0.08]">
-            <div class="text-base font-bold text-[#54713d] dark:text-[#8fb573] mb-1.5">Bộ sưu tập &amp; Ghi chú</div>
+            <div class="text-base font-bold text-[#54713d] dark:text-[#8fb573] mb-1.5">{{ $t('home.card2_title') }}</div>
             <p class="text-sm leading-relaxed text-[#62625b] dark:text-neutral-400">
-              Lưu lại các điểm đến yêu thích, tự đăng nhiều ảnh và tuỳ chỉnh bộ lọc màu sắc riêng.
+              {{ $t('home.card2_desc') }}
             </p>
           </div>
           <div class="rounded-2xl bg-white dark:bg-[#111111] p-5 border border-[#e5e5e0] dark:border-white/[0.08]">
-            <div class="text-base font-bold text-[#54713d] dark:text-[#8fb573] mb-1.5">60 Lễ hội 6 vùng miền</div>
+            <div class="text-base font-bold text-[#54713d] dark:text-[#8fb573] mb-1.5">{{ $t('home.card3_title') }}</div>
             <p class="text-sm leading-relaxed text-[#62625b] dark:text-neutral-400">
-              Cập nhật những mùa lễ hội, làng nghề và sự kiện văn hoá đặc sắc dọc khắp dải đất Việt.
+              {{ $t('home.card3_desc') }}
             </p>
           </div>
         </div>

@@ -10,7 +10,18 @@ const isLoading = ref(false);
 const suggestionMenu = ref(false);
 const onClickOutsideRef = ref(null);
 const localePath = useLocalePath();
+const switchLocalePath = useSwitchLocalePath();
+const { locale, setLocale } = useI18n();
 const { currentUser, canPublish, roleLabel } = useAccountRole();
+
+const switchLanguage = async (targetCode) => {
+  if (locale.value === targetCode) return;
+  const targetPath = switchLocalePath(targetCode);
+  await setLocale(targetCode);
+  if (targetPath) {
+    await router.push({ path: targetPath, query: route.query, hash: route.hash });
+  }
+};
 
 const userInitial = computed(() => {
   const email = currentUser.value?.email || '';
@@ -60,9 +71,9 @@ onClickOutside(onClickOutsideRef, () => {
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md px-3 sm:px-5 lg:px-7 h-14 sm:h-[68px] flex items-center gap-2.5 sm:gap-3.5">
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md px-3 sm:px-5 lg:px-7 h-14 sm:h-[68px] flex items-center gap-2 sm:gap-3.5">
     <NuxtLink
-      aria-label="VINALENS Trang chủ"
+      :aria-label="$t('header.home_aria')"
       :to="localePath('/')"
       class="flex items-center flex-shrink-0 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] rounded-full sm:bg-[#54713d] sm:dark:bg-transparent sm:px-3 sm:py-1">
       <img
@@ -89,16 +100,16 @@ onClickOutside(onClickOutsideRef, () => {
         <input
           @focus="suggestionMenu = true"
           @click="suggestionMenu = true"
-          aria-label="Tìm kiếm địa điểm, lễ hội, văn hoá"
+          :aria-label="$t('header.search_aria')"
           class="w-full min-w-0 bg-transparent text-[13px] sm:text-sm font-medium text-neutral-900 dark:text-neutral-100 outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400"
           type="search"
           v-model="searchQuery"
           @keyup.enter="search"
-          placeholder="Tìm địa điểm…" />
+          :placeholder="$t('header.search_placeholder')" />
         <button
           v-if="searchQuery"
           type="button"
-          aria-label="Xoá tìm kiếm"
+          :aria-label="$t('header.clear_search')"
           @click.stop="clearSearch"
           class="flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white flex-shrink-0">
           <UIcon v-if="!isLoading" name="i-iconamoon-close-circle-1-fill" size="18" aria-hidden="true" />
@@ -106,8 +117,8 @@ onClickOutside(onClickOutsideRef, () => {
         </button>
         <NuxtLink
           :to="localePath('/lens')"
-          aria-label="Mở bản đồ 6 vùng Việt Nam"
-          title="Khám phá bằng Bản đồ 6 vùng Việt Nam"
+          :aria-label="$t('header.open_map_aria')"
+          :title="$t('header.open_map_title')"
           class="flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white p-1 rounded-full flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53713a]">
           <svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -118,16 +129,48 @@ onClickOutside(onClickOutsideRef, () => {
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-      <nav aria-label="Bán hàng B2B và Giới thiệu" class="hidden md:flex items-center gap-1.5 mr-1">
+      <!-- Nút chuyển nhanh VI / EN tách biệt rõ ràng -->
+      <div
+        role="group"
+        :aria-label="$t('header.switch_lang_title')"
+        :title="$t('header.switch_lang_title')"
+        class="inline-flex items-center p-0.5 rounded-full bg-[#efefef] dark:bg-[#1e1e1e] border border-black/[0.06] dark:border-white/10">
+        <button
+          type="button"
+          @click="switchLanguage('vi')"
+          :aria-pressed="locale === 'vi'"
+          :class="[
+            'h-7 sm:h-8 px-2 sm:px-2.5 rounded-full text-[11px] font-extrabold tracking-wide transition',
+            locale === 'vi'
+              ? 'bg-[#54713d] text-white shadow-sm'
+              : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white',
+          ]">
+          VI
+        </button>
+        <button
+          type="button"
+          @click="switchLanguage('en')"
+          :aria-pressed="locale === 'en'"
+          :class="[
+            'h-7 sm:h-8 px-2 sm:px-2.5 rounded-full text-[11px] font-extrabold tracking-wide transition',
+            locale === 'en'
+              ? 'bg-[#54713d] text-white shadow-sm'
+              : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white',
+          ]">
+          EN
+        </button>
+      </div>
+
+      <nav :aria-label="$t('header.b2b_services')" class="hidden md:flex items-center gap-1.5 mr-0.5">
         <NuxtLink
           :to="localePath('/b2b#about-us')"
           class="h-9 px-3 rounded-full text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center whitespace-nowrap transition">
-          About Us
+          {{ $t('header.about_us') }}
         </NuxtLink>
         <NuxtLink
           :to="localePath('/b2b')"
           class="h-9 px-3.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] font-extrabold text-xs flex items-center gap-1 whitespace-nowrap shadow-sm transition active:scale-95">
-          <span>Dịch vụ B2B</span>
+          <span>{{ $t('header.b2b_services') }}</span>
           <span aria-hidden="true">→</span>
         </NuxtLink>
       </nav>
@@ -135,14 +178,14 @@ onClickOutside(onClickOutsideRef, () => {
         v-if="currentUser && canPublish"
         :to="localePath('/create')"
         class="hidden sm:inline-flex h-9 px-3 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white font-bold text-xs items-center whitespace-nowrap transition active:scale-95">
-        + Đăng bài
+        {{ $t('header.publish_post') }}
       </NuxtLink>
       <NuxtLink
         v-if="currentUser"
         :to="localePath('/settings')"
-        aria-label="Tài khoản và cài đặt"
-        :title="`Tài khoản (${roleLabel})`"
-        class="h-9 pl-1.5 pr-3 rounded-full bg-[#f3f3ef] dark:bg-[#1e1e1e] hover:bg-[#e8e8e2] dark:hover:bg-[#2a2a2a] flex items-center gap-2 transition active:scale-95">
+        :aria-label="$t('header.account_aria')"
+        :title="$t('header.account_title', { role: roleLabel })"
+        class="h-9 pl-1.5 pr-2.5 sm:pr-3 rounded-full bg-[#f3f3ef] dark:bg-[#1e1e1e] hover:bg-[#e8e8e2] dark:hover:bg-[#2a2a2a] flex items-center gap-2 transition active:scale-95">
         <span class="w-7 h-7 rounded-full bg-[#54713d] text-white font-bold text-xs flex items-center justify-center">
           {{ userInitial }}
         </span>
@@ -153,8 +196,8 @@ onClickOutside(onClickOutsideRef, () => {
       <NuxtLink
         v-else
         :to="localePath('/login')"
-        class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2">
-        Đăng nhập
+        class="h-9 sm:h-10 px-3 sm:px-4 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2">
+        {{ $t('header.login') }}
       </NuxtLink>
     </div>
   </header>
@@ -168,12 +211,12 @@ onClickOutside(onClickOutsideRef, () => {
         <UIcon class="text-amber-500" name="i-svg-spinners-8-dots-rotate" size="28" />
       </div>
       <div v-else-if="!searchResults.length" class="w-full items-center flex flex-col justify-center text-center p-8">
-        <p class="font-bold text-lg mb-1">Không tìm thấy "{{ searchQuery }}"</p>
-        <p class="text-sm text-neutral-500">Thử từ khoá như Hà Giang, Hội An, Đà Lạt, Cao Bằng...</p>
+        <p class="font-bold text-lg mb-1">{{ $t('header.no_results_title', { query: searchQuery }) }}</p>
+        <p class="text-sm text-neutral-500">{{ $t('header.no_results_hint') }}</p>
       </div>
       <div v-else class="mx-auto p-4 max-w-screen-2xl">
         <h2 class="text-sm font-bold uppercase tracking-wider text-neutral-500 mb-3">
-          {{ searchQuery ? 'Kết quả gợi ý' : 'Gợi ý khám phá Việt Nam' }}
+          {{ searchQuery ? $t('header.suggested_results') : $t('header.featured_suggestions') }}
         </h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           <NuxtLink

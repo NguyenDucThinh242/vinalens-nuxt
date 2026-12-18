@@ -1,9 +1,11 @@
 <!--app/pages/provinces/[slug].vue-->
 <script setup lang="ts">
 import { getAtlasProvinceBySlug, getCuratedAtlasPhotos, type AtlasPhotoItem } from '~/data/atlasCatalog';
+import { localizeRegionName, localizeSector } from '~/utils/localeFormat';
 
 const route = useRoute();
 const localePath = useLocalePath();
+const { locale, t } = useI18n();
 
 const found = computed(() => getAtlasProvinceBySlug(route.params.slug.toString()));
 
@@ -16,7 +18,7 @@ const provincePhotos = computed<AtlasPhotoItem[]>(() => {
 const festivalHighlightPhoto = computed(() => provincePhotos.value[1]?.url || provincePhotos.value[0]?.url || null);
 
 useHead(() => ({
-  title: found.value ? `${found.value.province.name} — Triển lãm 7 Không gian VINALENS` : 'Tỉnh thành Việt Nam',
+  title: found.value ? `${found.value.province.name} — ${t('province_detail.page_title_suffix')}` : 'VINALENS',
 }));
 
 const activeLightbox = ref<AtlasPhotoItem | null>(null);
@@ -49,27 +51,26 @@ const { data: bizData } = await useFetch<any>('/api/businesses', {
 });
 const localBrands = computed<any[]>(() => bizData.value?.businesses || []);
 
-const navSections = [
-  { id: 'sec-01', num: '01', label: 'Bản sắc' },
-  { id: 'sec-02', num: '02', label: 'Địa danh' },
-  { id: 'sec-03', num: '03', label: 'Văn hoá & Lễ hội' },
-  { id: 'sec-04', num: '04', label: 'Di sản & Làng nghề' },
-  { id: 'sec-05', num: '05', label: 'Ẩm thực' },
-  { id: 'sec-06', num: '06', label: 'Doanh nghiệp SME' },
-  { id: 'sec-07', num: '07', label: 'Cẩm nang' },
-];
+const navSections = computed(() => [
+  { id: 'sec-01', num: '01', label: t('province_detail.sec1_nav') },
+  { id: 'sec-02', num: '02', label: t('province_detail.sec2_nav') },
+  { id: 'sec-03', num: '03', label: t('province_detail.sec3_nav') },
+  { id: 'sec-04', num: '04', label: t('province_detail.sec4_nav') },
+  { id: 'sec-05', num: '05', label: t('province_detail.sec5_nav') },
+  { id: 'sec-06', num: '06', label: t('province_detail.sec6_nav') },
+  { id: 'sec-07', num: '07', label: t('province_detail.sec7_nav') },
+]);
 </script>
 
 <template>
   <div v-if="!found" class="max-w-3xl mx-auto p-8 text-center">
-    <h1 class="text-2xl font-bold mb-3">Không tìm thấy thông tin tỉnh thành này</h1>
+    <h1 class="text-2xl font-bold mb-3">{{ $t('province_detail.not_found') }}</h1>
     <NuxtLink :to="localePath('/lens')" class="text-[#54713d] dark:text-[#8fb573] font-semibold hover:underline">
-      ← Quay lại Bản đồ 34 tỉnh
+      {{ $t('province_detail.back_to_map') }}
     </NuxtLink>
   </div>
 
   <div v-else class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] pb-16">
-    <!-- Thanh nhảy nhanh 7 không gian Storytelling -->
     <div class="sticky top-14 sm:top-[68px] z-20 bg-white/90 dark:bg-[#141414]/90 backdrop-blur-md border-b border-black/[0.06] dark:border-white/[0.08]">
       <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -84,13 +85,12 @@ const navSections = [
         <NuxtLink
           :to="localePath('/lens')"
           class="hidden sm:inline-flex text-xs font-bold text-[#54713d] dark:text-[#fbe454] whitespace-nowrap hover:underline">
-          ← Bản đồ 34 tỉnh
+          {{ $t('province_detail.map_short') }}
         </NuxtLink>
       </div>
     </div>
 
     <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-8">
-      <!-- 01 / 7 · THE IDENTITY -->
       <section id="sec-01" class="relative rounded-[28px] sm:rounded-[34px] overflow-hidden shadow-xl bg-[#192c1e] text-white min-h-[320px] sm:min-h-[420px]">
         <img
           v-if="provincePhotos[0]?.url"
@@ -100,12 +100,11 @@ const navSections = [
         <div class="absolute inset-0 bg-gradient-to-t from-[#122015] via-[#122015]/55 to-transparent p-6 sm:p-10 flex flex-col justify-between">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-xs font-black">01/7 · THE IDENTITY</span>
-              <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold">{{ found.region.name }}</span>
+              <span class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-xs font-black">{{ $t('province_detail.sec1_badge') }}</span>
+              <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold">{{ localizeRegionName(found.region.name, locale) }}</span>
               <span class="px-3 py-1 rounded-full bg-black/45 text-white/85 text-xs font-medium">{{ found.meta.geoCoords }}</span>
             </div>
 
-            <!-- Travel Passport Stamp Button -->
             <button
               type="button"
               @click="toggleStamp"
@@ -115,7 +114,7 @@ const navSections = [
                   ? 'bg-[#fbe454] text-[#1c2b12] border-[#fbe454]'
                   : 'bg-black/45 text-white border-white/25 hover:bg-white/20',
               ]">
-              {{ isStamped ? `✓ Đã đóng dấu Hộ chiếu (${visitedSlugs.length}/34)` : `+ Đóng dấu Hộ chiếu (${visitedSlugs.length}/34)` }}
+              {{ isStamped ? $t('province_detail.stamp_done', { count: visitedSlugs.length }) : $t('province_detail.stamp_add', { count: visitedSlugs.length }) }}
             </button>
           </div>
 
@@ -135,7 +134,7 @@ const navSections = [
       <section id="sec-02" class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-5 shadow-sm">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">02/7 · LANDMARKS</span>
+            <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">{{ $t('province_detail.sec2_badge') }}</span>
             <h2 class="text-2xl font-extrabold text-neutral-900 dark:text-white mt-0.5">
               {{ $t('atlas.landmarks_heading', { province: found.province.name }) }}
             </h2>
@@ -189,20 +188,20 @@ const navSections = [
       <section id="sec-03" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <div class="lg:col-span-7 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 flex flex-col justify-between gap-4 shadow-sm">
           <div class="space-y-2.5">
-            <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">03/7 · LIVING CULTURE</span>
-            <h2 class="text-2xl font-extrabold text-neutral-900 dark:text-white">Văn hoá &amp; Nhịp sống Con người</h2>
+            <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">{{ $t('province_detail.sec3_badge') }}</span>
+            <h2 class="text-2xl font-extrabold text-neutral-900 dark:text-white">{{ $t('province_detail.sec3_title') }}</h2>
             <p class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">{{ found.meta.livingCulture }}</p>
           </div>
           <div class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 p-4 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
-            <strong class="text-[#54713d] dark:text-[#fbe454]">Ý nghĩa vùng đất:</strong> {{ found.meta.culturalMeaning }}
+            <strong class="text-[#54713d] dark:text-[#fbe454]">{{ $t('province_detail.meaning_label') }}</strong> {{ found.meta.culturalMeaning }}
           </div>
         </div>
 
         <div class="lg:col-span-5 rounded-[28px] overflow-hidden relative min-h-[240px] bg-[#233318] text-white shadow-sm">
-          <img v-if="festivalHighlightPhoto" :src="festivalHighlightPhoto" :alt="`Lễ hội ${found.region.name}`" class="w-full h-full object-cover opacity-80" />
+          <img v-if="festivalHighlightPhoto" :src="festivalHighlightPhoto" :alt="found.region.name" class="w-full h-full object-cover opacity-80" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent p-6 flex flex-col justify-end">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454]">Lễ hội đặc sắc vùng</span>
-            <h3 class="text-lg font-extrabold mt-0.5">{{ found.region.name }}</h3>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454]">{{ $t('province_detail.regional_festival') }}</span>
+            <h3 class="text-lg font-extrabold mt-0.5">{{ localizeRegionName(found.region.name, locale) }}</h3>
             <p class="text-xs text-white/85 mt-1">{{ found.region.heritagePoints[0] }}</p>
           </div>
         </div>
@@ -212,14 +211,14 @@ const navSections = [
       <section id="sec-04" class="rounded-[28px] bg-gradient-to-br from-[#233318] to-[#3f572c] text-white p-6 sm:p-8 lg:p-10 shadow-lg space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
-            <span class="text-xs font-black uppercase tracking-widest text-[#fbe454]">04/7 · HERITAGE &amp; CRAFT</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Di sản, Làng nghề &amp; Dòng thời gian</h2>
+            <span class="text-xs font-black uppercase tracking-widest text-[#fbe454]">{{ $t('province_detail.sec4_badge') }}</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $t('province_detail.sec4_title') }}</h2>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-6 rounded-2xl bg-white/10 border border-white/15 p-5 space-y-2">
-            <div class="text-sm font-extrabold text-[#fbe454]">Nghề thủ công &amp; Di sản tiêu biểu</div>
+            <div class="text-sm font-extrabold text-[#fbe454]">{{ $t('province_detail.craft_highlight') }}</div>
             <p class="text-sm text-white/90 leading-relaxed">{{ found.meta.heritageCraft }}</p>
           </div>
 
@@ -240,17 +239,17 @@ const navSections = [
       <!-- 05 / 7 · LOCAL TASTE & 06 / 7 · EXPERIENCES BY LOCAL SMEs -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div id="sec-05" class="lg:col-span-5 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-3 shadow-sm">
-          <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">05/7 · LOCAL TASTE</span>
-          <h2 class="text-2xl font-extrabold text-neutral-900 dark:text-white">Ẩm thực &amp; Hương vị bản địa</h2>
+          <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">{{ $t('province_detail.sec5_badge') }}</span>
+          <h2 class="text-2xl font-extrabold text-neutral-900 dark:text-white">{{ $t('province_detail.sec5_title') }}</h2>
           <p class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">{{ found.meta.localTaste }}</p>
         </div>
 
         <div id="sec-06" class="lg:col-span-7 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">06/7 · EXPERIENCES &amp; LOCAL SMEs</span>
+              <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">{{ $t('province_detail.sec6_badge') }}</span>
               <h2 class="text-2xl font-extrabold text-neutral-900 dark:text-white mt-0.5">
-                Doanh nghiệp &amp; Trải nghiệm tại {{ found.province.name }}
+                {{ $t('province_detail.sec6_title', { province: found.province.name }) }}
               </h2>
             </div>
             <NuxtLink :to="localePath('/business')" class="text-xs font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
@@ -268,7 +267,7 @@ const navSections = [
                 <img v-if="b.cover_url || b.logo_url" :src="b.cover_url || b.logo_url" :alt="b.name" class="w-full h-full object-cover group-hover:scale-105 transition" />
               </div>
               <div class="p-4 space-y-1">
-                <div class="text-[11px] font-bold text-[#54713d] dark:text-[#fbe454]">{{ b.sector }}</div>
+                <div class="text-[11px] font-bold text-[#54713d] dark:text-[#fbe454]">{{ localizeSector(b.sector, locale) }}</div>
                 <div class="font-extrabold text-sm text-neutral-900 dark:text-white">{{ b.name }}</div>
                 <p class="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2">{{ b.address || b.province }}</p>
               </div>
@@ -296,21 +295,21 @@ const navSections = [
       <!-- 07 / 7 · TRAVEL GUIDE -->
       <section id="sec-07" class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 space-y-4 shadow-sm">
         <div>
-          <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">07/7 · TRAVEL GUIDE</span>
-          <h2 class="text-2xl font-extrabold text-neutral-900 dark:text-white mt-0.5">Cẩm nang Di chuyển &amp; Thời điểm đẹp</h2>
+          <span class="text-xs font-black uppercase tracking-widest text-[#54713d] dark:text-[#fbe454]">{{ $t('province_detail.sec7_badge') }}</span>
+          <h2 class="text-2xl font-extrabold text-neutral-900 dark:text-white mt-0.5">{{ $t('province_detail.sec7_title') }}</h2>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 p-4">
-            <div class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">Thời điểm lý tưởng</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">{{ $t('province_detail.ideal_time') }}</div>
             <div class="text-sm font-semibold text-neutral-900 dark:text-white">{{ found.province.bestTime }}</div>
           </div>
           <div class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 p-4">
-            <div class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">Khí hậu</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">{{ $t('province_detail.climate') }}</div>
             <div class="text-sm font-semibold text-neutral-900 dark:text-white">{{ found.province.climate }}</div>
           </div>
           <div class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 p-4">
-            <div class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">Di chuyển</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">{{ $t('province_detail.transport') }}</div>
             <div class="text-sm font-semibold text-neutral-900 dark:text-white">{{ found.province.transport }}</div>
           </div>
         </div>

@@ -15,7 +15,7 @@ export interface PostCategoryOption {
 }
 
 export const POST_CATEGORIES: PostCategoryOption[] = [
-  { key: 'for-you', label: 'FOR YOU (Khám phá)', labelEn: 'FOR YOU (Discover)' },
+  { key: 'for-you', label: 'Dành cho bạn (Khám phá)', labelEn: 'For You (Discover)' },
   { key: 'lang-nghe', label: 'Làng nghề', labelEn: 'Craft Villages' },
   { key: 'am-thuc', label: 'Ẩm thực', labelEn: 'Cuisine' },
   { key: 'di-san', label: 'Di sản', labelEn: 'Heritage' },

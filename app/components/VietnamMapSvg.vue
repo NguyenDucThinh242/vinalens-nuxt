@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ATLAS_COORDS, getAllAtlasProvinces, type AtlasPhotoItem, type AtlasThemeKey } from '~/data/atlasCatalog';
+import { localizeRegionName } from '~/utils/localeFormat';
+
+const { locale } = useI18n();
 
 const props = defineProps<{
   modelValue: string;
@@ -98,24 +101,24 @@ watch(
       <button
         type="button"
         @click.stop="zoomIn"
-        aria-label="Phóng to bản đồ"
-        title="Phóng to"
+        :aria-label="$t('lens.map_zoom_in')"
+        :title="$t('lens.map_zoom_in')"
         class="w-8 h-8 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-white text-sm font-bold flex items-center justify-center backdrop-blur-md transition">
         +
       </button>
       <button
         type="button"
         @click.stop="zoomOut"
-        aria-label="Thu nhỏ bản đồ"
-        title="Thu nhỏ"
+        :aria-label="$t('lens.map_zoom_out')"
+        :title="$t('lens.map_zoom_out')"
         class="w-8 h-8 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-white text-sm font-bold flex items-center justify-center backdrop-blur-md transition">
         −
       </button>
       <button
         type="button"
         @click.stop="resetView"
-        aria-label="Đặt lại góc nhìn"
-        title="Đặt lại bản đồ"
+        :aria-label="$t('lens.map_reset')"
+        :title="$t('lens.map_reset')"
         class="w-8 h-8 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-[#fbe454] text-xs font-bold flex items-center justify-center backdrop-blur-md transition">
         ↻
       </button>
@@ -138,7 +141,7 @@ watch(
       <div class="min-w-0">
         <div class="text-xs font-extrabold text-[#fbe454] truncate">{{ hoveredMeta.province.name }}</div>
         <div class="text-[10px] text-white/90 font-semibold truncate">{{ hoveredLeadPhoto?.landmark || $t('atlas.no_photos') }}</div>
-        <div class="text-[10px] text-white/60 truncate">{{ hoveredMeta.region.name }} · {{ hoveredMeta.meta.geoCoords }}</div>
+        <div class="text-[10px] text-white/60 truncate">{{ localizeRegionName(hoveredMeta.region.name, locale) }} · {{ hoveredMeta.meta.geoCoords }}</div>
       </div>
     </div>
 
@@ -164,15 +167,14 @@ watch(
           <text x="14" y="352" class="grid-label">18°B</text>
           <text x="14" y="552" class="grid-label">14°B</text>
           <text x="14" y="752" class="grid-label">10°B</text>
-          <text x="640" y="655" class="sea-label" text-anchor="middle">BIỂN ĐÔNG</text>
-          <!-- La bàn -->
+          <text x="640" y="655" class="sea-label" text-anchor="middle">{{ $t('lens.east_sea') }}</text>
           <g transform="translate(812, 238)">
             <circle cx="0" cy="0" r="34" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
             <polygon points="0,-28 6,-6 0,-11 -6,-6" fill="#fbe454" />
             <polygon points="0,28 6,6 0,11 -6,6" fill="rgba(255,255,255,0.35)" />
             <polygon points="-28,0 -6,-6 -11,0 -6,6" fill="rgba(255,255,255,0.28)" />
             <polygon points="28,0 6,-6 11,0 6,6" fill="rgba(255,255,255,0.28)" />
-            <text x="0" y="-36" text-anchor="middle" class="compass-n">BẮC</text>
+            <text x="0" y="-36" text-anchor="middle" class="compass-n">{{ $t('lens.north_short') }}</text>
           </g>
         </g>
     <path
@@ -716,7 +718,7 @@ watch(
             stroke-width="2.2" />
           <circle cx="315" cy="197" r="6" fill="#fbe454" />
           <text x="328" y="202" fill="#fbe454" font-size="15.5" font-weight="800" letter-spacing="0.01em">
-            Ninh Bình 3D →
+            {{ locale === 'en' ? 'Ninh Binh 3D →' : 'Ninh Bình 3D →' }}
           </text>
         </g>
       </g>
@@ -724,8 +726,8 @@ watch(
     </div>
 
     <div class="px-3 py-2 border-t border-white/10 bg-black/25 flex items-center justify-between text-[11px] text-white/80">
-      <span>Bản đồ 34 Tỉnh/TP · Quần đảo Hoàng Sa &amp; Trường Sa</span>
-      <span v-if="zoom > 1" class="text-[#fbe454] font-bold">{{ zoom.toFixed(1) }}× (Kéo để xem)</span>
+      <span>{{ locale === 'en' ? '34-Province Atlas · Hoang Sa & Truong Sa Archipelagos' : 'Bản đồ 34 Tỉnh/TP · Quần đảo Hoàng Sa & Trường Sa' }}</span>
+      <span v-if="zoom > 1" class="text-[#fbe454] font-bold">{{ zoom.toFixed(1) }}× {{ locale === 'en' ? '(Drag to pan)' : '(Kéo để xem)' }}</span>
     </div>
   </div>
 </template>

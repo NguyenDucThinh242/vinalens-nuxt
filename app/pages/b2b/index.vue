@@ -1,32 +1,37 @@
 <script setup lang="ts">
 import { VIETNAM_REGIONS } from '~/data/vietnamRegions';
-import { B2B_PACKAGES, findB2BPackage, type B2BPackage } from '~/data/b2bPackages';
+import { getLocalizedB2BPackages, findB2BPackage, type B2BPackage } from '~/data/b2bPackages';
 
 const localePath = useLocalePath();
 const route = useRoute();
+const { locale, t } = useI18n();
 
-useHead({
-  title: 'Hợp tác B2B & Giới thiệu VINALENS — Local Stories, Through A Brand Lens',
-  meta: [
-    {
-      name: 'description',
-      content:
-        'Cửa hàng giải pháp truyền thông thương hiệu B2B gắn với văn hoá 34 tỉnh Việt Nam: từ gói Local Explore 0đ, Local Starter 4,9 triệu, Local Story 9,9 triệu đến dự án Local Signature và vận hành Local Growth.',
-    },
-  ],
-});
+useHead(() => ({
+  title: t('b2b.page_title'),
+}));
 
-const packages: B2BPackage[] = B2B_PACKAGES;
+const packages = computed<B2BPackage[]>(() => getLocalizedB2BPackages(locale.value));
 
 const allProvinces = VIETNAM_REGIONS.flatMap((r) => r.provinces.map((p) => p.name)).sort((a, b) => a.localeCompare(b, 'vi'));
 
 const briefForm = reactive({
-  selectedPackage: '03 / CORE PRODUCT — Local Story (9,9 triệu)',
+  selectedPackage: '',
   businessName: '',
-  province: 'Đà Nẵng',
+  province: 'Ninh Bình',
   contact: '',
   goal: '',
 });
+
+watch(
+  packages,
+  (list) => {
+    const core = list[2] || list[0];
+    if (core && !briefForm.selectedPackage) {
+      briefForm.selectedPackage = `${core.code} / ${core.tier} — ${core.name} (${core.price})`;
+    }
+  },
+  { immediate: true }
+);
 
 const submittedBrief = ref<string | null>(null);
 const copiedToast = ref(false);
@@ -41,7 +46,7 @@ function selectPackage(pkg: B2BPackage) {
 onMounted(() => {
   const pkgParam = String(route.query.pkg || '').trim();
   if (pkgParam) {
-    const found = findB2BPackage(pkgParam);
+    const found = findB2BPackage(pkgParam, locale.value);
     if (found) {
       selectPackage(found);
     }
@@ -49,14 +54,24 @@ onMounted(() => {
 });
 
 function submitBrief() {
-  const summary = [
-    `[VINALENS B2B BRIEF]`,
-    `- Gói quan tâm: ${briefForm.selectedPackage}`,
-    `- Doanh nghiệp / Thương hiệu: ${briefForm.businessName || '(Chưa nhập)'}`,
-    `- Địa phương: ${briefForm.province}`,
-    `- Liên hệ: ${briefForm.contact}`,
-    `- Mục tiêu / Ghi chú: ${briefForm.goal || 'Cần tư vấn lộ trình phù hợp'}`,
-  ].join('\n');
+  const summary =
+    locale.value === 'en'
+      ? [
+          `[VINALENS B2B BRIEF]`,
+          `- Package: ${briefForm.selectedPackage}`,
+          `- Business / Brand: ${briefForm.businessName || '(Not entered)'}`,
+          `- Location: ${briefForm.province}`,
+          `- Contact: ${briefForm.contact}`,
+          `- Goal / Notes: ${briefForm.goal || 'Requesting roadmap consultation'}`,
+        ].join('\n')
+      : [
+          `[YÊU CẦU TƯ VẤN HỢP TÁC VINALENS B2B]`,
+          `- Gói quan tâm: ${briefForm.selectedPackage}`,
+          `- Doanh nghiệp / Thương hiệu: ${briefForm.businessName || '(Chưa nhập)'}`,
+          `- Địa phương: ${briefForm.province}`,
+          `- Liên hệ: ${briefForm.contact}`,
+          `- Mục tiêu / Ghi chú: ${briefForm.goal || 'Cần tư vấn lộ trình phù hợp'}`,
+        ].join('\n');
   submittedBrief.value = summary;
 }
 
@@ -66,80 +81,73 @@ async function copyBrief() {
     await navigator.clipboard.writeText(submittedBrief.value);
     copiedToast.value = true;
     setTimeout(() => (copiedToast.value = false), 2200);
-  } catch {
-    // clipboard fallback silently ignored
-  }
+  } catch {}
 }
 </script>
 
 <template>
   <div class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] text-[#181815] dark:text-neutral-100 pb-16">
-    <!-- Sub-anchor bar đẩy rõ Bán hàng B2B + About Us ngay đầu trang -->
     <div class="border-b border-black/[0.06] dark:border-white/[0.08] bg-white/85 dark:bg-[#151515]/90 backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-bold">
           <a href="#packages" class="px-3.5 py-1.5 rounded-full bg-[#54713d] text-white transition hover:bg-[#435c30]">
-            5 Gói Dịch Vụ B2B
+            {{ $t('b2b.nav_packages') }}
           </a>
           <a href="#about-us" class="px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition">
-            About Us · Bản sắc VINALENS
+            {{ $t('b2b.nav_about') }}
           </a>
           <a href="#journey" class="px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition">
-            Cách kết nối B2C → B2B
+            {{ $t('b2b.nav_journey') }}
           </a>
         </div>
         <div class="flex items-center gap-2">
           <NuxtLink
             :to="localePath('/')"
             class="px-3 py-1.5 rounded-full text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-[#54713d] dark:hover:text-[#fbe454] transition">
-            ← Xem Feed Khám phá B2C
+            {{ $t('b2b.back_to_feed') }}
           </NuxtLink>
           <a
             href="#brief-form"
             class="px-3.5 py-1.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold transition active:scale-95">
-            Gửi Brief ngay
+            {{ $t('b2b.send_request_now') }}
           </a>
         </div>
       </div>
     </div>
 
-    <!-- HERO CONCEPT ART: Forest #54713d -> #233318 + Gold #fbe454 -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
       <div class="relative overflow-hidden rounded-[28px] sm:rounded-[36px] bg-gradient-to-br from-[#233318] via-[#3d552b] to-[#54713d] text-white shadow-xl border border-white/10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 lg:p-12 items-center">
           <div class="lg:col-span-7 space-y-5 vl-hero-enter">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-widest text-[#fbe454]">
-              <span>VINALENS Studio for Brands</span>
-              <span aria-hidden="true">·</span>
-              <span>B2B Agency Model</span>
+              <span>{{ $t('b2b.hero_badge') }}</span>
             </div>
 
             <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.12] text-white">
-              Biến câu chuyện bản địa thành
-              <span class="text-[#fbe454]">tài sản thương hiệu</span>
-              thu hút khách thật.
+              {{ $t('b2b.hero_title_1') }}
+              <span class="text-[#fbe454]">{{ $t('b2b.hero_title_highlight') }}</span>
+              {{ $t('b2b.hero_title_2') }}
             </h1>
 
             <p class="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl">
-              VINALENS đồng hành cùng Resort, Tour/DMC, Làng nghề, Đặc sản và Nhãn hàng khai thác chất liệu văn hoá 6 vùng – 34 tỉnh: từ đánh giá miễn phí, sản xuất phim/ảnh chuẩn điện ảnh đến phân phối trực tiếp trước tệp người xem B2C và báo cáo chuyển đổi rõ ràng.
+              {{ $t('b2b.hero_desc') }}
             </p>
 
-            <!-- 3 bước Discover -> Create -> Distribute giống Concept Art của bạn -->
             <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
               <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-3.5">
-                <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">01 · Discover</div>
-                <div class="text-xs sm:text-sm font-bold mt-1">Nghiên cứu bản sắc</div>
-                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">Tìm chất liệu địa phương khác biệt trên 34 tỉnh.</p>
+                <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step1_tag') }}</div>
+                <div class="text-xs sm:text-sm font-bold mt-1">{{ $t('b2b.step1_title') }}</div>
+                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">{{ $t('b2b.step1_desc') }}</p>
               </div>
               <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-3.5">
-                <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">02 · Create</div>
-                <div class="text-xs sm:text-sm font-bold mt-1">Sản xuất Brand Lens</div>
-                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">Chuyển hoá thành video flagship, short clips & bộ ảnh 4K.</p>
+                <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step2_tag') }}</div>
+                <div class="text-xs sm:text-sm font-bold mt-1">{{ $t('b2b.step2_title') }}</div>
+                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">{{ $t('b2b.step2_desc') }}</p>
               </div>
               <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-3.5">
-                <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">03 · Distribute</div>
-                <div class="text-xs sm:text-sm font-bold mt-1">Kết nối khách B2C</div>
-                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">Phủ sóng đúng người tìm điểm đến & đo lường hiệu quả.</p>
+                <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step3_tag') }}</div>
+                <div class="text-xs sm:text-sm font-bold mt-1">{{ $t('b2b.step3_title') }}</div>
+                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">{{ $t('b2b.step3_desc') }}</p>
               </div>
             </div>
 
@@ -147,12 +155,12 @@ async function copyBrief() {
               <a
                 href="#packages"
                 class="px-5 py-3 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] font-extrabold text-sm transition active:scale-95 shadow-sm">
-                Xem 5 Gói Dịch Vụ B2B
+                {{ $t('b2b.cta_view_packages') }}
               </a>
               <a
                 href="#brief-form"
                 class="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm transition active:scale-95">
-                Gửi Brief nhận tư vấn
+                {{ $t('b2b.cta_consult') }}
               </a>
             </div>
           </div>
@@ -161,21 +169,21 @@ async function copyBrief() {
             <div class="overflow-hidden rounded-2xl sm:rounded-3xl border border-white/20 shadow-2xl bg-[#1c2b12]">
               <img
                 src="/about-banner.jpg"
-                alt="VINALENS - Local Stories, Through A Brand Lens"
+                alt="VINALENS"
                 class="w-full h-auto aspect-[16/9] object-cover block" />
             </div>
             <div class="grid grid-cols-3 gap-2.5 text-center">
               <div class="rounded-2xl bg-black/25 border border-white/10 px-3 py-2.5">
-                <div class="text-lg sm:text-xl font-black text-[#fbe454]">34 Tỉnh</div>
-                <div class="text-[11px] text-white/80">Bản đồ 6 vùng</div>
+                <div class="text-lg sm:text-xl font-black text-[#fbe454]">{{ $t('b2b.stat1_val') }}</div>
+                <div class="text-[11px] text-white/80">{{ $t('b2b.stat1_label') }}</div>
               </div>
               <div class="rounded-2xl bg-black/25 border border-white/10 px-3 py-2.5">
-                <div class="text-lg sm:text-xl font-black text-[#fbe454]">240+</div>
-                <div class="text-[11px] text-white/80">Ảnh &amp; Lễ hội 4K</div>
+                <div class="text-lg sm:text-xl font-black text-[#fbe454]">{{ $t('b2b.stat2_val') }}</div>
+                <div class="text-[11px] text-white/80">{{ $t('b2b.stat2_label') }}</div>
               </div>
               <div class="rounded-2xl bg-black/25 border border-white/10 px-3 py-2.5">
-                <div class="text-lg sm:text-xl font-black text-[#fbe454]">5 Gói</div>
-                <div class="text-[11px] text-white/80">0đ – 19,9tr+</div>
+                <div class="text-lg sm:text-xl font-black text-[#fbe454]">{{ $t('b2b.stat3_val') }}</div>
+                <div class="text-[11px] text-white/80">{{ $t('b2b.stat3_label') }}</div>
               </div>
             </div>
           </div>
@@ -183,22 +191,21 @@ async function copyBrief() {
       </div>
     </section>
 
-    <!-- CỬA HÀNG B2B: 5 GÓI DỊCH VỤ ĐÃ WORDING LẠI + ẢNH CONCEPT ART TỪNG GÓI -->
     <section id="packages" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div class="space-y-2 max-w-2xl">
           <span class="text-xs font-extrabold uppercase tracking-widest text-[#54713d] dark:text-[#8fb573]">
-            B2B Solutions &amp; Pricing Architecture
+            {{ $t('b2b.pkg_eyebrow') }}
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white">
-            5 Gói Giải Pháp Thương Hiệu Địa Phương
+            {{ $t('b2b.pkg_heading') }}
           </h2>
           <p class="text-sm text-neutral-600 dark:text-neutral-400">
-            Lộ trình từ <strong>trải nghiệm 0đ</strong>, <strong>sản xuất chủ lực</strong> đến <strong>duy trì dài hạn</strong> — giúp doanh nghiệp biết rõ mình trả bao nhiêu, nhận được tài sản truyền thông gì và kết nối tệp khách B2C ra sao.
+            {{ $t('b2b.pkg_desc') }}
           </p>
         </div>
         <div class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 rounded-2xl px-4 py-2.5">
-          Cam kết bàn giao rõ số lượng · Tư vấn may đo theo từng vùng miền
+          {{ $t('b2b.pkg_commitment') }}
         </div>
       </div>
 
@@ -213,7 +220,6 @@ async function copyBrief() {
               : 'border-black/[0.08] dark:border-white/[0.08] shadow-sm hover:shadow-md',
           ]">
           <div>
-            <!-- Concept Art visual cho từng gói -->
             <div class="relative aspect-[16/10] overflow-hidden bg-[#233318]">
               <img
                 :src="pkg.image"
@@ -229,7 +235,7 @@ async function copyBrief() {
                 <span
                   v-if="pkg.featured"
                   class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-[11px] font-extrabold uppercase tracking-wide shadow">
-                  Chủ lực
+                  {{ $t('b2b.featured_badge') }}
                 </span>
               </div>
 
@@ -242,7 +248,6 @@ async function copyBrief() {
               </div>
             </div>
 
-            <!-- Wording tinh gọn & Danh sách bàn giao -->
             <div class="p-5 sm:p-6 space-y-4">
               <p class="text-sm font-medium text-neutral-700 dark:text-neutral-300 leading-relaxed">
                 {{ pkg.tagline }}
@@ -261,10 +266,9 @@ async function copyBrief() {
             </div>
           </div>
 
-          <!-- Footer thẻ: Mục tiêu + Nút chọn -->
           <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-black/[0.06] dark:border-white/[0.07] space-y-3">
             <div class="text-xs text-neutral-600 dark:text-neutral-400">
-              <strong class="text-[#54713d] dark:text-[#8fb573]">Mục tiêu:</strong> {{ pkg.goal }}
+              <strong class="text-[#54713d] dark:text-[#8fb573]">{{ $t('b2b.goal_label') }}</strong> {{ pkg.goal }}
             </div>
             <div class="flex flex-col sm:flex-row gap-2.5">
               <NuxtLink
@@ -289,26 +293,25 @@ async function copyBrief() {
           </div>
         </article>
 
-        <!-- Thẻ thứ 6: Quyền lợi kết nối trực tiếp B2C -> B2B -->
         <article class="flex flex-col justify-between rounded-[28px] p-6 sm:p-7 bg-gradient-to-br from-[#233318] to-[#54713d] text-white border border-white/15 shadow-md">
           <div class="space-y-4">
             <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-[#fbe454] text-[11px] font-extrabold uppercase tracking-wider">
-              Điểm khác biệt của VINALENS
+              {{ $t('b2b.diff_badge') }}
             </span>
             <h3 class="text-2xl font-extrabold leading-tight">
-              Không chỉ quay cho đẹp — kết nối thẳng tới khán giả B2C
+              {{ $t('b2b.diff_title') }}
             </h3>
             <p class="text-sm text-white/85 leading-relaxed">
-              Mọi sản phẩm thuộc gói <strong>Local Starter</strong>, <strong>Local Story</strong> hay <strong>Signature</strong> đều được gắn <strong>Business Profile &amp; Nút điều hướng</strong> đặt cạnh dòng chảy khám phá 34 tỉnh thành — nơi người dùng B2C tìm kiếm điểm đến, lễ hội và trải nghiệm thật mỗi ngày.
+              {{ $t('b2b.diff_desc') }}
             </p>
             <div class="space-y-2 pt-2 text-xs text-white/90">
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-[#fbe454] text-[#1c2b12] font-extrabold">B2B Trả phí</span>
-                <span>→ Nhận bộ phim/ảnh độc bản + Story Page</span>
+                <span class="px-2 py-0.5 rounded bg-[#fbe454] text-[#1c2b12] font-extrabold">{{ $t('b2b.diff_b2b_tag') }}</span>
+                <span>{{ $t('b2b.diff_b2b_text') }}</span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-white/20 text-white font-bold">B2C Khám phá</span>
-                <span>→ Xem, lưu ghim &amp; bấm sang kênh đối tác</span>
+                <span class="px-2 py-0.5 rounded bg-white/20 text-white font-bold">{{ $t('b2b.diff_b2c_tag') }}</span>
+                <span>{{ $t('b2b.diff_b2c_text') }}</span>
               </div>
             </div>
           </div>
@@ -317,7 +320,7 @@ async function copyBrief() {
             <NuxtLink
               :to="localePath('/lens')"
               class="w-full h-11 rounded-full bg-white text-[#233318] hover:bg-[#fbe454] font-bold text-sm transition flex items-center justify-center gap-1.5">
-              <span>Khám phá Bản đồ 34 tỉnh</span>
+              <span>{{ $t('b2b.explore_map_cta') }}</span>
               <span aria-hidden="true">→</span>
             </NuxtLink>
           </div>
@@ -325,112 +328,107 @@ async function copyBrief() {
       </div>
     </section>
 
-    <!-- ABOUT US: THE VINALENS IDENTITY (Từ 2 Concept Art Slides của bạn) -->
     <section id="about-us" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20">
       <div class="rounded-[32px] bg-[#293b1c] text-white p-6 sm:p-10 lg:p-12 border border-white/10 shadow-xl space-y-8">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-white/15">
           <div class="space-y-2 max-w-2xl">
             <span class="inline-block px-3 py-1 rounded-lg bg-white text-[#233318] text-xs font-black uppercase tracking-widest">
-              About Us · The VINALENS Identity
+              {{ $t('b2b.about_badge') }}
             </span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
-              Mỗi vùng đất, một câu chuyện thương hiệu đáng được kể trọn vẹn
+              {{ $t('b2b.about_heading') }}
             </h2>
           </div>
           <div class="flex flex-col items-start lg:items-end gap-2">
             <img src="/logo-full.png" alt="VINALENS" class="h-11 sm:h-12 w-auto object-contain" />
-            <span class="text-xs italic text-[#fbe454]">Local Stories, Through A Brand Lens</span>
+            <span class="text-xs italic text-[#fbe454]">{{ $t('b2b.about_motto') }}</span>
           </div>
         </div>
 
-        <!-- Vision · Mission · Core Values -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div class="rounded-2xl bg-white/10 border border-white/15 p-5 space-y-2">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-[#fbe454]">Vision · Tầm nhìn</div>
+            <div class="text-xs font-extrabold uppercase tracking-widest text-[#fbe454]">{{ $t('b2b.vision_title') }}</div>
             <p class="text-sm text-white/90 leading-relaxed">
-              Trở thành nền tảng truyền thông thị giác hàng đầu đưa câu chuyện bản địa và giá trị văn hoá Việt Nam từ 34 tỉnh thành vươn xa tới du khách và thị trường quốc tế.
+              {{ $t('b2b.vision_desc') }}
             </p>
           </div>
           <div class="rounded-2xl bg-white/10 border border-white/15 p-5 space-y-2">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-[#fbe454]">Mission · Sứ mệnh</div>
+            <div class="text-xs font-extrabold uppercase tracking-widest text-[#fbe454]">{{ $t('b2b.mission_title') }}</div>
             <p class="text-sm text-white/90 leading-relaxed">
-              Khám phá và lan toả những câu chuyện địa phương chân thực bằng nghệ thuật kể chuyện thị giác — vừa truyền cảm hứng cho khán giả B2C, vừa giúp doanh nghiệp B2B định danh thương hiệu bền vững.
+              {{ $t('b2b.mission_desc') }}
             </p>
           </div>
           <div class="rounded-2xl bg-white/10 border border-white/15 p-5 space-y-3">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-[#fbe454]">Core Values · Giá trị cốt lõi</div>
+            <div class="text-xs font-extrabold uppercase tracking-widest text-[#fbe454]">{{ $t('b2b.values_title') }}</div>
             <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-xs font-extrabold">Creativity · Sáng tạo</span>
-              <span class="px-3 py-1 rounded-full bg-[#e69f28] text-white text-xs font-extrabold">Connection · Kết nối</span>
-              <span class="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold">Authenticity · Chân thực</span>
-              <span class="px-3 py-1 rounded-full bg-black/35 text-white text-xs font-bold border border-white/15">Cultural Appreciation · Tôn vinh văn hoá</span>
+              <span class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-xs font-extrabold">{{ $t('b2b.val_creativity') }}</span>
+              <span class="px-3 py-1 rounded-full bg-[#e69f28] text-white text-xs font-extrabold">{{ $t('b2b.val_connection') }}</span>
+              <span class="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold">{{ $t('b2b.val_authenticity') }}</span>
+              <span class="px-3 py-1 rounded-full bg-black/35 text-white text-xs font-bold border border-white/15">{{ $t('b2b.val_culture') }}</span>
             </div>
           </div>
         </div>
 
-        <!-- Giải nghĩa VINA + LENS -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div class="rounded-2xl bg-black/25 border border-white/10 p-5">
-            <div class="text-base font-black text-[#fbe454] mb-1">VINA — Việt Nam đa bản sắc</div>
+            <div class="text-base font-black text-[#fbe454] mb-1">{{ $t('b2b.vina_title') }}</div>
             <p class="text-xs sm:text-sm text-white/80 leading-relaxed">
-              Đại diện cho dải đất 6 vùng và 34 tỉnh thành. Mỗi làng nghề, điểm đến hay doanh nghiệp địa phương đều mang một giá trị riêng xứng đáng được kể đúng tầm.
+              {{ $t('b2b.vina_desc') }}
             </p>
           </div>
           <div class="rounded-2xl bg-black/25 border border-white/10 p-5">
-            <div class="text-base font-black text-[#fbe454] mb-1">LENS — Lăng kính thương hiệu hình chữ S</div>
+            <div class="text-base font-black text-[#fbe454] mb-1">{{ $t('b2b.lens_title') }}</div>
             <p class="text-xs sm:text-sm text-white/80 leading-relaxed">
-              Chữ S bản đồ Việt Nam lồng trong ống kính là cam kết thu trọn từng ngóc ngách văn hoá vào một góc nhìn mới: đủ tinh tế cho người xem B2C và đủ sắc bén cho mục tiêu tăng trưởng của B2B.
+              {{ $t('b2b.lens_desc') }}
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- HÀNH TRÌNH KẾT NỐI B2C -> B2B & FORM GỬI BRIEF -->
     <section id="journey" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div class="lg:col-span-5 space-y-5">
           <span class="text-xs font-extrabold uppercase tracking-widest text-[#54713d] dark:text-[#8fb573]">
-            Vòng lặp B2B → B2C → B2B
+            {{ $t('b2b.loop_eyebrow') }}
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 dark:text-white leading-tight">
-            Doanh nghiệp của bạn nhận được gì khi đồng hành cùng VINALENS?
+            {{ $t('b2b.loop_heading') }}
           </h2>
           <div class="space-y-3.5">
             <div class="rounded-2xl bg-white dark:bg-[#181818] border border-black/[0.07] dark:border-white/10 p-4">
-              <div class="font-bold text-sm text-[#54713d] dark:text-[#8fb573]">1. Nền tảng B2C có sẵn nhu cầu tìm kiếm theo tỉnh</div>
+              <div class="font-bold text-sm text-[#54713d] dark:text-[#8fb573]">{{ $t('b2b.loop1_title') }}</div>
               <p class="text-xs text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                Khách du lịch vào VINALENS tra cứu ảnh thật &amp; lễ hội 34 tỉnh trước chuyến đi — câu chuyện của bạn đặt đúng lúc họ đang lên lịch trình.
+                {{ $t('b2b.loop1_desc') }}
               </p>
             </div>
             <div class="rounded-2xl bg-white dark:bg-[#181818] border border-black/[0.07] dark:border-white/10 p-4">
-              <div class="font-bold text-sm text-[#54713d] dark:text-[#8fb573]">2. Bộ tài sản ảnh/video dùng lại đa kênh</div>
+              <div class="font-bold text-sm text-[#54713d] dark:text-[#8fb573]">{{ $t('b2b.loop2_title') }}</div>
               <p class="text-xs text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                Toàn bộ file ảnh 4K, flagship video và short clips được bàn giao cho doanh nghiệp tái sử dụng chạy quảng cáo, website, OTA hoặc trưng bày hội chợ B2B.
+                {{ $t('b2b.loop2_desc') }}
               </p>
             </div>
             <div class="rounded-2xl bg-white dark:bg-[#181818] border border-black/[0.07] dark:border-white/10 p-4">
-              <div class="font-bold text-sm text-[#54713d] dark:text-[#8fb573]">3. Dễ bắt đầu — Dễ nâng cấp theo doanh thu</div>
+              <div class="font-bold text-sm text-[#54713d] dark:text-[#8fb573]">{{ $t('b2b.loop3_title') }}</div>
               <p class="text-xs text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                Từ hồ sơ miễn phí <strong>0đ</strong> đến gói thử nghiệm <strong>4,9 triệu</strong>, chủ lực <strong>9,9 triệu</strong> và vận hành đều <strong>1,9–2,9 triệu/tháng</strong>.
+                {{ $t('b2b.loop3_desc') }}
               </p>
             </div>
           </div>
         </div>
 
-        <!-- Form Gửi Brief -->
         <div id="brief-form" class="lg:col-span-7 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 shadow-sm">
           <div class="mb-5">
-            <span class="text-xs font-extrabold uppercase tracking-widest text-[#54713d] dark:text-[#8fb573]">Bắt đầu hợp tác</span>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-white mt-1">Gửi Brief &amp; Đặt lịch tư vấn 1-1</h3>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-[#54713d] dark:text-[#8fb573]">{{ $t('b2b.form_eyebrow') }}</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-white mt-1">{{ $t('b2b.form_heading') }}</h3>
             <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-              Chọn gói bạn quan tâm và điền thông tin cơ bản — VINALENS sẽ phản hồi phương án khai thác phù hợp cho địa phương của bạn.
+              {{ $t('b2b.form_desc') }}
             </p>
           </div>
 
           <form @submit.prevent="submitBrief" class="space-y-4">
             <div>
-              <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">Gói dịch vụ B2B quan tâm</label>
+              <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_pkg_label') }}</label>
               <select
                 v-model="briefForm.selectedPackage"
                 class="w-full h-11 px-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm font-semibold outline-none focus:ring-2 focus:ring-[#54713d]">
@@ -442,16 +440,16 @@ async function copyBrief() {
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">Tên Doanh nghiệp / Thương hiệu *</label>
+                <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_biz_label') }}</label>
                 <input
                   v-model="briefForm.businessName"
                   type="text"
                   required
-                  placeholder="VD: Gốm Mộc An / Eco Resort Sa Pa"
+                  :placeholder="$t('b2b.form_biz_ph')"
                   class="w-full h-11 px-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm outline-none focus:ring-2 focus:ring-[#54713d]" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">Tỉnh / Thành phố triển khai</label>
+                <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_prov_label') }}</label>
                 <select
                   v-model="briefForm.province"
                   class="w-full h-11 px-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm outline-none focus:ring-2 focus:ring-[#54713d]">
@@ -461,41 +459,41 @@ async function copyBrief() {
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">Số điện thoại / Zalo hoặc Email liên hệ *</label>
+              <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_contact_label') }}</label>
               <input
                 v-model="briefForm.contact"
                 type="text"
                 required
-                placeholder="VD: 09xx xxx xxx hoặc brand@company.vn"
+                :placeholder="$t('b2b.form_contact_ph')"
                 class="w-full h-11 px-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm outline-none focus:ring-2 focus:ring-[#54713d]" />
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">Câu chuyện hoặc mục tiêu bạn muốn truyền tải</label>
+              <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_goal_label') }}</label>
               <textarea
                 v-model="briefForm.goal"
                 rows="3"
-                placeholder="VD: Muốn làm video 2 phút kể về nghệ nhân dệt thổ cẩm & kéo khách đặt tour trải nghiệm..."
+                :placeholder="$t('b2b.form_goal_ph')"
                 class="w-full p-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm outline-none focus:ring-2 focus:ring-[#54713d]"></textarea>
             </div>
 
             <button
               type="submit"
               class="w-full h-12 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white font-extrabold text-sm transition active:scale-[0.99] shadow-sm">
-              Tạo bản Brief &amp; Xác nhận thông tin →
+              {{ $t('b2b.form_submit') }}
             </button>
           </form>
 
           <div v-if="submittedBrief" class="mt-5 rounded-2xl bg-[#54713d]/10 dark:bg-[#54713d]/25 border border-[#54713d]/30 p-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-[#54713d] dark:text-[#fbe454]">
-                ✓ Đã chuẩn bị xong bản tóm tắt Brief của bạn!
+                {{ $t('b2b.form_ready') }}
               </span>
               <button
                 type="button"
                 @click="copyBrief"
                 class="px-3 py-1 rounded-full bg-[#54713d] text-white text-[11px] font-bold hover:bg-[#435c30] transition">
-                {{ copiedToast ? 'Đã sao chép ✓' : 'Sao chép Brief' }}
+                {{ copiedToast ? $t('b2b.copied_brief') : $t('b2b.copy_brief') }}
               </button>
             </div>
             <pre class="whitespace-pre-wrap text-xs text-neutral-700 dark:text-neutral-200 font-sans leading-relaxed">{{ submittedBrief }}</pre>

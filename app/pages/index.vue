@@ -260,14 +260,14 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
     </div>
 
-    <!-- Khối Spotlight Kép chuẩn Taste Skill 2.5: Art Map Việt Nam 34 tỉnh + Map Ninh Bình 3D kèm logo VINALENS -->
+    <!-- Khối Spotlight Kép chuẩn Taste Skill 2.5: Art Map Việt Nam xoay ngang khớp khung + Map Ninh Bình 3D kèm logo VINALENS rõ nét -->
     <div class="vl-hero-enter mb-6 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-      <div class="lg:col-span-7 group relative overflow-hidden rounded-[22px] bg-[#1a2815] text-white px-5 sm:px-6 py-4.5 min-h-[168px] lg:h-[184px] flex flex-col justify-between gap-3.5 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
+      <div class="lg:col-span-7 group relative overflow-hidden rounded-[22px] bg-[#172413] text-white px-5 sm:px-6 py-4.5 min-h-[168px] lg:h-[184px] flex flex-col justify-between gap-3.5 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
         <img
           src="/images/vietnam-art-map-banner.jpg"
           alt="Art Map Việt Nam 34 tỉnh thành"
-          class="absolute inset-0 w-full h-full object-cover object-[74%_center] vl-photo-zoom pointer-events-none select-none" />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#162211]/92 via-[#1a2815]/55 to-transparent pointer-events-none" />
+          class="absolute inset-0 w-full h-full object-cover object-right vl-photo-zoom pointer-events-none select-none" />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#162211]/90 via-[#172413]/40 to-transparent pointer-events-none" />
 
         <div class="relative z-10 space-y-2 max-w-md">
           <div class="flex flex-wrap items-center gap-2">
@@ -309,15 +309,22 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 
       <NuxtLink
         :to="localePath('/lens?view=ninh-binh-3d')"
-        class="lg:col-span-5 group relative h-44 sm:h-48 lg:h-[184px] rounded-[22px] overflow-hidden ring-1 ring-[#181916]/12 dark:ring-white/15 hover:ring-[#fbe454] shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)] vl-card-lift bg-[#cfdfd5]">
+        class="lg:col-span-5 group relative h-44 sm:h-48 lg:h-[184px] rounded-[22px] overflow-hidden ring-1 ring-[#181916]/12 dark:ring-white/15 hover:ring-[#fbe454] shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)] vl-card-lift bg-[#d0e0d6]">
         <img
           src="/images/ninh-binh-3d-map-banner.jpg"
           :alt="$t('home.nb3d_title')"
           class="w-full h-full object-cover object-center vl-photo-zoom block" />
-        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#181916]/80 backdrop-blur-md border border-white/20 text-[#fbe454] text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+        <span class="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-[#181916]/82 backdrop-blur-md border border-white/20 text-[#fbe454] text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
           {{ $t('home.nb3d_badge') }}
         </span>
-        <span class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-[#181916]/88 group-hover:bg-[#fbe454] group-hover:text-[#181916] backdrop-blur-md border border-[#fbe454]/45 text-[#fbe454] text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap shadow-md">
+        <!-- Logo VINALENS kéo xuống rõ nét trong khung, không bao giờ bị cắt mất đỉnh chữ -->
+        <div class="absolute top-3.5 right-3.5 z-10 px-2.5 py-1 rounded-xl bg-[#182412]/80 backdrop-blur-md border border-[#fbe454]/30 shadow-md pointer-events-none">
+          <img
+            src="/logo-full.png"
+            alt="VINALENS"
+            class="h-6 sm:h-7 w-auto object-contain block" />
+        </div>
+        <span class="absolute bottom-3 right-3 z-10 px-3.5 py-1.5 rounded-full bg-[#181916]/90 group-hover:bg-[#fbe454] group-hover:text-[#181916] backdrop-blur-md border border-[#fbe454]/50 text-[#fbe454] text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap shadow-md">
           {{ $t('home.nb3d_cta') }}
         </span>
       </NuxtLink>

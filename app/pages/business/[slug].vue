@@ -112,7 +112,7 @@ const shareProfile = async () => {
 
 const asProductCards = computed(() => {
   return linkedPosts.value.map((p: any) => {
-    const imgs = Array.isArray(p.images) && p.images.length ? p.images : [p.image_url];
+    const imgs = (Array.isArray(p.images) && p.images.length ? p.images : [p.image_url]).filter(Boolean);
     return {
       databaseId: p.id,
       slug: p.slug,
@@ -126,8 +126,9 @@ const asProductCards = computed(() => {
       businessName: business.value?.name,
       businessLogo: business.value?.logo_url,
       imageEffect: p.image_effect || 'none',
+      videoUrl: p.video_url || null,
       userId: p.user_id || null,
-      image: { sourceUrl: imgs[0] },
+      image: { sourceUrl: imgs[0] || '' },
       images: imgs,
     };
   });

@@ -1,7 +1,12 @@
 <!--app/components/ProductCard.vue-->
 <script setup lang="ts">
 import { push } from 'notivue';
-import { getEffectFilterClass } from '~/utils/imageEffects';
+import {
+  getEffectFilterClass,
+  getFrameAspectClass,
+  getFrameMediaStyle,
+  parsePostFrameConfig,
+} from '~/utils/imageEffects';
 import { slugifyVi } from '~/data/vietnamRegions';
 
 const localePath = useLocalePath();
@@ -25,9 +30,21 @@ const openMenuId = ref<number | null>(null);
 const isSaved = (id: number) => wishlist.value.some((item) => item.databaseId === id);
 
 const getImages = (product: any): string[] => {
-  if (Array.isArray(product.images) && product.images.length > 0) return product.images;
+  if (Array.isArray(product.images) && product.images.length > 0) return product.images.filter(Boolean);
   if (product.image?.sourceUrl) return [product.image.sourceUrl];
+  if (product.videoUrl) return [];
   return ['/images/atlas/ha-noi-01.jpg'];
+};
+
+const getCardMediaClasses = (rawEffect?: string | null) => {
+  const cfg = parsePostFrameConfig(rawEffect);
+  if (cfg.ratio === 'auto') {
+    return 'w-full h-auto block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.02]';
+  }
+  if (cfg.fit === 'contain') {
+    return 'w-full h-full object-contain bg-neutral-950 block transition-transform duration-500';
+  }
+  return 'w-full h-full object-cover block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.02]';
 };
 
 const getSlideIndex = (productId: number) => activeSlide.value[productId] || 0;
@@ -92,17 +109,21 @@ const pauseCardVideo = (e: Event) => {
       <div
         @mouseenter="playCardVideo"
         @mouseleave="pauseCardVideo"
-        class="relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-[#1c1c1c]">
+        :class="[
+          'relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-[#1c1c1c]',
+          getFrameAspectClass(product.imageEffect),
+        ]">
         <video
           v-if="product.videoUrl"
           :src="product.videoUrl"
-          :poster="getImages(product)[0]"
+          :poster="getImages(product)[0] || undefined"
           muted
           loop
           playsinline
           preload="metadata"
+          :style="getFrameMediaStyle(product.imageEffect)"
           :class="[
-            'w-full h-auto min-h-[180px] sm:min-h-[224px] object-cover block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]',
+            getCardMediaClasses(product.imageEffect),
             getEffectFilterClass(product.imageEffect),
           ]" />
         <img
@@ -111,8 +132,9 @@ const pauseCardVideo = (e: Event) => {
           loading="lazy"
           :title="product.name"
           :src="getImages(product)[getSlideIndex(product.databaseId)]"
+          :style="getFrameMediaStyle(product.imageEffect)"
           :class="[
-            'w-full h-auto min-h-[180px] sm:min-h-[224px] object-cover block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]',
+            getCardMediaClasses(product.imageEffect),
             getEffectFilterClass(product.imageEffect),
           ]" />
 

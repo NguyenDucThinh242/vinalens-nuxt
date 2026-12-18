@@ -390,7 +390,15 @@ const toggleBusinessStatus = async (biz: any) => {
             v-for="post in displayedPosts"
             :key="post.id"
             class="flex gap-3.5 p-3.5 rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 border border-black/[0.06] dark:border-white/10">
+            <video
+              v-if="post.video_url && !((Array.isArray(post.images) && post.images[0]) || post.image_url)"
+              :src="post.video_url"
+              muted
+              playsinline
+              preload="metadata"
+              :class="['w-24 h-28 rounded-xl object-cover flex-shrink-0 bg-neutral-900', getEffectFilterClass(post.image_effect)]" />
             <img
+              v-else
               :src="(Array.isArray(post.images) && post.images[0]) || post.image_url"
               :alt="post.title"
               :class="['w-24 h-28 rounded-xl object-cover flex-shrink-0 bg-neutral-200 dark:bg-neutral-700', getEffectFilterClass(post.image_effect)]" />

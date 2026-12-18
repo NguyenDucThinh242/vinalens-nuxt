@@ -70,8 +70,13 @@ function mapDbPost(row: any): VinaPost & {
 } {
   const categoryLabel = CATEGORY_LABELS[row.category] || 'Khám phá';
   const provinceName = row.province || row.location || '';
-  const rawImages = Array.isArray(row.images) && row.images.length > 0 ? row.images : [row.image_url];
-  const images = rawImages.filter(Boolean).map((u: string) => resolveRealImage(u, provinceName));
+  const rawImages = (Array.isArray(row.images) && row.images.length > 0 ? row.images : [row.image_url]).filter(Boolean);
+  const hasVideo = Boolean(row.video_url);
+  const images = rawImages.length
+    ? rawImages.map((u: string) => resolveRealImage(u, provinceName))
+    : hasVideo
+      ? []
+      : [resolveRealImage('', provinceName)];
   const galleryNodes = images.map((url: string) => ({ sourceUrl: url }));
   const biz = row.businesses && row.businesses.status === 'approved' ? row.businesses : null;
 
@@ -87,7 +92,7 @@ function mapDbPost(row: any): VinaPost & {
     region: row.region,
     category: row.category,
     categoryLabel,
-    image: { sourceUrl: images[0] || resolveRealImage(row.image_url, provinceName) },
+    image: { sourceUrl: images[0] || '' },
     images,
     videoUrl: row.video_url || null,
     imageEffect: row.image_effect || 'none',

@@ -2,7 +2,17 @@
 <script setup lang="ts">
 import { push } from 'notivue';
 import { VIETNAM_REGIONS } from '~/data/vietnamRegions';
-import { IMAGE_EFFECTS, getEffectFilterClass } from '~/utils/imageEffects';
+import {
+  IMAGE_EFFECTS,
+  FRAME_RATIO_OPTIONS,
+  getEffectFilterClass,
+  getFrameAspectClass,
+  getFrameMediaStyle,
+  parsePostFrameConfig,
+  serializePostFrameConfig,
+  type PostFrameRatio,
+  type PostFrameFit,
+} from '~/utils/imageEffects';
 import { useAccountRole } from '~/composables/useAccountRole';
 import { POST_CATEGORIES } from '~~/shared/constants/categories';
 import { localizeRegionName } from '~/utils/localeFormat';
@@ -27,6 +37,55 @@ const province = ref(route.query.province?.toString() || 'Hà Nội');
 const region = ref(route.query.region?.toString() || 'Đồng bằng sông Hồng');
 const category = ref<string>('for-you');
 const imageEffect = ref('none');
+const frameRatio = ref<PostFrameRatio>('auto');
+const frameFit = ref<PostFrameFit>('cover');
+const focalX = ref(50);
+const focalY = ref(50);
+const frameZoom = ref(100);
+const isPanning = ref(false);
+let panStart = { clientX: 0, clientY: 0, startX: 50, startY: 50 };
+
+const serializedEffect = computed(() =>
+  serializePostFrameConfig({
+    effectId: imageEffect.value,
+    ratio: frameRatio.value,
+    fit: frameFit.value,
+    x: focalX.value,
+    y: focalY.value,
+    zoom: frameZoom.value,
+  })
+);
+
+const resetFramePosition = () => {
+  focalX.value = 50;
+  focalY.value = 50;
+  frameZoom.value = 100;
+};
+
+const onPreviewPointerDown = (e: PointerEvent) => {
+  if (frameRatio.value === 'auto' || frameFit.value !== 'cover') return;
+  const target = e.target as HTMLElement | null;
+  if (target?.tagName === 'BUTTON') return;
+  isPanning.value = true;
+  panStart = { clientX: e.clientX, clientY: e.clientY, startX: focalX.value, startY: focalY.value };
+  (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+};
+
+const onPreviewPointerMove = (e: PointerEvent) => {
+  if (!isPanning.value) return;
+  const box = e.currentTarget as HTMLElement;
+  const w = Math.max(1, box.clientWidth);
+  const h = Math.max(1, box.clientHeight);
+  const dx = ((e.clientX - panStart.clientX) / w) * 100;
+  const dy = ((e.clientY - panStart.clientY) / h) * 100;
+  focalX.value = Math.round(Math.min(100, Math.max(0, panStart.startX - dx)));
+  focalY.value = Math.round(Math.min(100, Math.max(0, panStart.startY - dy)));
+};
+
+const onPreviewPointerUp = () => {
+  isPanning.value = false;
+};
+
 const images = ref<string[]>([]);
 const videoUrl = ref('');
 const urlInput = ref('');
@@ -50,6 +109,10 @@ watch(province, (newProv) => {
     region.value = found.region;
   }
 });
+
+watch([title, images, videoUrl], () => {
+  if (errorMsg.value) errorMsg.value = '';
+}, { deep: true });
 
 onMounted(async () => {
   await refreshRoleAndAdmin(true);
@@ -80,7 +143,13 @@ onMounted(async () => {
       region.value = data.region;
       category.value = data.category;
       description.value = data.description;
-      imageEffect.value = data.image_effect || 'none';
+      const parsedCfg = parsePostFrameConfig(data.image_effect);
+      imageEffect.value = parsedCfg.effectId;
+      frameRatio.value = parsedCfg.ratio;
+      frameFit.value = parsedCfg.fit;
+      focalX.value = parsedCfg.x;
+      focalY.value = parsedCfg.y;
+      frameZoom.value = parsedCfg.zoom;
       videoUrl.value = data.video_url || '';
       businessId.value = data.business_id || null;
       const loadedImgs = Array.isArray(data.images) && data.images.length > 0 ? data.images : [data.image_url];
@@ -88,6 +157,53 @@ onMounted(async () => {
     }
   }
 });
+
+const captureVideoPosterBlob = (file: File): Promise<Blob | null> =>
+  new Promise((resolve) => {
+    try {
+      const tempUrl = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.preload = 'metadata';
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.src = tempUrl;
+      const cleanup = () => URL.revokeObjectURL(tempUrl);
+      vid.onloadeddata = () => {
+        vid.currentTime = Math.min(0.5, (vid.duration || 1) * 0.1);
+      };
+      vid.onseeked = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = vid.videoWidth || 720;
+          canvas.height = vid.videoHeight || 720;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            cleanup();
+            resolve(null);
+            return;
+          }
+          ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(
+            (blob) => {
+              cleanup();
+              resolve(blob);
+            },
+            'image/jpeg',
+            0.86
+          );
+        } catch {
+          cleanup();
+          resolve(null);
+        }
+      };
+      vid.onerror = () => {
+        cleanup();
+        resolve(null);
+      };
+    } catch {
+      resolve(null);
+    }
+  });
 
 const uploadFiles = async (rawFiles: FileList | File[]) => {
   const list = Array.from(rawFiles || []).filter(
@@ -118,6 +234,21 @@ const uploadFiles = async (rawFiles: FileList | File[]) => {
       if (pub?.publicUrl) {
         if (isVid) {
           videoUrl.value = pub.publicUrl;
+          // Tự trích xuất ảnh bìa khung hình thật của video nếu người dùng chưa tải ảnh bìa riêng
+          if (!images.value.length && !uploadedUrls.length) {
+            const posterBlob = await captureVideoPosterBlob(file);
+            if (posterBlob) {
+              const posterPath = `${userId.value}/${Date.now()}-poster.jpg`;
+              const { error: pErr } = await supabase.storage.from('post-images').upload(posterPath, posterBlob, {
+                contentType: 'image/jpeg',
+                cacheControl: '3600',
+              });
+              if (!pErr) {
+                const { data: pPub } = supabase.storage.from('post-images').getPublicUrl(posterPath);
+                if (pPub?.publicUrl) uploadedUrls.push(pPub.publicUrl);
+              }
+            }
+          }
           push.success('Đã tải video ngắn lên kho lưu trữ!');
         } else {
           uploadedUrls.push(pub.publicUrl);
@@ -128,7 +259,9 @@ const uploadFiles = async (rawFiles: FileList | File[]) => {
     if (uploadedUrls.length > 0) {
       images.value = [...images.value, ...uploadedUrls];
       activePreviewIndex.value = images.value.length - uploadedUrls.length;
-      push.success(`Đã tải lên ${uploadedUrls.length} ảnh thành công!`);
+      if (!videoUrl.value) {
+        push.success(`Đã tải lên ${uploadedUrls.length} ảnh thành công!`);
+      }
     }
   } catch (err: any) {
     errorMsg.value =
@@ -244,7 +377,7 @@ const handleSubmit = async () => {
       category: category.value,
       images: images.value,
       video_url: videoUrl.value.trim() || null,
-      image_effect: imageEffect.value,
+      image_effect: serializedEffect.value,
       description: description.value.trim(),
       business_id: businessId.value,
     };
@@ -316,14 +449,24 @@ const handleSubmit = async () => {
 
       <form @submit.prevent="handleSubmit" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 space-y-4">
-          <!-- Khung xem trước lớn cũng hỗ trợ Kéo & Thả trực tiếp ảnh/video vào -->
+          <!-- Khung xem trước linh hoạt: Tự động theo tỉ lệ gốc hoặc chọn khung + kéo căn tâm -->
           <div
             @dragenter.prevent="onDragEnter"
             @dragover.prevent
             @dragleave.prevent="onDragLeave"
             @drop.prevent="onDropFiles"
+            @pointerdown="onPreviewPointerDown"
+            @pointermove="onPreviewPointerMove"
+            @pointerup="onPreviewPointerUp"
+            @pointercancel="onPreviewPointerUp"
             :class="[
-              'relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 aspect-[3/4] flex items-center justify-center border-2 transition-all',
+              'relative rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center border-2 transition-all select-none',
+              !videoUrl && !images.length
+                ? 'min-h-[320px]'
+                : frameRatio === 'auto'
+                  ? 'min-h-[160px]'
+                  : getFrameAspectClass(serializedEffect),
+              frameRatio !== 'auto' && frameFit === 'cover' ? 'cursor-grab active:cursor-grabbing' : '',
               isDragging
                 ? 'border-[#fbe454] ring-4 ring-[#fbe454]/30 scale-[1.01]'
                 : 'border-transparent',
@@ -331,17 +474,35 @@ const handleSubmit = async () => {
             <video
               v-if="videoUrl"
               :src="videoUrl"
-              :poster="images[activePreviewIndex]"
+              :poster="images[activePreviewIndex] || undefined"
               controls
               muted
               loop
               playsinline
-              :class="['w-full h-full object-cover bg-black', getEffectFilterClass(imageEffect)]" />
+              :style="getFrameMediaStyle(serializedEffect)"
+              :class="[
+                frameRatio === 'auto'
+                  ? 'w-full h-auto max-h-[68vh] object-contain bg-black'
+                  : frameFit === 'contain'
+                    ? 'w-full h-full object-contain bg-neutral-950'
+                    : 'w-full h-full object-cover bg-black',
+                getEffectFilterClass(serializedEffect),
+              ]" />
             <img
               v-else-if="images[activePreviewIndex]"
               :src="images[activePreviewIndex]"
               alt="Preview"
-              :class="['w-full h-full object-cover transition-all duration-300', getEffectFilterClass(imageEffect)]" />
+              draggable="false"
+              :style="getFrameMediaStyle(serializedEffect)"
+              :class="[
+                frameRatio === 'auto'
+                  ? 'w-full h-auto max-h-[68vh] object-contain'
+                  : frameFit === 'contain'
+                    ? 'w-full h-full object-contain bg-neutral-950'
+                    : 'w-full h-full object-cover',
+                'transition-colors duration-300',
+                getEffectFilterClass(serializedEffect),
+              ]" />
             <div v-else class="p-6 text-center space-y-2 text-xs text-neutral-500 dark:text-neutral-400">
               <div class="w-12 h-12 mx-auto rounded-full bg-[#54713d]/15 text-[#54713d] dark:text-[#fbe454] flex items-center justify-center text-xl font-black">
                 ↑
@@ -352,6 +513,13 @@ const handleSubmit = async () => {
               <p>{{ $t('create_page.no_media_yet') }}</p>
               <p class="text-[11px] opacity-80">Hoặc nhấn Ctrl + V để dán nhanh ảnh từ bộ nhớ tạm</p>
             </div>
+
+            <!-- Gợi ý nhỏ khi đang ở chế độ khung cố định + Lấp đầy -->
+            <span
+              v-if="(videoUrl || images.length) && frameRatio !== 'auto' && frameFit === 'cover'"
+              class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-xs text-white text-[10px] font-bold pointer-events-none whitespace-nowrap">
+              ✥ Giữ &amp; kéo chuột để căn vùng hiển thị
+            </span>
 
             <!-- Lớp phủ nổi lên khi người dùng đang rê file vào -->
             <div
@@ -375,6 +543,79 @@ const handleSubmit = async () => {
             <span v-if="images.length > 1" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-xs font-bold">
               {{ activePreviewIndex + 1 }}/{{ images.length }}
             </span>
+          </div>
+
+          <!-- THANH CHỈNH TỈ LỆ KHUNG HÌNH & CĂN GÓC LINH HOẠT -->
+          <div class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 border border-black/[0.06] dark:border-white/10 p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-neutral-800 dark:text-neutral-100">
+                Khung hiển thị bài đăng
+              </span>
+              <button
+                v-if="frameRatio !== 'auto' || frameZoom !== 100 || focalX !== 50 || focalY !== 50"
+                type="button"
+                @click="frameRatio = 'auto'; frameFit = 'cover'; resetFramePosition()"
+                class="text-[11px] font-bold text-[#54713d] dark:text-[#fbe454] hover:underline">
+                Đặt lại tỉ lệ gốc
+              </button>
+            </div>
+
+            <!-- Chọn tỉ lệ khung -->
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                v-for="opt in FRAME_RATIO_OPTIONS"
+                :key="opt.id"
+                type="button"
+                @click="frameRatio = opt.id"
+                :class="[
+                  'px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold transition',
+                  frameRatio === opt.id
+                    ? 'bg-[#54713d] text-white shadow-xs'
+                    : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:border-[#54713d]',
+                ]">
+                {{ locale === 'en' ? opt.labelEn : opt.label }}
+              </button>
+            </div>
+
+            <!-- Khi chọn khung cố định: cho phép chọn Vừa trọn không cắt viền (Fit) hoặc Lấp đầy + Phóng/Kéo tâm -->
+            <div v-if="frameRatio !== 'auto'" class="space-y-2.5 pt-2 border-t border-black/[0.06] dark:border-white/10">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  @click="frameFit = 'contain'; resetFramePosition()"
+                  :class="[
+                    'py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold transition',
+                    frameFit === 'contain'
+                      ? 'bg-[#fbe454] text-[#1c2b12]'
+                      : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700',
+                  ]">
+                  Vừa trọn (Không cắt chữ)
+                </button>
+                <button
+                  type="button"
+                  @click="frameFit = 'cover'"
+                  :class="[
+                    'py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold transition',
+                    frameFit === 'cover'
+                      ? 'bg-[#fbe454] text-[#1c2b12]'
+                      : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700',
+                  ]">
+                  Lấp đầy (Kéo căn tâm)
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2.5 text-[11px]">
+                <span class="font-bold text-neutral-500 whitespace-nowrap">Phóng to:</span>
+                <input
+                  v-model.number="frameZoom"
+                  type="range"
+                  min="100"
+                  max="180"
+                  step="2"
+                  class="flex-1 accent-[#54713d]" />
+                <span class="font-extrabold text-neutral-700 dark:text-neutral-200 w-10 text-right">{{ frameZoom }}%</span>
+              </div>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">

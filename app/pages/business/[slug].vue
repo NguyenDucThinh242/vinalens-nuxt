@@ -20,8 +20,18 @@ const linkedPosts = computed<any[]>(() => data.value?.posts || []);
 const ratingAvg = computed<number | null>(() => data.value?.ratingAvg ?? null);
 const ratingCount = computed<number>(() => data.value?.ratingCount ?? 0);
 const isOwner = computed<boolean>(() => Boolean(data.value?.isOwner));
+const isPendingOwner = computed<boolean>(() => Boolean(data.value?.isPendingOwner));
 const viewerIsAdmin = computed<boolean>(() => Boolean(data.value?.viewerIsAdmin));
 const canManage = computed<boolean>(() => Boolean(data.value?.canManage));
+const liveViewCount = ref<number>(0);
+
+watch(
+  () => business.value?.view_count,
+  (v) => {
+    if (typeof v === 'number') liveViewCount.value = v;
+  },
+  { immediate: true }
+);
 
 useHead(() => ({
   title: business.value ? `${business.value.name} — VINALENS` : t('business.not_found'),
@@ -45,7 +55,7 @@ const activeLightbox = ref<string | null>(null);
 const activeProfileTab = ref<'created' | 'info'>('created');
 const isFollowing = ref(false);
 
-onMounted(() => {
+onMounted(async () => {
   try {
     const raw = localStorage.getItem('vinalens-followed-businesses');
     if (raw) {
@@ -53,10 +63,32 @@ onMounted(() => {
       if (Array.isArray(list)) isFollowing.value = list.includes(slug.value);
     }
   } catch {}
+
   if (route.query.edit === '1' && canManage.value) {
     openEditor();
   }
+
+  // Ghi nhận lượt xem Page thật (mỗi phiên trình duyệt tính 1 lần cho mỗi Page để chống spam F5)
+  if (business.value?.id && business.value?.status === 'approved' && !isOwner.value) {
+    const seenKey = `vl-viewed-biz-${business.value.id}`;
+    try {
+      if (!sessionStorage.getItem(seenKey)) {
+        sessionStorage.setItem(seenKey, '1');
+        const { data: newViews } = await supabase.rpc('record_business_page_view', {
+          p_business_id: business.value.id,
+        });
+        if (typeof newViews === 'number' && newViews > 0) {
+          liveViewCount.value = newViews;
+        }
+      }
+    } catch {}
+  }
 });
+
+const trackContactClick = () => {
+  if (!business.value?.id || isOwner.value) return;
+  supabase.rpc('record_business_contact_click', { p_business_id: business.value.id }).catch(() => {});
+};
 
 const toggleFollow = () => {
   isFollowing.value = !isFollowing.value;
@@ -137,6 +169,30 @@ const dropPageImage = async (e: DragEvent, kind: 'cover' | 'logo') => {
   const file = e.dataTransfer?.files?.[0];
   if (file && file.type.startsWith('image/')) {
     await uploadPageImageFile(file, kind);
+  }
+};
+
+const uploadingOfferIdx = ref<number | null>(null);
+const draggingOfferIdx = ref<number | null>(null);
+
+const uploadOfferImageFile = async (file: File | undefined, idx: number) => {
+  if (!file || !userId.value || !editForm.offerings[idx]) return;
+  uploadingOfferIdx.value = idx;
+  draggingOfferIdx.value = null;
+  try {
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const path = `${userId.value}/biz-offer-${Date.now()}-${idx}.${ext}`;
+    const { error: upErr } = await supabase.storage.from('post-images').upload(path, file);
+    if (upErr) throw upErr;
+    const { data: pub } = supabase.storage.from('post-images').getPublicUrl(path);
+    if (pub?.publicUrl && editForm.offerings[idx]) {
+      editForm.offerings[idx]!.image_url = pub.publicUrl;
+      push.success('Đã gắn ảnh cho mục bảng giá! Bấm "Lưu thay đổi hồ sơ" để áp dụng.');
+    }
+  } catch (err: any) {
+    push.error(err?.message || 'Không thể tải ảnh mục bảng giá.');
+  } finally {
+    uploadingOfferIdx.value = null;
   }
 };
 
@@ -285,6 +341,11 @@ const formatPrice = (val: number | string) => {
         </NuxtLink>
 
         <div class="flex flex-wrap items-center gap-2">
+          <span
+            v-if="isPendingOwner"
+            class="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 text-xs font-extrabold">
+            ⏳ Hồ sơ đang chờ Admin duyệt hợp tác
+          </span>
           <div v-if="canManage" class="flex flex-wrap items-center gap-2">
             <span
               :class="[
@@ -293,19 +354,20 @@ const formatPrice = (val: number | string) => {
                   ? 'bg-[#fbe454] text-[#1c2b12]'
                   : 'bg-[#1c2b12] text-[#fbe454]',
               ]">
-              {{ isOwner ? '✓ Chủ sở hữu Page này' : '⚡ Quyền Admin hỗ trợ' }}
+              {{ isOwner ? '✓ Chủ sở hữu Page đã duyệt' : '⚡ Quyền Admin hỗ trợ' }}
             </span>
+            <NuxtLink
+              v-if="isOwner"
+              :to="localePath(`/settings?slug=${business.slug}&tab=insights`)"
+              class="px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold shadow-xs transition">
+              📊 Quản lý Page &amp; Lượt xem
+            </NuxtLink>
             <button
               type="button"
               @click="editing ? (editing = false) : openEditor()"
               class="px-4 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-extrabold transition">
-              {{ editing ? $t('business.close_editor') : $t('business.edit_profile') }}
+              {{ editing ? $t('business.close_editor') : '✎ Sửa nhanh Page & Bảng giá' }}
             </button>
-            <NuxtLink
-              :to="localePath('/manage-posts')"
-              class="px-4 py-2 rounded-full bg-white dark:bg-neutral-800 border border-black/10 dark:border-white/15 text-xs font-extrabold text-neutral-800 dark:text-white hover:bg-neutral-100 transition">
-              Quản lý bài đăng Page
-            </NuxtLink>
             <NuxtLink
               :to="localePath(`/create?businessId=${business.id}&province=${encodeURIComponent(business.province)}`)"
               class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
@@ -419,17 +481,46 @@ const formatPrice = (val: number | string) => {
 
         <div class="space-y-2.5 pt-2 border-t border-black/10 dark:border-white/10">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase text-[#54713d] dark:text-[#fbe454]">{{ $t('business.section_offerings') }}</span>
+            <span class="text-xs font-extrabold uppercase text-[#54713d] dark:text-[#fbe454]">{{ $t('business.section_offerings') }} (Kéo &amp; thả ảnh từng mục)</span>
             <button type="button" @click="addOfferRow" class="px-3 py-1 rounded-full bg-[#54713d]/15 text-[#54713d] dark:text-[#fbe454] text-xs font-bold">
               {{ $t('business.add_service') }}
             </button>
           </div>
-          <div v-for="(off, idx) in editForm.offerings" :key="idx" class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-[#f7f6f1] dark:bg-neutral-800/60">
-            <input v-model="off.name" type="text" :placeholder="$t('business.offer_name_ph')" class="sm:col-span-3 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
-            <input v-model="off.price" type="number" :placeholder="$t('business.offer_price_ph')" class="sm:col-span-2 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
-            <input v-model="off.unit" type="text" :placeholder="$t('business.offer_unit_ph')" class="sm:col-span-2 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
-            <input v-model="off.description" type="text" :placeholder="$t('business.offer_desc_ph')" class="sm:col-span-4 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
-            <button type="button" @click="removeOfferRow(idx)" class="sm:col-span-1 h-9 rounded-lg bg-red-100 text-red-700 text-xs font-bold">✕</button>
+          <div
+            v-for="(off, idx) in editForm.offerings"
+            :key="idx"
+            class="flex flex-col sm:flex-row gap-3 p-3 rounded-xl bg-[#f7f6f1] dark:bg-neutral-800/60 border border-black/[0.05] dark:border-white/10">
+            <!-- Ô kéo thả ảnh của từng hạng mục bảng giá -->
+            <label
+              @dragenter.prevent="draggingOfferIdx = idx"
+              @dragover.prevent="draggingOfferIdx = idx"
+              @dragleave.prevent="draggingOfferIdx === idx && (draggingOfferIdx = null)"
+              @drop.prevent="(e) => uploadOfferImageFile(e.dataTransfer?.files?.[0], idx)"
+              :class="[
+                'relative sm:w-24 h-20 rounded-lg border-2 border-dashed overflow-hidden flex items-center justify-center cursor-pointer flex-shrink-0 bg-white dark:bg-neutral-900 transition',
+                draggingOfferIdx === idx ? 'border-[#fbe454]' : 'border-neutral-300 dark:border-neutral-700 hover:border-[#54713d]',
+              ]">
+              <img v-if="off.image_url" :src="off.image_url" :alt="off.name" class="w-full h-full object-cover" />
+              <span v-else class="text-[10px] font-bold text-neutral-500 text-center px-1">📷 Kéo thả ảnh</span>
+              <span
+                v-if="uploadingOfferIdx === idx"
+                class="absolute inset-0 bg-black/65 text-white text-[10px] font-bold flex items-center justify-center">
+                ...
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                class="sr-only"
+                @change="(e) => uploadOfferImageFile((e.target as HTMLInputElement).files?.[0], idx)" />
+            </label>
+
+            <div class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <input v-model="off.name" type="text" :placeholder="$t('business.offer_name_ph')" class="sm:col-span-3 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs font-bold outline-none" />
+              <input v-model.number="off.price" type="number" :placeholder="$t('business.offer_price_ph')" class="sm:col-span-2 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
+              <input v-model="off.unit" type="text" :placeholder="$t('business.offer_unit_ph')" class="sm:col-span-2 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
+              <input v-model="off.description" type="text" :placeholder="$t('business.offer_desc_ph')" class="sm:col-span-4 h-9 px-3 rounded-lg bg-white dark:bg-neutral-900 text-xs outline-none" />
+              <button type="button" @click="removeOfferRow(idx)" class="sm:col-span-1 h-9 rounded-lg bg-red-100 text-red-700 text-xs font-bold">✕</button>
+            </div>
           </div>
         </div>
 
@@ -476,13 +567,15 @@ const formatPrice = (val: number | string) => {
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+          <span>👁 {{ liveViewCount }} lượt xem</span>
           <a
             v-if="business.website_url"
             :href="business.website_url"
             target="_blank"
             rel="noopener noreferrer"
+            @click="trackContactClick"
             class="inline-flex items-center gap-1 hover:text-[#54713d] dark:hover:text-[#fbe454]">
-            🌐 {{ business.website_url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] }} ↗
+            · 🌐 {{ business.website_url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] }} ↗
           </a>
           <span v-if="business.contact_phone">· 📞 {{ business.contact_phone }}</span>
           <span v-if="ratingAvg">· ★ {{ ratingAvg }}/5 ({{ ratingCount }})</span>
@@ -511,6 +604,7 @@ const formatPrice = (val: number | string) => {
           <a
             v-if="business.contact_phone"
             :href="`tel:${business.contact_phone.replace(/\s+/g, '')}`"
+            @click="trackContactClick"
             class="px-5 py-2.5 rounded-full text-sm font-bold bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition">
             {{ $t('business.direct_contact') }}
           </a>
@@ -619,7 +713,16 @@ const formatPrice = (val: number | string) => {
           <!-- Bảng giá tham khảo từ đối tác (không trung gian đặt dịch vụ) -->
           <section class="rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-7 space-y-4 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-extrabold text-neutral-900 dark:text-white">{{ $t('business.section_offerings') }}</h2>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="text-lg font-extrabold text-neutral-900 dark:text-white">{{ $t('business.section_offerings') }}</h2>
+                <button
+                  v-if="canManage"
+                  type="button"
+                  @click="openEditor()"
+                  class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-xs font-extrabold hover:opacity-90">
+                  ✎ Sửa ảnh &amp; bảng giá
+                </button>
+              </div>
               <span class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
                 {{ $t('business.offerings_disclaimer') }}
               </span>

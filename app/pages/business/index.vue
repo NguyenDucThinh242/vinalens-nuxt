@@ -75,27 +75,48 @@ const filteredBusinesses = computed(() => {
             + {{ $t('business.create_profile_cta') }}
           </NuxtLink>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <NuxtLink
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
             v-for="mb in myBusinesses"
             :key="mb.id"
-            :to="localePath(`/business/${mb.slug}`)"
-            class="rounded-2xl bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-4 flex items-center justify-between gap-3 hover:border-[#54713d] transition">
-            <div class="min-w-0">
-              <span
-                :class="[
-                  'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase mb-1',
-                  mb.status === 'approved'
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-                ]">
-                {{ mb.status === 'approved' ? $t('business.status_approved') : $t('business.status_pending') }}
-              </span>
-              <div class="font-extrabold text-sm text-neutral-900 dark:text-white truncate">{{ mb.name }}</div>
-              <div class="text-xs text-neutral-500 truncate">{{ mb.province }} · {{ mb.sector }}</div>
+            class="rounded-2xl bg-white dark:bg-[#181818] border border-[#54713d]/35 dark:border-[#fbe454]/25 p-4 flex items-center gap-4 shadow-xs">
+            <img
+              v-if="mb.cover_url || mb.logo_url"
+              :src="mb.cover_url || mb.logo_url"
+              :alt="mb.name"
+              class="w-20 h-20 rounded-xl object-cover flex-shrink-0 bg-neutral-200 dark:bg-neutral-800" />
+            <div class="flex-1 min-w-0 space-y-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span
+                    :class="[
+                      'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase',
+                      mb.status === 'approved'
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                    ]">
+                    {{ mb.status === 'approved' ? $t('business.status_approved') : $t('business.status_pending') }}
+                  </span>
+                  <span class="text-[11px] font-bold text-neutral-500">👁 {{ mb.view_count || 0 }} lượt xem Page</span>
+                </div>
+                <div class="font-extrabold text-sm sm:text-base text-neutral-900 dark:text-white truncate">{{ mb.name }}</div>
+                <div class="text-xs text-neutral-500 truncate">{{ mb.province }} · {{ mb.sector }}</div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <NuxtLink
+                  :to="localePath(`/settings?slug=${mb.slug}&tab=insights`)"
+                  class="px-3.5 py-1.5 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
+                  📊 Quản lý Page, Lượt xem &amp; Bảng giá →
+                </NuxtLink>
+                <NuxtLink
+                  :to="localePath(`/business/${mb.slug}`)"
+                  class="px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-xs font-bold text-neutral-800 dark:text-neutral-200 transition">
+                  👁 Xem Page
+                </NuxtLink>
+              </div>
             </div>
-            <span class="text-xs font-bold text-[#54713d] dark:text-[#fbe454]">→</span>
-          </NuxtLink>
+          </div>
         </div>
       </section>
 

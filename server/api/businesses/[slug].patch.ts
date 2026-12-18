@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
 
   const { data: biz, error: findErr } = await client
     .from('businesses')
-    .select('id, owner_id')
+    .select('id, owner_id, status')
     .eq('slug', slug)
     .maybeSingle();
 
@@ -17,6 +17,12 @@ export default defineEventHandler(async (event) => {
   const { data: adminFlag } = await client.rpc('is_admin');
   if (!adminFlag && biz.owner_id !== userId) {
     throw createError({ statusCode: 403, statusMessage: 'Chỉ chủ doanh nghiệp hoặc quản trị viên mới được chỉnh sửa hồ sơ này.' });
+  }
+  if (!adminFlag && biz.status !== 'approved') {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Hồ sơ hợp tác của doanh nghiệp đang chờ Admin duyệt nên chưa thể chỉnh sửa thông tin công khai và bảng giá.',
+    });
   }
 
   const body = await readBody<{
@@ -92,8 +98,22 @@ export default defineEventHandler(async (event) => {
         sort_order: idx + 1,
       }));
     if (valid.length) {
-      await client.from('business_offerings').insert(valid);
+      const { error: offErr } = await client.from('business_offerings').insert(valid);
+      if (offErr) {
+        throw createError({ statusCode: 400, statusMessage: offErr.message || 'Không thể lưu danh sách bảng giá tham khảo.' });
+      }
     }
+  }
+
+  // Đồng bộ tên & ảnh đại diện thương hiệu sang hồ sơ tài khoản chủ SME và các bài đăng gắn với Page
+  if (biz.owner_id && !adminFlag) {
+    const profPatch: Record<string, any> = { updated_at: new Date().toISOString() };
+    if (updated?.name) profPatch.display_name = updated.name;
+    if (updated?.logo_url || updated?.cover_url) profPatch.avatar_url = updated.logo_url || updated.cover_url;
+    await client.from('profiles').update(profPatch).eq('id', biz.owner_id);
+  }
+  if (updated?.name) {
+    await client.from('posts').update({ author_name: updated.name }).eq('business_id', biz.id);
   }
 
   return { ok: true, business: updated };

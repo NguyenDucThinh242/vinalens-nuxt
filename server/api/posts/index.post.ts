@@ -55,12 +55,12 @@ export default defineEventHandler(async (event) => {
     .eq('id', userId)
     .maybeSingle();
 
-  let targetBusiness: { id: number; name: string; owner_id: string | null } | null = null;
+  let targetBusiness: { id: number; name: string; owner_id: string | null; status?: string } | null = null;
 
   if (body?.business_id) {
     const { data: biz } = await client
       .from('businesses')
-      .select('id, name, owner_id')
+      .select('id, name, owner_id, status')
       .eq('id', Number(body.business_id))
       .maybeSingle();
 
@@ -70,16 +70,26 @@ export default defineEventHandler(async (event) => {
     if (!isAdmin && biz.owner_id !== userId) {
       throw createError({ statusCode: 403, statusMessage: 'Bạn chỉ được đăng bài cho trang doanh nghiệp do tài khoản của bạn sở hữu.' });
     }
+    if (!isAdmin && biz.status !== 'approved') {
+      throw createError({ statusCode: 403, statusMessage: 'Hồ sơ hợp tác của doanh nghiệp đang chờ Admin duyệt nên chưa thể đăng bài công khai.' });
+    }
     targetBusiness = biz;
   } else if (!isAdmin) {
-    // Tự động gắn vào doanh nghiệp của SME đang đăng nhập nếu họ sở hữu duy nhất 1 trang
+    // Tự động gắn vào doanh nghiệp đã duyệt của SME đang đăng nhập
     const { data: ownedBizList } = await client
       .from('businesses')
-      .select('id, name, owner_id')
+      .select('id, name, owner_id, status')
       .eq('owner_id', userId)
       .order('id', { ascending: true });
-    if (Array.isArray(ownedBizList) && ownedBizList.length === 1) {
-      targetBusiness = ownedBizList[0]!;
+    if (Array.isArray(ownedBizList) && ownedBizList.length >= 1) {
+      const approvedBiz = ownedBizList.find((b) => b.status === 'approved');
+      if (!approvedBiz) {
+        throw createError({
+          statusCode: 403,
+          statusMessage: 'Hồ sơ hợp tác của bạn đang chờ Admin duyệt nên chưa thể đăng bài công khai.',
+        });
+      }
+      targetBusiness = approvedBiz;
     }
   }
 

@@ -34,6 +34,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Hồ sơ doanh nghiệp đang chờ duyệt.' });
   }
 
+  const isApprovedOwner = Boolean(isOwner && business.status === 'approved');
+  const isPendingOwner = Boolean(isOwner && business.status !== 'approved');
+
   const [{ data: offerings }, { data: reviews }, { data: linkedPosts }] = await Promise.all([
     client
       .from('business_offerings')
@@ -72,7 +75,8 @@ export default defineEventHandler(async (event) => {
     ratingAvg,
     ratingCount,
     isOwner,
+    isPendingOwner,
     viewerIsAdmin,
-    canManage: isOwner || viewerIsAdmin,
+    canManage: isApprovedOwner || viewerIsAdmin,
   };
 });

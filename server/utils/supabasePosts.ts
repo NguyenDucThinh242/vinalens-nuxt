@@ -67,6 +67,7 @@ function mapDbPost(row: any): VinaPost & {
   businessSlug?: string | null;
   businessName?: string | null;
   businessLogo?: string | null;
+  businessProvince?: string | null;
 } {
   const categoryLabel = CATEGORY_LABELS[row.category] || 'Khám phá';
   const provinceName = row.province || row.location || '';
@@ -104,6 +105,7 @@ function mapDbPost(row: any): VinaPost & {
     businessSlug: biz?.slug || null,
     businessName: biz?.name || null,
     businessLogo: biz?.logo_url || null,
+    businessProvince: biz?.province || null,
     galleryImages: { nodes: galleryNodes },
     author: row.author_name,
     desc: row.description,
@@ -120,7 +122,7 @@ export async function fetchVinaPostsFromDb(
     const client = await serverSupabaseClient(event);
     let { data, error } = await client
       .from('posts')
-      .select('*, businesses(id, name, slug, logo_url, status)')
+      .select('*, businesses(id, name, slug, logo_url, province, status)')
       .order('id', { ascending: false });
 
     // Nếu DB chưa chạy migration Phase 5 (chưa có bảng businesses/cột business_id), truy vấn lại posts đơn thuần

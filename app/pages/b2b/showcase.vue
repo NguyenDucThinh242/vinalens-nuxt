@@ -189,51 +189,50 @@ const getPostThumb = (p: any): string => {
 <template>
   <div class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] px-3 sm:px-6 lg:px-8 py-6 pb-16">
     <div class="max-w-7xl mx-auto space-y-6">
-      <!-- Top navigation -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- Top navigation kiểu Agency -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#181916]/12 dark:border-white/12 pb-3">
         <NuxtLink
           :to="localePath('/b2b#packages')"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#1a1a1a] border border-black/[0.08] dark:border-white/[0.1] text-sm font-bold text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
-          <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" />
-          <span>Quay lại Gói giải pháp B2B</span>
+          class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#181916] dark:text-neutral-200 hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition">
+          <span>← Quay lại Gói giải pháp B2B</span>
         </NuxtLink>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-5">
           <!-- Nút + trên thanh đầu trang CHỈ Admin mới thấy -->
           <button
             v-if="isAdmin"
             type="button"
             @click="addModalOpen = true"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#fbe454] hover:bg-[#f2d635] text-[#181916] text-xs font-extrabold uppercase tracking-wider transition">
             <span class="text-base leading-none font-black">+</span>
-            <span>Thêm bài có sẵn của SMEs ({{ availableSmePostsToAdd.length }})</span>
+            <span>Thêm bài SMEs ({{ availableSmePostsToAdd.length }})</span>
           </button>
 
           <NuxtLink
             :to="localePath('/lens?view=ninh-binh-3d')"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs sm:text-sm font-extrabold transition">
-            <span>Mở Bản đồ Ninh Bình 3D →</span>
+            class="inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#4e6b38] dark:text-[#fbe454] hover:text-[#181916] dark:hover:text-white transition">
+            <span>Bản đồ Ninh Bình 3D ↗</span>
           </NuxtLink>
         </div>
       </div>
 
-      <!-- Khung Banner trọng tâm VINALENS NINH BÌNH -->
-      <section class="relative rounded-[28px] sm:rounded-[34px] overflow-hidden border border-[#54713d]/35 shadow-xl bg-[#1a2816]">
+      <!-- Khung Banner góc vuông 0px trọng tâm VINALENS NINH BÌNH -->
+      <section class="relative rounded-none overflow-hidden border border-[#181916]/15 dark:border-white/15 bg-[#0f140d]">
         <div class="relative h-48 sm:h-64 lg:h-72 w-full">
           <img
             :src="demoBannerImage"
             alt="VINALENS Ninh Bình — Demo Sản Phẩm SMEs"
             class="w-full h-full object-cover object-[center_43%] block" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/20 pointer-events-none" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15 pointer-events-none" />
 
           <!-- Quyền Admin đổi ảnh ngay trên banner -->
-          <div v-if="isAdmin" class="absolute top-3.5 right-3.5 z-20 flex items-center gap-2">
+          <div v-if="isAdmin" class="absolute top-3 right-3 z-20 flex items-center gap-2">
             <input ref="bannerInputRef" type="file" accept="image/*" class="hidden" @change="onPickBannerFile" />
             <button
               type="button"
               :disabled="uploadingBanner"
               @click="bannerInputRef?.click()"
-              class="px-3.5 py-1.5 rounded-full bg-black/70 hover:bg-[#fbe454] text-white hover:text-[#1c2b12] backdrop-blur-md border border-white/25 text-xs font-extrabold transition shadow">
+              class="px-3 py-1.5 bg-black/80 hover:bg-[#fbe454] text-white hover:text-[#181916] text-xs font-bold uppercase tracking-wider transition">
               {{ uploadingBanner ? 'Đang tải...' : '📷 Đổi ảnh Banner Demo' }}
             </button>
             <button
@@ -241,53 +240,50 @@ const getPostThumb = (p: any): string => {
               type="button"
               :disabled="uploadingBanner"
               @click="resetDefaultBanner"
-              class="px-3 py-1.5 rounded-full bg-black/65 hover:bg-white text-white hover:text-neutral-900 backdrop-blur-md border border-white/20 text-xs font-bold transition">
+              class="px-3 py-1.5 bg-black/75 hover:bg-white text-white hover:text-neutral-900 text-xs font-bold uppercase tracking-wider transition">
               Mặc định
             </button>
-          </div>
-
-          <div class="absolute bottom-4 left-5 right-5 sm:bottom-6 sm:left-7 sm:right-7 flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-white">
-            <div class="space-y-1">
-              <span class="inline-block px-3 py-0.5 rounded-full bg-[#fbe454] text-[#1c2b12] text-[10px] sm:text-[11px] font-black uppercase tracking-wider">
-                KHÔNG GIAN DEMO SẢN PHẨM THỰC TẾ
-              </span>
-              <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight drop-shadow">
-                Tổng Hợp Bài Đăng &amp; Sản Phẩm Của Đối Tác SMEs
-              </h1>
-            </div>
-            <span class="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-xs font-bold text-[#fbe454]">
-              {{ showcasedPosts.length }} sản phẩm đang trưng bày
-            </span>
           </div>
         </div>
       </section>
 
-      <!-- Bộ lọc theo từng SME -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          @click="selectedBizSlug = 'all'"
-          :class="[
-            'px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition',
-            selectedBizSlug === 'all'
-              ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111]'
-              : 'bg-white dark:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-300 border border-black/[0.08] dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800',
-          ]">
-          Tất cả SMEs ({{ showcasedPosts.length }})
-        </button>
-        <button
-          v-for="tab in smeFilterTabs"
-          :key="tab.slug"
-          type="button"
-          @click="selectedBizSlug = tab.slug"
-          :class="[
-            'px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition',
-            selectedBizSlug === tab.slug
-              ? 'bg-[#54713d] text-white shadow-xs'
-              : 'bg-white dark:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-300 border border-black/[0.08] dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800',
-          ]">
-          {{ tab.name }} ({{ tab.count }})
-        </button>
+      <!-- SHOWREELS Header inline với đường kẻ 1px kiểu 5bitagency -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center gap-4">
+          <h1 class="text-lg sm:text-2xl font-bold uppercase tracking-wide whitespace-nowrap">
+            <span class="text-[#4e6b38] dark:text-[#fbe454]">SHOWREELS</span>
+            <span class="text-[#181916] dark:text-white ml-1.5">· SẢN PHẨM ĐỐI TÁC SMEs ({{ showcasedPosts.length }})</span>
+          </h1>
+          <div class="h-[1px] flex-1 bg-[#4e6b38] dark:bg-[#fbe454]/60" />
+        </div>
+
+        <!-- Bộ lọc gạch chân theo từng SME -->
+        <div class="flex flex-wrap items-center gap-5 border-b border-[#181916]/12 dark:border-white/12">
+          <button
+            type="button"
+            @click="selectedBizSlug = 'all'"
+            :class="[
+              'relative py-2.5 text-xs uppercase tracking-wider transition-colors',
+              selectedBizSlug === 'all'
+                ? 'font-extrabold text-[#181916] dark:text-white after:content-[\'\'] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2px] after:bg-[#4e6b38] dark:after:bg-[#fbe454]'
+                : 'font-semibold text-[#6e7066] dark:text-neutral-400 hover:text-[#181916] dark:hover:text-white',
+            ]">
+            Tất cả ({{ showcasedPosts.length }})
+          </button>
+          <button
+            v-for="tab in smeFilterTabs"
+            :key="tab.slug"
+            type="button"
+            @click="selectedBizSlug = tab.slug"
+            :class="[
+              'relative py-2.5 text-xs uppercase tracking-wider transition-colors',
+              selectedBizSlug === tab.slug
+                ? 'font-extrabold text-[#4e6b38] dark:text-[#fbe454] after:content-[\'\'] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2px] after:bg-[#4e6b38] dark:after:bg-[#fbe454]'
+                : 'font-semibold text-[#6e7066] dark:text-neutral-400 hover:text-[#181916] dark:hover:text-white',
+            ]">
+            {{ tab.name }} ({{ tab.count }})
+          </button>
+        </div>
       </div>
 
       <!-- Loading -->
@@ -297,21 +293,21 @@ const getPostThumb = (p: any): string => {
 
       <!-- Lưới sản phẩm Demo SMEs + Ô dấu (+) dành riêng cho Admin -->
       <div v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 items-start">
-        <!-- Ô DẤU (+) CHỈ ADMIN MỚI THẤY -->
+        <!-- Ô DẤU (+) CHỈ ADMIN MỚI THẤY (Góc vuông chuẩn SHOWREELS) -->
         <button
           v-if="isAdmin"
           type="button"
           @click="addModalOpen = true"
-          class="group min-h-[250px] sm:min-h-[290px] rounded-2xl border-2 border-dashed border-[#54713d]/60 dark:border-[#fbe454]/50 hover:border-[#54713d] dark:hover:border-[#fbe454] bg-white/70 dark:bg-[#181818]/80 hover:bg-[#54713d]/5 dark:hover:bg-[#fbe454]/5 p-5 flex flex-col items-center justify-center text-center gap-3 transition cursor-pointer shadow-xs">
-          <span class="w-14 h-14 rounded-full bg-[#54713d] group-hover:bg-[#fbe454] text-white group-hover:text-[#1c2b12] flex items-center justify-center text-3xl font-black shadow-md transition-transform duration-200 group-hover:scale-110">
+          class="group min-h-[260px] sm:min-h-[300px] rounded-none border border-dashed border-[#4e6b38] dark:border-[#fbe454]/60 hover:bg-[#4e6b38]/5 dark:hover:bg-[#fbe454]/5 p-5 flex flex-col items-center justify-center text-center gap-3 transition cursor-pointer">
+          <span class="w-12 h-12 bg-[#181916] dark:bg-[#fbe454] text-white dark:text-[#181916] flex items-center justify-center text-2xl font-bold transition-transform duration-200 group-hover:scale-105">
             +
           </span>
           <div class="space-y-1">
-            <div class="text-sm font-extrabold text-neutral-900 dark:text-white">
+            <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#181916] dark:text-white">
               Thêm bài có sẵn của SMEs
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
-              Chọn từ {{ availableSmePostsToAdd.length }} bài SMEs chưa đưa vào trang Demo
+            <p class="text-xs text-[#6e7066] dark:text-neutral-400">
+              Còn {{ availableSmePostsToAdd.length }} bài SMEs có thể thêm
             </p>
           </div>
         </button>

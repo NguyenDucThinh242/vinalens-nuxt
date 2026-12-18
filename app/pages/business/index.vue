@@ -31,36 +31,39 @@ const filteredBusinesses = computed(() => {
 <template>
   <div class="min-h-screen bg-[#fbfaf7] dark:bg-[#10120f] px-3 sm:px-5 lg:px-8 pt-4 pb-16">
     <div class="max-w-7xl mx-auto space-y-8">
-      <!-- Hero Không gian Doanh nghiệp chuẩn Taste Skill 2.5 -->
-      <section class="vl-hero-enter rounded-[28px] sm:rounded-[32px] bg-[#1f2e16] dark:bg-[#172311] text-white p-6 sm:p-9 lg:p-11 ring-1 ring-white/12 shadow-[0_16px_40px_-16px_rgba(24,25,22,0.32)]">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <!-- Hero Không gian Doanh nghiệp kiểu Agency Editorial (0px sharp, đường kẻ 1px, CTA ↗) -->
+      <section class="vl-hero-enter bg-[#0f140d] text-white p-6 sm:p-10 lg:p-12 border-l-2 border-[#fbe454]">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div class="space-y-3 max-w-2xl">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454]">
-              {{ $t('business.directory_badge') }}
-            </span>
-            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-[#fbe454]">
+                {{ $t('business.directory_badge') }}
+              </span>
+              <span class="h-[1px] w-14 bg-[#fbe454]/60" />
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold uppercase tracking-tight leading-tight">
               {{ $t('business.directory_title') }}
             </h1>
-            <p class="text-sm sm:text-base text-white/85 leading-relaxed">
+            <p class="text-sm sm:text-base text-[#cfcfcf] leading-relaxed">
               {{ $t('business.directory_desc') }}
             </p>
           </div>
-          <div class="flex flex-wrap gap-3 flex-shrink-0">
+          <div class="flex flex-wrap items-center gap-6 flex-shrink-0">
             <NuxtLink
               v-if="canPublish"
               :to="localePath('/business/onboarding')"
-              class="px-5 py-3 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] font-extrabold text-xs sm:text-sm transition active:scale-95">
-              + {{ $t('business.create_profile_cta') }} →
+              class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#fbe454] hover:text-white transition-colors">
+              + {{ $t('business.create_profile_cta') }} ↗
             </NuxtLink>
             <NuxtLink
               v-else
               :to="localePath('/b2b')"
-              class="px-5 py-3 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] font-extrabold text-xs sm:text-sm transition active:scale-95">
-              {{ $t('business.learn_b2b_cta') }} →
+              class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#fbe454] hover:text-white transition-colors">
+              {{ $t('business.learn_b2b_cta') }} ↗
             </NuxtLink>
             <NuxtLink
               :to="localePath('/lens')"
-              class="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs sm:text-sm transition">
+              class="text-xs sm:text-sm font-semibold text-white/80 hover:text-white border-b border-white/40 pb-0.5 transition-colors">
               {{ $t('nav.lens') }}
             </NuxtLink>
           </div>
@@ -120,24 +123,24 @@ const filteredBusinesses = computed(() => {
         </div>
       </section>
 
-      <!-- Thanh lọc theo lĩnh vực -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <!-- Thanh lọc theo lĩnh vực kiểu gạch chân 2px -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#181916]/12 dark:border-white/12">
+        <div class="flex flex-wrap items-center gap-5">
           <button
             v-for="sec in sectors"
             :key="sec"
             type="button"
             @click="selectedSector = sec"
             :class="[
-              'px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition active:scale-95',
+              'relative py-3 text-xs sm:text-[13px] uppercase tracking-wider transition-colors',
               selectedSector === sec
-                ? 'bg-[#54713d] text-white shadow-sm'
-                : 'bg-white dark:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-300 border border-black/[0.06] dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800',
+                ? 'font-extrabold text-[#181916] dark:text-white after:content-[\'\'] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2px] after:bg-[#4e6b38] dark:after:bg-[#fbe454]'
+                : 'font-semibold text-[#6e7066] dark:text-neutral-400 hover:text-[#181916] dark:hover:text-white',
             ]">
             {{ localizeSector(sec, locale) }}
           </button>
         </div>
-        <div class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#6e7066] dark:text-neutral-400 py-2">
           {{ filteredBusinesses.length }} {{ $t('business.count_unit') }}
         </div>
       </div>
@@ -170,50 +173,42 @@ const filteredBusinesses = computed(() => {
         </div>
       </div>
 
-      <!-- Danh sách Doanh nghiệp đã duyệt -->
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Danh sách Doanh nghiệp bố cục Split 40% Text / 60% Ảnh góc vuông 0px kiểu "CÁC DỰ ÁN NỔI BẬT" của 5bitagency -->
+      <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <NuxtLink
           v-for="biz in filteredBusinesses"
           :key="biz.id"
           :to="localePath(`/business/${biz.slug}`)"
-          class="group rounded-[26px] overflow-hidden bg-white dark:bg-[#171a16] border border-[#181916]/[0.08] dark:border-white/[0.08] shadow-[0_2px_10px_rgba(24,25,22,0.03)] hover:shadow-[0_16px_36px_-12px_rgba(24,25,22,0.14)] hover:border-[#4e6b38]/40 vl-card-lift flex flex-col sm:flex-row">
-          <div class="sm:w-2/5 aspect-[16/10] sm:aspect-auto relative overflow-hidden bg-[#1f2e16] flex-shrink-0">
+          class="group rounded-none bg-white dark:bg-[#151814] border border-[#181916]/12 dark:border-white/12 hover:border-[#4e6b38] dark:hover:border-[#fbe454] transition-colors flex flex-col sm:flex-row items-stretch">
+          <div class="sm:w-[44%] p-5 sm:p-6 flex flex-col justify-between gap-4 order-2 sm:order-1">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-widest text-[#4e6b38] dark:text-[#fbe454]">
+                <span>{{ localizeSector(biz.sector, locale) }}</span>
+                <span v-if="biz.ratingAvg">★ {{ biz.ratingAvg }}</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold uppercase tracking-tight text-[#181916] dark:text-white group-hover:text-[#4e6b38] dark:group-hover:text-[#fbe454] transition-colors mt-2 leading-snug">
+                {{ biz.name }}
+              </h2>
+              <div class="h-[1px] w-full bg-[#4e6b38]/45 dark:bg-[#fbe454]/45 my-4" />
+              <p class="text-xs sm:text-[13px] text-[#5e6057] dark:text-[#cfcfcf] line-clamp-2 leading-relaxed">
+                {{ biz.address || biz.province }}
+              </p>
+            </div>
+            <div class="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-[#4e6b38] dark:text-[#fbe454]">
+              <span>{{ $t('business.view_profile') }}</span>
+              <span>↗</span>
+            </div>
+          </div>
+
+          <div class="sm:w-[56%] aspect-[16/11] sm:aspect-auto min-h-[210px] relative overflow-hidden bg-[#161e13] flex-shrink-0 order-1 sm:order-2">
             <img
               v-if="biz.cover_url || biz.logo_url"
               :src="biz.cover_url || biz.logo_url"
               :alt="biz.name"
               loading="lazy"
-              class="w-full h-full object-cover vl-photo-zoom" />
+              class="w-full h-full object-cover vl-photo-zoom block" />
             <div v-else class="w-full h-full flex items-center justify-center text-white/75 text-xs font-bold">
               {{ biz.name }}
-            </div>
-            <span
-              v-if="biz.ratingAvg"
-              class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/70 text-[#fbe454] text-[11px] font-black">
-              ★ {{ biz.ratingAvg }} ({{ biz.reviewCount }})
-            </span>
-          </div>
-
-          <div class="p-5 sm:p-6 flex flex-col justify-between flex-1 gap-4">
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#54713d] dark:text-[#8fb573]">
-                  {{ localizeSector(biz.sector, locale) }}
-                </span>
-                <span class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
-                  {{ biz.province }}
-                </span>
-              </div>
-              <h2 class="text-xl font-extrabold text-neutral-900 dark:text-white group-hover:text-[#54713d] dark:group-hover:text-[#fbe454] transition-colors">
-                {{ biz.name }}
-              </h2>
-              <p v-if="biz.address" class="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2">
-                {{ biz.address }}
-              </p>
-            </div>
-            <div class="flex items-center justify-between pt-3 border-t border-[#181916]/[0.06] dark:border-white/[0.07] text-xs font-extrabold text-[#4e6b38] dark:text-[#fbe454]">
-              <span>{{ $t('business.view_profile') }}</span>
-              <span class="vl-arrow">→</span>
             </div>
           </div>
         </NuxtLink>

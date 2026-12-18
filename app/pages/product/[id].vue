@@ -120,16 +120,16 @@ const goBack = () => {
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
       <div class="xl:col-span-9">
         <div
-          class="rounded-[28px] lg:rounded-[32px] bg-white dark:bg-neutral-900 border border-black/[0.06] dark:border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.07)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          <!-- Nửa trái: Ảnh gốc full khung, KHÔNG bị cắt -->
-          <div class="lg:col-span-7 relative bg-[#f6f6f3] dark:bg-neutral-950 flex flex-col items-center justify-center p-3 lg:p-5 min-h-[360px] lg:min-h-[560px]">
+          class="rounded-none bg-white dark:bg-[#151814] border border-[#181916]/12 dark:border-white/12 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <!-- Nửa trái: Ảnh gốc full khung triển lãm 0px, KHÔNG bị cắt góc tròn -->
+          <div class="lg:col-span-7 relative bg-[#efeee8] dark:bg-[#0b0d0a] flex flex-col items-center justify-center p-3 lg:p-6 min-h-[360px] lg:min-h-[560px]">
             <button
               type="button"
               @click="goBack"
               :aria-label="$t('general.go_back')"
               :title="$t('general.go_back')"
-              class="absolute top-4 left-4 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-neutral-900 dark:bg-neutral-800/90 dark:text-white shadow-md flex items-center justify-center transition active:scale-95">
-              <UIcon name="i-iconamoon-arrow-left-1-bold" size="20" />
+              class="absolute top-4 left-4 z-20 w-9 h-9 bg-black/75 hover:bg-black text-white flex items-center justify-center transition active:scale-95">
+              <UIcon name="i-iconamoon-arrow-left-1-bold" size="18" />
             </button>
 
             <div class="relative w-full flex items-center justify-center group">
@@ -143,7 +143,7 @@ const goBack = () => {
                 loop
                 playsinline
                 :class="[
-                  'w-full h-auto max-h-[80vh] object-contain rounded-2xl shadow-sm bg-black',
+                  'w-full h-auto max-h-[80vh] object-contain rounded-none bg-black',
                   getEffectFilterClass(product.imageEffect),
                 ]" />
               <img
@@ -151,7 +151,7 @@ const goBack = () => {
                 @click="isOpenImageSliderModal = true"
                 :alt="product.name"
                 :class="[
-                  'w-full h-auto max-h-[80vh] object-contain rounded-2xl shadow-sm cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.01]',
+                  'w-full h-auto max-h-[80vh] object-contain rounded-none cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.01]',
                   getEffectFilterClass(product.imageEffect),
                 ]"
                 :src="images[activeImageIdx] || product.image?.sourceUrl" />
@@ -162,19 +162,19 @@ const goBack = () => {
                 @click.stop="isOpenImageSliderModal = true"
                 :aria-label="$t('post.fullscreen_aria')"
                 :title="$t('post.fullscreen_aria')"
-                class="absolute bottom-3 right-3 px-3 py-2 rounded-full bg-white/90 hover:bg-white text-neutral-900 shadow-md text-xs font-bold flex items-center gap-1.5 backdrop-blur-sm transition">
-                <UIcon name="i-iconamoon-screen-full-duotone" size="16" />
+                class="absolute bottom-3 right-3 px-3 py-1.5 bg-black/80 hover:bg-black text-white text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition">
+                <UIcon name="i-iconamoon-screen-full-duotone" size="15" />
                 <span>{{ $t('general.expand') }}</span>
               </button>
             </div>
 
-            <div v-if="(product.videoUrl && images.length > 0) || images.length > 1" class="flex gap-2 mt-3 overflow-x-auto max-w-full">
+            <div v-if="(product.videoUrl && images.length > 0) || images.length > 1" class="flex gap-2 mt-3.5 overflow-x-auto max-w-full">
               <button
                 v-if="product.videoUrl"
                 type="button"
                 @click="showVideo = true"
                 :class="[
-                  'px-3 h-14 rounded-xl border-2 transition flex-shrink-0 text-xs font-extrabold flex items-center gap-1.5 bg-neutral-900 text-white',
+                  'px-3 h-14 rounded-none border-2 transition flex-shrink-0 text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 bg-neutral-900 text-white',
                   showVideo ? 'border-[#fbe454]' : 'border-transparent opacity-70 hover:opacity-100',
                 ]">
                 <span>▶</span><span>Video</span>
@@ -185,8 +185,8 @@ const goBack = () => {
                 type="button"
                 @click="activeImageIdx = idx; showVideo = false"
                 :class="[
-                  'w-14 h-14 rounded-xl overflow-hidden border-2 transition flex-shrink-0',
-                  (!product.videoUrl || !showVideo) && activeImageIdx === idx ? 'border-[#54713d]' : 'border-transparent opacity-70 hover:opacity-100',
+                  'w-14 h-14 rounded-none overflow-hidden border-2 transition flex-shrink-0',
+                  (!product.videoUrl || !showVideo) && activeImageIdx === idx ? 'border-[#4e6b38] dark:border-[#fbe454]' : 'border-transparent opacity-70 hover:opacity-100',
                 ]">
                 <img :src="img" :class="['w-full h-full object-cover', getEffectFilterClass(product.imageEffect)]" />
               </button>

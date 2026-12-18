@@ -150,244 +150,246 @@ async function copyBrief() {
 
 <template>
   <div class="min-h-screen bg-[#fbfaf7] dark:bg-[#10120f] text-[#181916] dark:text-[#f4f4ef] pb-16">
-    <div class="border-b border-[#181916]/[0.07] dark:border-white/[0.08] bg-[#fbfaf7]/90 dark:bg-[#10120f]/90 backdrop-blur-xl">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-bold">
-          <a href="#packages" class="px-3.5 py-1.5 rounded-full bg-[#54713d] text-white transition hover:bg-[#435c30]">
+    <div class="border-b border-[#181916]/12 dark:border-white/12 bg-[#fbfaf7]/92 dark:bg-[#10120f]/92 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-5 font-bold uppercase tracking-wider">
+          <a href="#packages" class="text-[#4e6b38] dark:text-[#fbe454] border-b-2 border-current pb-0.5">
             {{ $t('b2b.nav_packages') }}
           </a>
-          <a href="#about-us" class="px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition">
+          <a href="#about-us" class="text-[#5e6057] dark:text-neutral-300 hover:text-[#181916] dark:hover:text-white transition-colors">
             {{ $t('b2b.nav_about') }}
           </a>
-          <a href="#journey" class="px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition">
+          <a href="#journey" class="text-[#5e6057] dark:text-neutral-300 hover:text-[#181916] dark:hover:text-white transition-colors">
             {{ $t('b2b.nav_journey') }}
           </a>
+          <NuxtLink :to="localePath('/b2b/showcase')" class="text-[#5e6057] dark:text-neutral-300 hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition-colors">
+            SHOWREELS SMEs ↗
+          </NuxtLink>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-5">
           <NuxtLink
             :to="localePath('/')"
-            class="px-3 py-1.5 rounded-full text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-[#54713d] dark:hover:text-[#fbe454] transition">
+            class="text-xs font-semibold text-[#5e6057] dark:text-neutral-400 hover:text-[#181916] dark:hover:text-white transition-colors">
             {{ $t('b2b.back_to_feed') }}
           </NuxtLink>
           <a
             href="#brief-form"
-            class="px-3.5 py-1.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold transition active:scale-95">
-            {{ $t('b2b.send_request_now') }}
+            class="text-xs font-extrabold uppercase tracking-wider text-[#4e6b38] dark:text-[#fbe454] hover:text-[#181916] dark:hover:text-white transition-colors">
+            {{ $t('b2b.send_request_now') }} ↗
           </a>
         </div>
       </div>
     </div>
 
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-      <div class="relative overflow-hidden rounded-[28px] sm:rounded-[34px] bg-[#1f2e16] dark:bg-[#172311] text-white shadow-[0_18px_44px_-16px_rgba(24,25,22,0.34)] ring-1 ring-white/12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 lg:p-12 items-center">
-          <div class="lg:col-span-7 space-y-5 vl-hero-enter">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-widest text-[#fbe454]">
-              <span>{{ $t('b2b.hero_badge') }}</span>
+    <!-- Hero Split kiểu 5bitagency: 0px sharp frames, chữ đối lập đậm/mảnh + đường kẻ 1px, không nhồi hộp bo góc tròn -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+      <div class="bg-[#0f140d] text-white grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <div class="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between space-y-6 vl-hero-enter">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-[#fbe454]">{{ $t('b2b.hero_badge') }}</span>
+              <span class="h-[1px] w-14 bg-[#fbe454]/60" />
             </div>
 
-            <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.025em] leading-[1.12] text-white">
+            <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.02em] leading-[1.15] uppercase text-white">
               {{ $t('b2b.hero_title_1') }}
-              <span class="vl-editorial italic font-semibold text-[#fbe454]">{{ $t('b2b.hero_title_highlight') }}</span>
-              {{ $t('b2b.hero_title_2') }}
+              <span class="text-[#fbe454]">{{ $t('b2b.hero_title_highlight') }}</span>
+              <span class="font-normal text-white/90"> {{ $t('b2b.hero_title_2') }}</span>
             </h1>
 
-            <p class="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl">
+            <p class="text-sm sm:text-base text-[#cfcfcf] leading-relaxed max-w-2xl">
               {{ $t('b2b.hero_desc') }}
             </p>
+          </div>
 
-            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
-              <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-3.5">
-                <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step1_tag') }}</div>
-                <div class="text-xs sm:text-sm font-bold mt-1">{{ $t('b2b.step1_title') }}</div>
-                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">{{ $t('b2b.step1_desc') }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-3.5">
-                <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step2_tag') }}</div>
-                <div class="text-xs sm:text-sm font-bold mt-1">{{ $t('b2b.step2_title') }}</div>
-                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">{{ $t('b2b.step2_desc') }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-3.5">
-                <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step3_tag') }}</div>
-                <div class="text-xs sm:text-sm font-bold mt-1">{{ $t('b2b.step3_title') }}</div>
-                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">{{ $t('b2b.step3_desc') }}</p>
-              </div>
+          <div class="grid grid-cols-3 gap-4 pt-5 border-t border-white/15">
+            <div>
+              <div class="text-[11px] font-bold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step1_tag') }}</div>
+              <div class="text-xs sm:text-sm font-semibold mt-1">{{ $t('b2b.step1_title') }}</div>
             </div>
-
-            <div class="flex flex-wrap gap-3 pt-2">
-              <a
-                href="#packages"
-                class="px-5 py-3 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] font-extrabold text-sm transition active:scale-95 shadow-sm">
-                {{ $t('b2b.cta_view_packages') }}
-              </a>
-              <a
-                href="#brief-form"
-                class="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm transition active:scale-95">
-                {{ $t('b2b.cta_consult') }}
-              </a>
+            <div class="border-l border-white/12 pl-4">
+              <div class="text-[11px] font-bold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step2_tag') }}</div>
+              <div class="text-xs sm:text-sm font-semibold mt-1">{{ $t('b2b.step2_title') }}</div>
+            </div>
+            <div class="border-l border-white/12 pl-4">
+              <div class="text-[11px] font-bold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step3_tag') }}</div>
+              <div class="text-xs sm:text-sm font-semibold mt-1">{{ $t('b2b.step3_title') }}</div>
             </div>
           </div>
 
-          <div class="lg:col-span-5 space-y-4">
-            <div class="overflow-hidden rounded-2xl sm:rounded-3xl border border-white/20 shadow-2xl bg-[#1c2b12]">
-              <img
-                src="/about-banner.jpg"
-                alt="VINALENS"
-                class="w-full h-auto aspect-[16/9] object-cover block" />
+          <div class="flex flex-wrap items-center gap-8 pt-2">
+            <a
+              href="#packages"
+              class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[#fbe454] hover:text-white transition-colors inline-flex items-center gap-1.5">
+              <span>{{ $t('b2b.cta_view_packages') }}</span>
+              <span>↗</span>
+            </a>
+            <NuxtLink
+              :to="localePath('/b2b/showcase')"
+              class="text-sm sm:text-base font-medium text-white/80 hover:text-white border-b border-white/50 hover:border-white pb-1 transition-colors">
+              Khám phá Portfolio SMEs
+            </NuxtLink>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 relative min-h-[280px] bg-[#161e13] flex flex-col justify-between">
+          <div class="relative flex-1 overflow-hidden">
+            <img
+              src="/about-banner.jpg"
+              alt="VINALENS"
+              class="w-full h-full object-cover block" />
+          </div>
+          <div class="grid grid-cols-3 border-t border-white/15 bg-[#0b0f0a] text-center divide-x divide-white/12">
+            <div class="px-3 py-3.5">
+              <div class="text-lg sm:text-xl font-bold text-[#fbe454]">{{ $t('b2b.stat1_val') }}</div>
+              <div class="text-[11px] uppercase tracking-wider text-white/70 mt-0.5">{{ $t('b2b.stat1_label') }}</div>
             </div>
-            <div class="grid grid-cols-3 gap-2.5 text-center">
-              <div class="rounded-2xl bg-black/25 border border-white/10 px-3 py-2.5">
-                <div class="text-lg sm:text-xl font-black text-[#fbe454]">{{ $t('b2b.stat1_val') }}</div>
-                <div class="text-[11px] text-white/80">{{ $t('b2b.stat1_label') }}</div>
-              </div>
-              <div class="rounded-2xl bg-black/25 border border-white/10 px-3 py-2.5">
-                <div class="text-lg sm:text-xl font-black text-[#fbe454]">{{ $t('b2b.stat2_val') }}</div>
-                <div class="text-[11px] text-white/80">{{ $t('b2b.stat2_label') }}</div>
-              </div>
-              <div class="rounded-2xl bg-black/25 border border-white/10 px-3 py-2.5">
-                <div class="text-lg sm:text-xl font-black text-[#fbe454]">{{ $t('b2b.stat3_val') }}</div>
-                <div class="text-[11px] text-white/80">{{ $t('b2b.stat3_label') }}</div>
-              </div>
+            <div class="px-3 py-3.5">
+              <div class="text-lg sm:text-xl font-bold text-[#fbe454]">{{ $t('b2b.stat2_val') }}</div>
+              <div class="text-[11px] uppercase tracking-wider text-white/70 mt-0.5">{{ $t('b2b.stat2_label') }}</div>
+            </div>
+            <div class="px-3 py-3.5">
+              <div class="text-lg sm:text-xl font-bold text-[#fbe454]">{{ $t('b2b.stat3_val') }}</div>
+              <div class="text-[11px] uppercase tracking-wider text-white/70 mt-0.5">{{ $t('b2b.stat3_label') }}</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="packages" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-        <div class="space-y-2 max-w-2xl">
-          <span class="text-xs font-extrabold uppercase tracking-widest text-[#54713d] dark:text-[#8fb573]">
-            {{ $t('b2b.pkg_eyebrow') }}
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white">
-            {{ $t('b2b.pkg_heading') }}
+    <section id="packages" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20">
+      <!-- Section Header inline với đường kẻ 1px kiểu 5bitagency -->
+      <div class="space-y-3 mb-10">
+        <div class="flex items-center gap-4">
+          <h2 class="text-lg sm:text-2xl font-bold uppercase tracking-wide whitespace-nowrap">
+            <span class="text-[#4e6b38] dark:text-[#fbe454]">DỊCH VỤ</span>
+            <span class="text-[#181916] dark:text-white ml-1.5">&amp; 5 GÓI GIẢI PHÁP</span>
           </h2>
-          <p class="text-sm text-neutral-600 dark:text-neutral-400">
-            {{ $t('b2b.pkg_desc') }}
-          </p>
+          <div class="h-[1px] flex-1 bg-[#4e6b38] dark:bg-[#fbe454]/60" />
         </div>
-        <div class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 rounded-2xl px-4 py-2.5">
-          {{ $t('b2b.pkg_commitment') }}
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs sm:text-sm text-[#5e6057] dark:text-[#a3a69c]">
+          <p>{{ $t('b2b.pkg_desc') }}</p>
+          <span class="font-semibold uppercase tracking-wider text-[#181916] dark:text-neutral-300">{{ $t('b2b.pkg_commitment') }}</span>
         </div>
       </div>
 
       <input ref="pkgFileInputRef" type="file" accept="image/*" class="hidden" @change="onPkgFilePicked" />
       <input ref="demoBannerInputRef" type="file" accept="image/*" class="hidden" @change="onDemoBannerPicked" />
 
+      <!-- Lưới 5 Gói: Khung ảnh 0px góc vuông không chữ đè lên ảnh, bố cục tách bạch chuẩn Agency -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <article
           v-for="pkg in packages"
           :key="pkg.code"
           @click="openPackageDetail(pkg.slug)"
           :class="[
-            'group cursor-pointer flex flex-col justify-between rounded-[28px] overflow-hidden border transition-all duration-300 vl-card-lift bg-white dark:bg-[#181818]',
+            'group cursor-pointer flex flex-col justify-between rounded-none bg-white dark:bg-[#151814] border transition-colors duration-200',
             pkg.featured
-              ? 'border-[#54713d] dark:border-[#fbe454] ring-2 ring-[#54713d]/20 dark:ring-[#fbe454]/30 shadow-lg'
-              : 'border-black/[0.08] dark:border-white/[0.08] shadow-sm hover:shadow-md',
+              ? 'border-[#4e6b38] dark:border-[#fbe454]'
+              : 'border-[#181916]/12 dark:border-white/12 hover:border-[#4e6b38] dark:hover:border-[#fbe454]/70',
           ]">
           <div>
-            <div class="relative aspect-[16/10] overflow-hidden bg-[#233318]">
+            <!-- Khung ảnh 16:10 nguyên bản, góc vuông 0px, không phủ màn đen hay chữ to đè lên ảnh -->
+            <div class="relative aspect-[16/10] overflow-hidden bg-[#161e13]">
               <img
                 :src="getPackageImage(pkg.slug, pkg.image)"
                 :alt="`${pkg.code} ${pkg.name}`"
                 loading="lazy"
-                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#1b2812]/90 via-transparent to-black/25"></div>
+                class="w-full h-full object-cover vl-photo-zoom block" />
 
-              <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454] border border-white/15">
-                  {{ pkg.code }} / {{ pkg.tier }}
-                </span>
-                <div class="flex items-center gap-1.5">
-                  <button
-                    v-if="isAdmin"
-                    type="button"
-                    :disabled="uploadingSlug === pkg.slug"
-                    @click.stop.prevent="triggerChangePkgImage(pkg.slug)"
-                    class="px-2.5 py-1 rounded-full bg-black/75 hover:bg-[#fbe454] text-white hover:text-[#1c2b12] text-[11px] font-extrabold border border-white/25 backdrop-blur-md transition shadow">
-                    {{ uploadingSlug === pkg.slug ? 'Đang tải...' : '📷 Đổi ảnh' }}
-                  </button>
-                  <span
-                    v-if="pkg.featured"
-                    class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-[11px] font-extrabold uppercase tracking-wide shadow">
-                    {{ $t('b2b.featured_badge') }}
-                  </span>
-                </div>
-              </div>
+              <span
+                v-if="pkg.featured"
+                class="absolute top-0 left-0 px-3 py-1 bg-[#fbe454] text-[#181916] text-[10px] font-extrabold uppercase tracking-widest">
+                {{ $t('b2b.featured_badge') }}
+              </span>
 
-              <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3 text-white">
-                <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight group-hover:text-[#fbe454] transition-colors">{{ pkg.name }}</h3>
-                <div class="text-right flex-shrink-0">
-                  <div class="text-lg sm:text-xl font-black text-[#fbe454] leading-none">{{ pkg.price }}</div>
-                  <div v-if="pkg.priceUnit" class="text-[11px] text-white/80 mt-0.5">{{ pkg.priceUnit }}</div>
-                </div>
-              </div>
+              <button
+                v-if="isAdmin"
+                type="button"
+                :disabled="uploadingSlug === pkg.slug"
+                @click.stop.prevent="triggerChangePkgImage(pkg.slug)"
+                class="absolute top-2.5 right-2.5 px-2.5 py-1 bg-black/80 hover:bg-[#fbe454] text-white hover:text-[#181916] text-[11px] font-bold uppercase tracking-wider transition">
+                {{ uploadingSlug === pkg.slug ? 'Đang tải...' : '📷 Đổi ảnh' }}
+              </button>
             </div>
 
+            <!-- Khối nội dung đặt hoàn toàn ngoài ảnh kèm đường kẻ 1px đặc trưng -->
             <div class="p-5 sm:p-6 space-y-4">
-              <p class="text-sm font-medium text-neutral-700 dark:text-neutral-300 leading-relaxed">
+              <div>
+                <div class="flex items-baseline justify-between gap-2 text-[11px] font-bold uppercase tracking-widest text-[#4e6b38] dark:text-[#fbe454]">
+                  <span>{{ pkg.code }} / {{ pkg.tier }}</span>
+                  <span class="text-base sm:text-lg font-extrabold text-[#181916] dark:text-[#fbe454]">
+                    {{ pkg.price }}<small v-if="pkg.priceUnit" class="text-[11px] font-normal text-[#6e7066] dark:text-neutral-400 ml-0.5">{{ pkg.priceUnit }}</small>
+                  </span>
+                </div>
+                <h3 class="text-xl font-bold uppercase tracking-tight text-[#181916] dark:text-white group-hover:text-[#4e6b38] dark:group-hover:text-[#fbe454] transition-colors mt-1.5">
+                  {{ pkg.name }}
+                </h3>
+                <div class="h-[1px] w-full bg-[#4e6b38]/35 dark:bg-[#fbe454]/35 mt-3.5" />
+              </div>
+
+              <p class="text-[13.5px] text-[#3a3c36] dark:text-[#cfcfcf] leading-relaxed">
                 {{ pkg.tagline }}
               </p>
 
-              <ul class="space-y-2 text-xs sm:text-[13px] text-neutral-700 dark:text-neutral-300">
-                <li v-for="(item, idx) in pkg.deliverables" :key="idx" class="flex items-start gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#54713d] dark:bg-[#fbe454] mt-1.5 flex-shrink-0"></span>
+              <ul class="space-y-2 text-xs sm:text-[13px] text-[#4a4c45] dark:text-neutral-300">
+                <li v-for="(item, idx) in pkg.deliverables" :key="idx" class="flex items-start gap-2.5">
+                  <span class="text-[#4e6b38] dark:text-[#fbe454] font-bold leading-snug">—</span>
                   <span class="leading-relaxed">{{ item }}</span>
                 </li>
               </ul>
 
-              <div v-if="pkg.note" class="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40 px-3 py-2 text-[11px] font-medium text-amber-900 dark:text-amber-200">
+              <div v-if="pkg.note" class="border-l-2 border-amber-500 pl-3 py-1 text-[11.5px] text-[#5e6057] dark:text-neutral-400">
                 {{ pkg.note }}
               </div>
             </div>
           </div>
 
-          <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-black/[0.06] dark:border-white/[0.07] space-y-3">
-            <div class="text-xs text-neutral-600 dark:text-neutral-400">
-              <strong class="text-[#54713d] dark:text-[#8fb573]">{{ $t('b2b.goal_label') }}</strong> {{ pkg.goal }}
+          <div class="px-5 sm:px-6 pb-5 pt-3.5 border-t border-[#181916]/10 dark:border-white/10 space-y-3">
+            <div class="text-xs text-[#5e6057] dark:text-neutral-400">
+              <strong class="uppercase tracking-wider text-[#181916] dark:text-neutral-200">{{ $t('b2b.goal_label') }}</strong> {{ pkg.goal }}
             </div>
-            <button
-              type="button"
-              @click.stop="selectPackage(pkg)"
-              :class="[
-                'w-full h-11 px-4 rounded-full font-bold text-sm transition active:scale-[0.98] flex items-center justify-center gap-1.5 whitespace-nowrap',
-                pkg.featured
-                  ? 'bg-[#54713d] hover:bg-[#435c30] text-white shadow-sm'
-                  : 'bg-[#f2f2ed] hover:bg-[#54713d] hover:text-white dark:bg-neutral-800 dark:hover:bg-[#54713d] text-neutral-900 dark:text-white',
-              ]">
-              <span>{{ pkg.cta }}</span>
-              <span aria-hidden="true">→</span>
-            </button>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e7066] dark:text-neutral-400 group-hover:text-[#181916] dark:group-hover:text-white transition-colors">
+                Chi tiết &amp; Demo
+              </span>
+              <button
+                type="button"
+                @click.stop="selectPackage(pkg)"
+                class="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-extrabold uppercase tracking-wider text-[#4e6b38] dark:text-[#fbe454] hover:text-[#181916] dark:hover:text-white transition-colors">
+                <span>{{ pkg.cta }}</span>
+                <span>↗</span>
+              </button>
+            </div>
           </div>
         </article>
 
-        <article class="flex flex-col justify-between rounded-[28px] p-6 sm:p-7 bg-gradient-to-br from-[#233318] to-[#54713d] text-white border border-white/15 shadow-md">
+        <!-- Ô thứ 6: SHOWREELS & DEMO SẢN PHẨM SMES góc vuông 0px -->
+        <article class="flex flex-col justify-between rounded-none p-6 sm:p-7 bg-[#0f140d] text-white border border-white/12">
           <div class="space-y-4">
-            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-[#fbe454] text-[11px] font-extrabold uppercase tracking-wider">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-[#fbe454]">
               {{ $t('b2b.diff_badge') }}
-            </span>
-            <h3 class="text-2xl font-extrabold leading-tight">
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold uppercase leading-snug">
               {{ $t('b2b.diff_title') }}
             </h3>
-            <p class="text-sm text-white/85 leading-relaxed">
+            <div class="h-[1px] w-full bg-[#fbe454]/45" />
+            <p class="text-[13.5px] text-[#cfcfcf] leading-relaxed">
               {{ $t('b2b.diff_desc') }}
             </p>
 
-            <!-- Nút ảnh Demo sản phẩm SMEs trọng tâm VINALENS NINH BÌNH -->
-            <div class="pt-1 space-y-1.5">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454]">
-                Nơi Demo sản phẩm thực tế của SMEs:
+            <div class="pt-1 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-widest text-[#fbe454]">
+                PORTFOLIO · DEMO SẢN PHẨM SMES:
               </div>
-              <div class="relative group/dbtn rounded-2xl overflow-hidden border border-[#fbe454]/45 hover:border-[#fbe454] shadow-lg bg-[#162111]">
-                <NuxtLink :to="localePath('/b2b/showcase')" class="block relative h-32 sm:h-36 w-full">
+              <div class="relative group/dbtn rounded-none overflow-hidden border border-white/20 hover:border-[#fbe454] bg-[#162111]">
+                <NuxtLink :to="localePath('/b2b/showcase')" class="block relative h-36 sm:h-40 w-full">
                   <img
                     :src="demoBannerImage"
                     alt="VINALENS Ninh Bình — Demo Sản Phẩm SMEs"
-                    class="w-full h-full object-cover object-[center_43%] transition-transform duration-500 group-hover/dbtn:scale-105 block" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15 pointer-events-none" />
-                  <span class="absolute bottom-2 right-2.5 px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-[11px] font-extrabold shadow">
-                    Xem sản phẩm SMEs →
+                    class="w-full h-full object-cover object-[center_43%] vl-photo-zoom block" />
+                  <span class="absolute bottom-0 right-0 px-3 py-1.5 bg-[#0f140d]/90 text-[#fbe454] text-[11px] font-extrabold uppercase tracking-wider">
+                    MỞ PORTFOLIO SMEs ↗
                   </span>
                 </NuxtLink>
                 <button
@@ -395,19 +397,19 @@ async function copyBrief() {
                   type="button"
                   :disabled="uploadingDemoBanner"
                   @click.stop.prevent="demoBannerInputRef?.click()"
-                  class="absolute top-2 right-2 z-10 px-2.5 py-1 rounded-full bg-black/75 hover:bg-[#fbe454] text-white hover:text-[#1c2b12] text-[10px] font-extrabold border border-white/25 backdrop-blur-md transition">
+                  class="absolute top-2 right-2 z-10 px-2.5 py-1 bg-black/80 hover:bg-[#fbe454] text-white hover:text-[#181916] text-[10px] font-bold uppercase tracking-wider transition">
                   {{ uploadingDemoBanner ? 'Đang tải...' : '📷 Đổi ảnh' }}
                 </button>
               </div>
             </div>
           </div>
 
-          <div class="pt-4 space-y-2.5">
+          <div class="pt-5 border-t border-white/15">
             <NuxtLink
               :to="localePath('/lens')"
-              class="w-full h-11 rounded-full bg-white text-[#233318] hover:bg-[#fbe454] font-bold text-sm transition flex items-center justify-center gap-1.5">
+              class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#fbe454] hover:text-white transition-colors">
               <span>{{ $t('b2b.explore_map_cta') }}</span>
-              <span aria-hidden="true">→</span>
+              <span>↗</span>
             </NuxtLink>
           </div>
         </article>
@@ -503,71 +505,78 @@ async function copyBrief() {
           </div>
         </div>
 
-        <div id="brief-form" class="lg:col-span-7 rounded-[28px] bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/10 p-6 sm:p-8 shadow-sm">
-          <div class="mb-5">
-            <span class="text-xs font-extrabold uppercase tracking-widest text-[#54713d] dark:text-[#8fb573]">{{ $t('b2b.form_eyebrow') }}</span>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-white mt-1">{{ $t('b2b.form_heading') }}</h3>
-            <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+        <!-- Form tư vấn kiểu 5bitagency: Input nền trong suốt chỉ có đường kẻ đáy 1px (border-b), CTA chữ + mũi tên chéo ↗ -->
+        <div id="brief-form" class="lg:col-span-7 bg-white dark:bg-[#151814] border border-[#181916]/12 dark:border-white/12 p-6 sm:p-9">
+          <div class="mb-7">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-[#4e6b38] dark:text-[#fbe454]">{{ $t('b2b.form_eyebrow') }}</span>
+              <span class="h-[1px] flex-1 bg-[#4e6b38]/35 dark:bg-[#fbe454]/35" />
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold uppercase text-[#181916] dark:text-white">{{ $t('b2b.form_heading') }}</h3>
+            <p class="text-xs sm:text-sm text-[#5e6057] dark:text-neutral-400 mt-1">
               {{ $t('b2b.form_desc') }}
             </p>
           </div>
 
-          <form @submit.prevent="submitBrief" class="space-y-4">
+          <form @submit.prevent="submitBrief" class="space-y-6">
             <div>
-              <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_pkg_label') }}</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5e6057] dark:text-neutral-400 mb-1.5">{{ $t('b2b.form_pkg_label') }}</label>
               <select
                 v-model="briefForm.selectedPackage"
-                class="w-full h-11 px-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm font-semibold outline-none focus:ring-2 focus:ring-[#54713d]">
-                <option v-for="pkg in packages" :key="pkg.code" :value="`${pkg.code} / ${pkg.tier} — ${pkg.name} (${pkg.price})`">
+                class="w-full h-11 bg-transparent border-b border-[#181916]/25 dark:border-white/25 focus:border-[#4e6b38] dark:focus:border-[#fbe454] text-sm font-semibold outline-none">
+                <option v-for="pkg in packages" :key="pkg.code" :value="`${pkg.code} / ${pkg.tier} — ${pkg.name} (${pkg.price})`" class="bg-white dark:bg-neutral-900">
                   {{ pkg.code }} / {{ pkg.tier }} — {{ pkg.name }} ({{ pkg.price }})
                 </option>
               </select>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_biz_label') }}</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5e6057] dark:text-neutral-400 mb-1.5">{{ $t('b2b.form_biz_label') }}</label>
                 <input
                   v-model="briefForm.businessName"
                   type="text"
                   required
                   :placeholder="$t('b2b.form_biz_ph')"
-                  class="w-full h-11 px-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm outline-none focus:ring-2 focus:ring-[#54713d]" />
+                  class="w-full h-11 bg-transparent border-b border-[#181916]/25 dark:border-white/25 focus:border-[#4e6b38] dark:focus:border-[#fbe454] text-sm outline-none" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_prov_label') }}</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5e6057] dark:text-neutral-400 mb-1.5">{{ $t('b2b.form_prov_label') }}</label>
                 <select
                   v-model="briefForm.province"
-                  class="w-full h-11 px-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm outline-none focus:ring-2 focus:ring-[#54713d]">
-                  <option v-for="prov in allProvinces" :key="prov" :value="prov">{{ prov }}</option>
+                  class="w-full h-11 bg-transparent border-b border-[#181916]/25 dark:border-white/25 focus:border-[#4e6b38] dark:focus:border-[#fbe454] text-sm outline-none">
+                  <option v-for="prov in allProvinces" :key="prov" :value="prov" class="bg-white dark:bg-neutral-900">{{ prov }}</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_contact_label') }}</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5e6057] dark:text-neutral-400 mb-1.5">{{ $t('b2b.form_contact_label') }}</label>
               <input
                 v-model="briefForm.contact"
                 type="text"
                 required
                 :placeholder="$t('b2b.form_contact_ph')"
-                class="w-full h-11 px-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm outline-none focus:ring-2 focus:ring-[#54713d]" />
+                class="w-full h-11 bg-transparent border-b border-[#181916]/25 dark:border-white/25 focus:border-[#4e6b38] dark:focus:border-[#fbe454] text-sm outline-none" />
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">{{ $t('b2b.form_goal_label') }}</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5e6057] dark:text-neutral-400 mb-1.5">{{ $t('b2b.form_goal_label') }}</label>
               <textarea
                 v-model="briefForm.goal"
-                rows="3"
+                rows="2"
                 :placeholder="$t('b2b.form_goal_ph')"
-                class="w-full p-4 rounded-2xl bg-[#f3f3ef] dark:bg-neutral-800 text-sm outline-none focus:ring-2 focus:ring-[#54713d]"></textarea>
+                class="w-full py-2.5 bg-transparent border-b border-[#181916]/25 dark:border-white/25 focus:border-[#4e6b38] dark:focus:border-[#fbe454] text-sm outline-none"></textarea>
             </div>
 
-            <button
-              type="submit"
-              class="w-full h-12 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white font-extrabold text-sm transition active:scale-[0.99] shadow-sm">
-              {{ $t('b2b.form_submit') }}
-            </button>
+            <div class="pt-2 flex justify-end">
+              <button
+                type="submit"
+                class="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold uppercase tracking-wider text-[#4e6b38] dark:text-[#fbe454] hover:text-[#181916] dark:hover:text-white border-b-2 border-current pb-1 transition-colors cursor-pointer">
+                <span>{{ $t('b2b.form_submit') }}</span>
+                <span>↗</span>
+              </button>
+            </div>
           </form>
 
           <div v-if="submittedBrief" class="mt-5 rounded-2xl bg-[#54713d]/10 dark:bg-[#54713d]/25 border border-[#54713d]/30 p-4 space-y-2.5">

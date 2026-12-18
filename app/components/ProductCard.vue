@@ -129,15 +129,16 @@ const pauseCardVideo = (e: Event) => {
   <article
     v-for="product in visibleProducts"
     :key="product.databaseId"
-    class="break-inside-avoid mb-4.5 sm:mb-5.5 relative group select-none vl-card-lift">
+    class="break-inside-avoid mb-6 sm:mb-7 relative group select-none">
     <NuxtLink
       :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
-      class="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#10120f]">
+      class="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0d0e0c]">
+      <!-- Khung ảnh chuẩn Studio / Agency (0px sharp print frame, không phủ màn đen làm đục ảnh) -->
       <div
         @mouseenter="playCardVideo"
         @mouseleave="pauseCardVideo"
         :class="[
-          'relative rounded-[18px] overflow-hidden bg-[#f1f0ea] dark:bg-[#191c18] ring-1 ring-[#181916]/[0.07] dark:ring-white/[0.08] shadow-[0_2px_10px_rgba(24,25,22,0.04)] group-hover:shadow-[0_14px_32px_-12px_rgba(24,25,22,0.16)] transition-shadow duration-200',
+          'relative rounded-none overflow-hidden bg-[#ecebe4] dark:bg-[#161815]',
           getFrameAspectClass(product.imageEffect),
         ]">
         <video
@@ -167,32 +168,31 @@ const pauseCardVideo = (e: Event) => {
 
         <span
           v-if="product.videoUrl"
-          class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-md text-white text-[10px] font-extrabold tracking-wide flex items-center gap-1 pointer-events-none z-10">
+          class="absolute top-2.5 left-2.5 px-2 py-0.5 bg-black/75 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 pointer-events-none z-10">
           <span>▶</span><span>{{ $t('card.video_badge') }}</span>
         </span>
 
+        <!-- Tem tròn đối tác SME Ninh Bình (như con dấu curator trên bản in ảnh góc vuông) -->
         <span
           v-if="isNinhBinhSme(product)"
           :title="`${product.businessName || 'Đối tác SME Ninh Bình'} · VINALENS Ninh Bình`"
-          class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.35)] ring-1 ring-white/40 pointer-events-none transition-transform duration-300 group-hover:scale-105">
+          class="absolute top-2.5 right-2.5 z-10 w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.32)] ring-1 ring-white/40 pointer-events-none transition-transform duration-300 group-hover:scale-105">
           <img
             src="/images/ninh-binh-sme-sticker.png"
             :alt="product.businessName || 'VINALENS Ninh Bình'"
             class="w-full h-full object-cover block" />
         </span>
 
-        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
-
         <button
           type="button"
           @click="handleQuickSave($event, product)"
           :aria-label="isSaved(product.databaseId) ? $t('card.unsave_place') : $t('card.save_place')"
           :class="[
-            'absolute z-10 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
-            isNinhBinhSme(product) ? 'bottom-2.5 right-2.5' : 'top-2 right-2 sm:top-2.5 sm:right-2.5',
+            'absolute z-10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+            isNinhBinhSme(product) ? 'bottom-2.5 right-2.5' : 'top-2.5 right-2.5',
             isSaved(product.databaseId)
-              ? 'bg-[#262622] text-white opacity-100'
-              : 'bg-[#54713d] hover:bg-[#435c30] text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',
+              ? 'bg-[#181916] text-white opacity-100'
+              : 'bg-[#181916]/85 hover:bg-[#4e6b38] text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',
           ]">
           {{ isSaved(product.databaseId) ? $t('card.saved') : $t('card.save') }}
         </button>
@@ -202,25 +202,20 @@ const pauseCardVideo = (e: Event) => {
             type="button"
             :aria-label="$t('card.prev_photo')"
             @click="stepSlide($event, product, -1)"
-            class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-neutral-900 shadow flex items-center justify-center text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white">
+            class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 bg-black/65 hover:bg-black text-white flex items-center justify-center text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity">
             ‹
           </button>
           <button
             type="button"
             :aria-label="$t('card.next_photo')"
             @click="stepSlide($event, product, 1)"
-            class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 text-neutral-900 shadow flex items-center justify-center text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white">
+            class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 bg-black/65 hover:bg-black text-white flex items-center justify-center text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity">
             ›
           </button>
         </template>
-
-        <span
-          class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/55 text-white text-[11px] font-semibold backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none truncate max-w-[78%]">
-          {{ product.province || product.location }}
-        </span>
       </div>
 
-      <div v-if="getImages(product).length > 1" class="flex items-center justify-center gap-1.5 mt-2">
+      <div v-if="getImages(product).length > 1" class="flex items-center gap-1 mt-2">
         <button
           v-for="(_, idx) in getImages(product)"
           :key="idx"
@@ -228,32 +223,29 @@ const pauseCardVideo = (e: Event) => {
           @click="setSlide($event, product.databaseId, idx)"
           :aria-label="$t('card.photo_num', { num: idx + 1 })"
           :class="[
-            'w-1.5 h-1.5 rounded-full transition-all',
+            'h-[2px] transition-all',
             getSlideIndex(product.databaseId) === idx
-              ? 'bg-neutral-800 dark:bg-white scale-125'
-              : 'bg-neutral-300 dark:bg-neutral-700 hover:bg-neutral-500',
+              ? 'w-5 bg-[#181916] dark:bg-white'
+              : 'w-2.5 bg-neutral-300 dark:bg-neutral-700 hover:bg-neutral-500',
           ]" />
       </div>
 
-      <div class="flex items-start justify-between gap-2 pt-2.5 px-0.5">
+      <!-- Caption editorial đặt hoàn toàn bên ngoài ảnh kèm đường kẻ mảnh -->
+      <div class="flex items-start justify-between gap-2 pt-2.5">
         <div class="min-w-0">
-          <h3 class="text-[13.5px] sm:text-[14px] font-semibold tracking-[-0.01em] text-[#181916] dark:text-[#f4f4ef] group-hover:text-[#3f582d] dark:group-hover:text-[#fbe454] transition-colors line-clamp-1 leading-snug">
+          <h3 class="text-[13.5px] sm:text-[14px] font-semibold tracking-[-0.01em] text-[#181916] dark:text-[#f4f4ef] group-hover:text-[#4e6b38] dark:group-hover:text-[#fbe454] transition-colors line-clamp-1 leading-snug">
             {{ product.name }}
           </h3>
-          <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
+          <div class="flex items-center gap-1.5 mt-1 min-w-0">
             <NuxtLink
               v-if="product.businessSlug"
               :to="localePath(`/business/${product.businessSlug}`)"
               @click.stop
-              class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#4e6b38] dark:text-[#fbe454] hover:underline truncate">
-              <img
-                v-if="product.businessLogo"
-                :src="product.businessLogo"
-                :alt="product.businessName"
-                class="w-4 h-4 rounded-full object-cover flex-shrink-0 ring-1 ring-black/10 dark:ring-white/15" />
+              class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#4e6b38] dark:text-[#fbe454] hover:underline truncate">
               <span class="truncate">{{ product.businessName }}</span>
+              <span aria-hidden="true">↗</span>
             </NuxtLink>
-            <p v-else class="text-xs text-[#5e6057] dark:text-[#a3a69c] truncate">
+            <p v-else class="text-[11.5px] font-medium uppercase tracking-wider text-[#6e7066] dark:text-[#9a9d93] truncate">
               {{ product.province || product.location }}
             </p>
           </div>
@@ -264,7 +256,7 @@ const pauseCardVideo = (e: Event) => {
           @click="toggleMenu($event, product.databaseId)"
           :aria-label="$t('card.options_aria')"
           :title="$t('card.options_title')"
-          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-[#5e6057] dark:text-neutral-400 hover:bg-[#ecebe4] dark:hover:bg-white/10 hover:text-[#181916] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38]">
+          class="w-7 h-7 flex items-center justify-center flex-shrink-0 text-[#6e7066] dark:text-neutral-400 hover:text-[#181916] dark:hover:text-white transition-colors focus-visible:outline-none">
           <span aria-hidden="true" class="text-sm leading-none font-bold tracking-tighter">•••</span>
         </button>
       </div>

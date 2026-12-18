@@ -700,16 +700,31 @@ onMounted(() => {
   const partner3DGroup = new THREE.Group();
   propsGroup.add(partner3DGroup);
 
-  const getPartnerIconSvg = (sector: string) => {
-    const s = (sector || '').toLowerCase();
+  const getPartnerKind = (sector: string, slug?: string, name?: string): 'boat' | 'village' | 'cafe' | 'house' => {
+    const s = `${sector || ''} ${slug || ''} ${name || ''}`.toLowerCase();
+    if (s.includes('thuyền') || s.includes('ben-thuyen') || s.includes('tour') || s.includes('trải nghiệm')) {
+      return 'boat';
+    }
+    if (s.includes('làng nghề') || s.includes('thủ công') || s.includes('lang-nghe')) {
+      return 'village';
+    }
     if (s.includes('đặc sản') || s.includes('coffee') || s.includes('ẩm thực')) {
-      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>';
+      return 'cafe';
     }
-    if (s.includes('làng nghề') || s.includes('thủ công')) {
-      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 10 4-6"/><path d="m19 10-4-6"/><path d="M2 10h20"/><path d="m3.5 10 1.6 9.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L20.5 10"/><path d="m9 14 6 3"/><path d="m15 14-6 3"/></svg>';
+    return 'house';
+  };
+
+  const getPartnerIconSvg = (kind: 'boat' | 'village' | 'cafe' | 'house') => {
+    if (kind === 'cafe') {
+      return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>';
     }
-    if (s.includes('tour') || s.includes('trải nghiệm')) {
-      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 .8 4 .8 6 0s4-.8 6 0 4 .8 6 0"/><path d="M4 15l3 3h10l3-3Z"/><path d="M12 4v11"/><path d="m12 4 6 8h-6"/></svg>';
+    if (kind === 'village') {
+      // Icon cụm nhiều ngôi nhà (Làng nghề)
+      return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8.2 12 4.5l4 3.7"/><path d="M1.5 13 6.5 9l5 4"/><path d="M3 12v8h7v-8"/><path d="M12.5 13 17.5 9l5 4"/><path d="M14 12v8h7v-8"/></svg>';
+    }
+    if (kind === 'boat') {
+      // Icon chiếc thuyền trên sông (Bến thuyền Tam Cốc)
+      return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.5V10a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 10v3.5"/><path d="M9.5 8.5V6h5v2.5"/><path d="M2 13.5h20l-2.8 4.3a2 2 0 0 1-1.7.9H6.5a2 2 0 0 1-1.7-.9L2 13.5Z"/><path d="M2 21.2c2-.8 4-.8 6 0s4 .8 6 0 4-.8 6 0"/></svg>';
     }
     return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>';
   };
@@ -723,7 +738,22 @@ onMounted(() => {
 
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xfbf8ee, roughness: 0.85, flatShading: true });
     const roofMat = new THREE.MeshStandardMaterial({ color: 0x54713d, roughness: 0.85, flatShading: true });
+    const tileRoofMat = new THREE.MeshStandardMaterial({ color: 0xb85233, roughness: 0.88, flatShading: true });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.85, flatShading: true });
     const accentMat = new THREE.MeshStandardMaterial({ color: 0xfbe454, roughness: 0.7, flatShading: true });
+
+    const makeMiniHouse = (w: number, h: number, d: number, rMat: THREE.Material) => {
+      const hg = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+      base.position.y = h * 0.5;
+      base.castShadow = true;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.88, h * 0.85, 4), rMat);
+      roof.position.y = h + h * 0.42;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      hg.add(base, roof);
+      return hg;
+    };
 
     partners.value.forEach((biz, idx) => {
       const lon = biz.geo_lng != null ? Number(biz.geo_lng) : 105.92 + (idx % 3) * 0.03;
@@ -731,24 +761,57 @@ onMounted(() => {
       const [x, y] = GEO(lon, lat);
       const wx = x * S;
       const wz = y * S;
+      const kind = getPartnerKind(biz.sector || '', biz.slug, biz.name);
 
-      // Dựng khối nhà 3D thu nhỏ cho đối tác ngay trên địa hình
+      // Dựng mô hình 3D thu nhỏ trên địa hình theo đúng loại hình (Thuyền / Cụm nhà làng nghề / Nhà đơn)
       const bGroup = new THREE.Group();
       bGroup.position.set(wx, 0, wz);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.14), wallMat);
-      base.position.y = 0.045;
-      base.castShadow = true;
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.08, 4), roofMat);
-      roof.position.y = 0.13;
-      roof.rotation.y = Math.PI / 4;
-      roof.castShadow = true;
-      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), accentMat);
-      beacon.position.y = 0.21;
-      bGroup.add(base, roof, beacon);
+
+      if (kind === 'boat') {
+        const boat = new THREE.Group();
+        boat.rotation.y = -0.35;
+        const hullMid = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.042, 0.085), woodMat);
+        hullMid.position.y = 0.024;
+        hullMid.castShadow = true;
+        const prow = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.08, 4), woodMat);
+        prow.rotation.z = -Math.PI / 2;
+        prow.rotation.x = Math.PI / 4;
+        prow.position.set(0.125, 0.028, 0);
+        prow.castShadow = true;
+        const stern = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.08, 4), woodMat);
+        stern.rotation.z = Math.PI / 2;
+        stern.rotation.x = Math.PI / 4;
+        stern.position.set(-0.125, 0.028, 0);
+        stern.castShadow = true;
+        const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.048, 0.068), roofMat);
+        canopy.position.y = 0.068;
+        canopy.castShadow = true;
+        boat.add(hullMid, prow, stern, canopy);
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 10), accentMat);
+        beacon.position.y = 0.17;
+        bGroup.add(boat, beacon);
+      } else if (kind === 'village') {
+        const hCenter = makeMiniHouse(0.13, 0.08, 0.11, roofMat);
+        hCenter.position.set(0, 0, -0.02);
+        const hLeft = makeMiniHouse(0.095, 0.062, 0.085, tileRoofMat);
+        hLeft.position.set(-0.105, 0, 0.055);
+        hLeft.rotation.y = 0.28;
+        const hRight = makeMiniHouse(0.095, 0.062, 0.085, tileRoofMat);
+        hRight.position.set(0.105, 0, 0.05);
+        hRight.rotation.y = -0.24;
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), accentMat);
+        beacon.position.y = 0.21;
+        bGroup.add(hCenter, hLeft, hRight, beacon);
+      } else {
+        const hMain = makeMiniHouse(0.16, 0.09, 0.14, roofMat);
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), accentMat);
+        beacon.position.y = 0.21;
+        bGroup.add(hMain, beacon);
+      }
       partner3DGroup.add(bGroup);
 
       // Pin dạng Icon tròn gọn đẹp; tên chỉ bung ra khi hover hoặc đang chọn
-      const iconHtml = getPartnerIconSvg(biz.sector || '');
+      const iconHtml = getPartnerIconSvg(kind);
       const el = mkEl('nb-pin nb-pin-partner', `<span class="nb-pin-ico">${iconHtml}</span><em>${biz.name}</em>`);
       el.addEventListener('click', () => {
         triggerPickPartner?.(idx);

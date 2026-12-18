@@ -31,9 +31,30 @@ export default defineEventHandler(async (event) => {
     image_effect?: string;
     description?: string;
     is_published?: boolean;
+    business_id?: number | null;
   }>(event);
 
   const updates: Record<string, any> = {};
+
+  if (body?.business_id !== undefined) {
+    if (body.business_id === null) {
+      updates.business_id = null;
+    } else {
+      const { data: biz } = await client
+        .from('businesses')
+        .select('id, name, owner_id')
+        .eq('id', Number(body.business_id))
+        .maybeSingle();
+      if (!biz) {
+        throw createError({ statusCode: 404, statusMessage: 'Không tìm thấy trang doanh nghiệp.' });
+      }
+      if (!isAdmin && biz.owner_id !== userId) {
+        throw createError({ statusCode: 403, statusMessage: 'Bạn chỉ được gắn bài viết vào trang doanh nghiệp của chính bạn.' });
+      }
+      updates.business_id = biz.id;
+      updates.author_name = biz.name;
+    }
+  }
 
   if (body?.title !== undefined) {
     const t = body.title.trim();

@@ -71,6 +71,8 @@ export default defineEventHandler(async (event) => {
     posts: visiblePosts,
     ratingAvg,
     ratingCount,
+    isOwner,
+    viewerIsAdmin,
     canManage: isOwner || viewerIsAdmin,
   };
 });

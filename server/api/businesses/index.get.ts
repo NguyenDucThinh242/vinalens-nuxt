@@ -1,13 +1,14 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server';
 
 export default defineEventHandler(async (event) => {
-  const query = getQuery(event) as { province?: string; sector?: string; mine?: string };
+  const query = getQuery(event) as { province?: string; sector?: string; mine?: string; all?: string };
 
   try {
     const client = await serverSupabaseClient<any>(event);
     let userId: string | null = null;
+    let isAdmin = false;
 
-    if (query.mine === '1') {
+    if (query.mine === '1' || query.all === '1') {
       try {
         const u = await serverSupabaseUser(event);
         userId = (u as any)?.id || (u as any)?.sub || null;
@@ -15,18 +16,24 @@ export default defineEventHandler(async (event) => {
         const { data } = await client.auth.getUser();
         userId = data?.user?.id || null;
       }
-      if (!userId) {
+      if (!userId && query.mine === '1') {
         return { businesses: [] };
+      }
+      if (userId && query.all === '1') {
+        const { data: adminFlag } = await client.rpc('is_admin');
+        isAdmin = Boolean(adminFlag);
       }
     }
 
     let req = client
       .from('businesses')
       .select('id, owner_id, name, slug, sector, logo_url, cover_url, description, province, region, address, geo_lat, geo_lng, status, created_at')
-      .order('created_at', { ascending: false });
+      .order('id', { ascending: true });
 
     if (query.mine === '1' && userId) {
       req = req.eq('owner_id', userId);
+    } else if (query.all === '1' && isAdmin) {
+      // Admin xem được cả approved lẫn pending
     } else {
       req = req.eq('status', 'approved');
     }

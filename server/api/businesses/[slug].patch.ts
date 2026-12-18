@@ -36,6 +36,7 @@ export default defineEventHandler(async (event) => {
     contact_email?: string | null;
     website_url?: string | null;
     amenities?: string[];
+    status?: 'approved' | 'pending';
     offerings?: Array<{
       name: string;
       description?: string;
@@ -62,6 +63,9 @@ export default defineEventHandler(async (event) => {
   if (body?.contact_email !== undefined) updates.contact_email = body.contact_email ? body.contact_email.trim() : null;
   if (body?.website_url !== undefined) updates.website_url = body.website_url ? body.website_url.trim() : null;
   if (Array.isArray(body?.amenities)) updates.amenities = body.amenities.map((s) => String(s).trim()).filter(Boolean);
+  if (adminFlag && body?.status && ['approved', 'pending'].includes(body.status)) {
+    updates.status = body.status;
+  }
 
   const { data: updated, error: upErr } = await client
     .from('businesses')

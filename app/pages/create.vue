@@ -55,10 +55,14 @@ onMounted(async () => {
   isAdmin.value = Boolean(adminFlag);
 
   try {
-    const bizRes: any = await $fetch('/api/businesses', { query: { mine: '1' } });
+    const bizQuery = isAdmin.value ? { all: '1' } : { mine: '1' };
+    const bizRes: any = await $fetch('/api/businesses', { query: bizQuery });
     myBusinesses.value = bizRes?.businesses || [];
-    if (!businessId.value && myBusinesses.value.length === 1) {
+    if (!editId.value && !businessId.value && !isAdmin.value && myBusinesses.value.length === 1) {
       businessId.value = myBusinesses.value[0].id;
+      if (!route.query.province && myBusinesses.value[0].province) {
+        province.value = myBusinesses.value[0].province;
+      }
     }
   } catch {}
 
@@ -76,6 +80,7 @@ onMounted(async () => {
       description.value = data.description;
       imageEffect.value = data.image_effect || 'none';
       videoUrl.value = data.video_url || '';
+      businessId.value = data.business_id || null;
       const loadedImgs = Array.isArray(data.images) && data.images.length > 0 ? data.images : [data.image_url];
       images.value = loadedImgs.filter(Boolean);
     }
@@ -358,6 +363,46 @@ const handleSubmit = async () => {
         </div>
 
         <div class="lg:col-span-7 space-y-4">
+          <!-- Chọn / Hiển thị Trang Doanh nghiệp gắn với bài viết -->
+          <div class="rounded-2xl bg-[#f7f6f1] dark:bg-neutral-800/70 border border-black/[0.06] dark:border-white/10 p-3.5 space-y-2">
+            <label class="block text-xs font-extrabold text-[#54713d] dark:text-[#fbe454] uppercase tracking-wider">
+              {{ isAdmin ? 'Quyền Admin · Chọn tư cách đăng bài' : 'Trang Doanh nghiệp của bạn' }}
+            </label>
+            <select
+              v-if="isAdmin || myBusinesses.length > 1"
+              v-model="businessId"
+              class="w-full h-10 px-3.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 outline-none text-xs font-bold">
+              <option v-if="isAdmin" :value="null">VINALENS Editorial (Bài biên tập Admin)</option>
+              <option v-for="b in myBusinesses" :key="b.id" :value="b.id">
+                SME: {{ b.name }} ({{ b.province }})
+              </option>
+            </select>
+            <div v-else-if="myBusinesses.length === 1" class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img
+                  v-if="myBusinesses[0].logo_url || myBusinesses[0].cover_url"
+                  :src="myBusinesses[0].logo_url || myBusinesses[0].cover_url"
+                  :alt="myBusinesses[0].name"
+                  class="w-8 h-8 rounded-full object-cover flex-shrink-0" />
+                <div class="min-w-0">
+                  <div class="font-extrabold text-neutral-900 dark:text-white truncate">{{ myBusinesses[0].name }}</div>
+                  <div class="text-[11px] text-neutral-500 truncate">{{ myBusinesses[0].province }} · Tự động gắn vào Page doanh nghiệp</div>
+                </div>
+              </div>
+              <NuxtLink
+                :to="localePath(`/business/${myBusinesses[0].slug}`)"
+                class="px-3 py-1 rounded-full bg-[#54713d]/15 text-[#54713d] dark:text-[#fbe454] font-bold whitespace-nowrap hover:underline">
+                Xem Page →
+              </NuxtLink>
+            </div>
+            <div v-else class="flex items-center justify-between gap-2 text-xs text-neutral-600 dark:text-neutral-300">
+              <span>Tài khoản của bạn chưa có Trang hồ sơ SME.</span>
+              <NuxtLink :to="localePath('/business/onboarding')" class="font-extrabold text-[#54713d] dark:text-[#fbe454] hover:underline">
+                + Tạo Page SME →
+              </NuxtLink>
+            </div>
+          </div>
+
           <div>
             <label class="block text-xs font-bold mb-1.5 text-neutral-600 dark:text-neutral-300">{{ $t('create_page.pin_title_label') }}</label>
             <input

@@ -19,6 +19,8 @@ const reviews = computed<any[]>(() => data.value?.reviews || []);
 const linkedPosts = computed<any[]>(() => data.value?.posts || []);
 const ratingAvg = computed<number | null>(() => data.value?.ratingAvg ?? null);
 const ratingCount = computed<number>(() => data.value?.ratingCount ?? 0);
+const isOwner = computed<boolean>(() => Boolean(data.value?.isOwner));
+const viewerIsAdmin = computed<boolean>(() => Boolean(data.value?.viewerIsAdmin));
 const canManage = computed<boolean>(() => Boolean(data.value?.canManage));
 
 useHead(() => ({
@@ -51,6 +53,9 @@ onMounted(() => {
       if (Array.isArray(list)) isFollowing.value = list.includes(slug.value);
     }
   } catch {}
+  if (route.query.edit === '1' && canManage.value) {
+    openEditor();
+  }
 });
 
 const toggleFollow = () => {
@@ -95,6 +100,33 @@ const asProductCards = computed(() => {
     };
   });
 });
+
+const supabase = useSupabaseClient<any>();
+const uploadingAsset = ref<'cover' | 'logo' | null>(null);
+
+const uploadPageImage = async (e: Event, kind: 'cover' | 'logo') => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file || !userId.value) return;
+  uploadingAsset.value = kind;
+  try {
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const path = `${userId.value}/biz-${kind}-${Date.now()}.${ext}`;
+    const { error: upErr } = await supabase.storage.from('post-images').upload(path, file);
+    if (upErr) throw upErr;
+    const { data: pub } = supabase.storage.from('post-images').getPublicUrl(path);
+    if (pub?.publicUrl) {
+      if (kind === 'cover') editForm.cover_url = pub.publicUrl;
+      else editForm.logo_url = pub.publicUrl;
+      push.success('Đã tải ảnh lên! Bấm "Lưu thay đổi hồ sơ" để áp dụng.');
+    }
+  } catch (err: any) {
+    push.error(err?.message || 'Không thể tải ảnh lên.');
+  } finally {
+    uploadingAsset.value = null;
+    input.value = '';
+  }
+};
 
 // Chỉnh sửa hồ sơ cho chủ doanh nghiệp / admin
 const editing = ref(false);
@@ -242,12 +274,26 @@ const formatPrice = (val: number | string) => {
 
         <div class="flex flex-wrap items-center gap-2">
           <div v-if="canManage" class="flex flex-wrap items-center gap-2">
+            <span
+              :class="[
+                'px-3 py-1.5 rounded-full text-[11px] font-extrabold',
+                isOwner
+                  ? 'bg-[#fbe454] text-[#1c2b12]'
+                  : 'bg-[#1c2b12] text-[#fbe454]',
+              ]">
+              {{ isOwner ? '✓ Chủ sở hữu Page này' : '⚡ Quyền Admin hỗ trợ' }}
+            </span>
             <button
               type="button"
               @click="editing ? (editing = false) : openEditor()"
               class="px-4 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-extrabold transition">
               {{ editing ? $t('business.close_editor') : $t('business.edit_profile') }}
             </button>
+            <NuxtLink
+              :to="localePath('/manage-posts')"
+              class="px-4 py-2 rounded-full bg-white dark:bg-neutral-800 border border-black/10 dark:border-white/15 text-xs font-extrabold text-neutral-800 dark:text-white hover:bg-neutral-100 transition">
+              Quản lý bài đăng Page
+            </NuxtLink>
             <NuxtLink
               :to="localePath(`/create?businessId=${business.id}&province=${encodeURIComponent(business.province)}`)"
               class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
@@ -281,13 +327,25 @@ const formatPrice = (val: number | string) => {
               <option value="Văn hoá & Đặc sản">{{ localizeSector('Văn hoá & Đặc sản', locale) }}</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">{{ $t('business.field_cover_url') }}</label>
-            <input v-model="editForm.cover_url" type="url" class="w-full h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold">{{ $t('business.field_cover_url') }}</label>
+            <div class="flex gap-2">
+              <input v-model="editForm.cover_url" type="url" class="flex-1 h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+              <label class="px-3 h-10 rounded-xl bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold flex items-center cursor-pointer whitespace-nowrap">
+                {{ uploadingAsset === 'cover' ? 'Đang tải...' : 'Tải ảnh bìa' }}
+                <input type="file" accept="image/*" class="sr-only" @change="(e) => uploadPageImage(e, 'cover')" />
+              </label>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">{{ $t('business.field_logo_url') }}</label>
-            <input v-model="editForm.logo_url" type="url" class="w-full h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold">{{ $t('business.field_logo_url') }}</label>
+            <div class="flex gap-2">
+              <input v-model="editForm.logo_url" type="url" class="flex-1 h-10 px-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm outline-none" />
+              <label class="px-3 h-10 rounded-xl bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-bold flex items-center cursor-pointer whitespace-nowrap">
+                {{ uploadingAsset === 'logo' ? 'Đang tải...' : 'Tải Logo' }}
+                <input type="file" accept="image/*" class="sr-only" @change="(e) => uploadPageImage(e, 'logo')" />
+              </label>
+            </div>
           </div>
         </div>
 

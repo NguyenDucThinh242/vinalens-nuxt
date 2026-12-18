@@ -54,15 +54,32 @@ const changeAvatar = async (e: Event) => {
   input.value = '';
 };
 const myPosts = ref<any[]>([]);
+const myBusinesses = ref<any[]>([]);
 
 const loadData = async () => {
   if (!userId.value) return;
   const { data: adminFlag } = await supabase.rpc('is_admin');
   isAdmin.value = Boolean(adminFlag);
 
-  const postsQuery = isAdmin.value
-    ? supabase.from('posts').select('*').order('created_at', { ascending: false })
-    : supabase.from('posts').select('*').eq('user_id', userId.value).order('created_at', { ascending: false });
+  let bizList: any[] = [];
+  if (!isAdmin.value) {
+    try {
+      const bizRes = await $fetch<any>('/api/businesses', { query: { mine: '1' } });
+      bizList = bizRes?.businesses || [];
+    } catch {}
+  }
+  myBusinesses.value = bizList;
+
+  // Tách bạch: Admin ở trang tài khoản chỉ hiển thị bài biên tập của Admin (không trộn bài của các SMEs), còn SME chỉ thấy bài thuộc SME đó
+  let postsQuery = supabase.from('posts').select('*').order('created_at', { ascending: false });
+  if (isAdmin.value) {
+    postsQuery = postsQuery.is('business_id', null);
+  } else if (bizList.length) {
+    const ownedIds = bizList.map((b) => Number(b.id)).join(',');
+    postsQuery = postsQuery.or(`user_id.eq.${userId.value},business_id.in.(${ownedIds})`);
+  } else {
+    postsQuery = postsQuery.eq('user_id', userId.value);
+  }
 
   const [{ data: profile }, { data: posts }] = await Promise.all([
     supabase.from('profiles').select('display_name, avatar_url').eq('id', userId.value).maybeSingle(),
@@ -205,17 +222,64 @@ const handleSignOut = async () => {
       </form>
     </div>
 
+    <!-- Khu vực Quản lý Page riêng cho SME -->
+    <div
+      v-if="canPublish && !isAdmin && myBusinesses.length"
+      class="rounded-[32px] bg-gradient-to-r from-[#233318] via-[#3f572c] to-[#54713d] text-white shadow-sm p-6 lg:p-7 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[#fbe454] text-[10px] font-black uppercase tracking-wider mb-1">
+            Trang Doanh nghiệp (SME Page)
+          </span>
+          <h2 class="text-xl font-black">Quản lý Trang &amp; Hồ sơ Doanh nghiệp của bạn</h2>
+        </div>
+        <NuxtLink
+          :to="localePath('/manage-posts')"
+          class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-extrabold transition">
+          Quản lý toàn bộ bài đăng →
+        </NuxtLink>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div
+          v-for="mb in myBusinesses"
+          :key="mb.id"
+          class="rounded-2xl bg-white/10 border border-white/15 p-3.5 flex items-center gap-3.5">
+          <img
+            v-if="mb.cover_url || mb.logo_url"
+            :src="mb.cover_url || mb.logo_url"
+            :alt="mb.name"
+            class="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-extrabold truncate">{{ mb.name }}</div>
+            <div class="text-xs text-white/75 truncate">{{ mb.province }} · {{ mb.sector }}</div>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <NuxtLink
+                :to="localePath(`/business/${mb.slug}?edit=1`)"
+                class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-[11px] font-extrabold">
+                Sửa Page &amp; Bảng giá →
+              </NuxtLink>
+              <NuxtLink
+                :to="localePath(`/business/${mb.slug}`)"
+                class="px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold">
+                Xem Page
+              </NuxtLink>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div v-if="canPublish" class="rounded-[32px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm p-6 lg:p-8">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-2">
-          <h2 class="text-xl font-bold">{{ isAdmin ? $t('settings.admin_posts_heading') : $t('settings.my_posts_heading') }}</h2>
+          <h2 class="text-xl font-bold">{{ isAdmin ? 'Bài biên tập của Admin (tách riêng với SMEs)' : $t('settings.my_posts_heading') }}</h2>
           <span v-if="isAdmin" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#53713a] text-white">{{ $t('settings.admin_badge') }}</span>
         </div>
         <div class="flex items-center gap-2">
           <NuxtLink
             :to="localePath('/manage-posts')"
             class="px-4 py-2 rounded-full bg-neutral-100 dark:bg-neutral-800 hover:opacity-85 text-xs font-bold transition">
-            {{ $t('nav.manage_posts') }}
+            {{ isAdmin ? 'Quản lý cả Admin & SMEs →' : $t('nav.manage_posts') }}
           </NuxtLink>
           <NuxtLink
             :to="localePath('/create')"

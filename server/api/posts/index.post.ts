@@ -13,7 +13,7 @@ const toSlug = (text: string) =>
   Date.now().toString().slice(-4);
 
 export default defineEventHandler(async (event) => {
-  const { client, user, userId } = await requireBusinessOrAdmin(event);
+  const { client, user, userId, isAdmin } = await requireBusinessOrAdmin(event);
 
   const body = await readBody<{
     title?: string;
@@ -55,7 +55,36 @@ export default defineEventHandler(async (event) => {
     .eq('id', userId)
     .maybeSingle();
 
+  let targetBusiness: { id: number; name: string; owner_id: string | null } | null = null;
+
+  if (body?.business_id) {
+    const { data: biz } = await client
+      .from('businesses')
+      .select('id, name, owner_id')
+      .eq('id', Number(body.business_id))
+      .maybeSingle();
+
+    if (!biz) {
+      throw createError({ statusCode: 404, statusMessage: 'Không tìm thấy hồ sơ doanh nghiệp gắn với bài viết.' });
+    }
+    if (!isAdmin && biz.owner_id !== userId) {
+      throw createError({ statusCode: 403, statusMessage: 'Bạn chỉ được đăng bài cho trang doanh nghiệp do tài khoản của bạn sở hữu.' });
+    }
+    targetBusiness = biz;
+  } else if (!isAdmin) {
+    // Tự động gắn vào doanh nghiệp của SME đang đăng nhập nếu họ sở hữu duy nhất 1 trang
+    const { data: ownedBizList } = await client
+      .from('businesses')
+      .select('id, name, owner_id')
+      .eq('owner_id', userId)
+      .order('id', { ascending: true });
+    if (Array.isArray(ownedBizList) && ownedBizList.length === 1) {
+      targetBusiness = ownedBizList[0]!;
+    }
+  }
+
   const authorName =
+    targetBusiness?.name ||
     profile?.display_name ||
     user?.user_metadata?.display_name ||
     user?.email?.split('@')[0] ||
@@ -78,8 +107,8 @@ export default defineEventHandler(async (event) => {
     description: description || `${title} — ${province}`,
   };
 
-  if (body?.business_id) {
-    insertPayload.business_id = Number(body.business_id);
+  if (targetBusiness?.id) {
+    insertPayload.business_id = targetBusiness.id;
   }
 
   const { data, error } = await client.from('posts').insert(insertPayload).select('*').single();

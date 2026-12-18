@@ -705,6 +705,12 @@ onMounted(() => {
     if (s.includes('đặc sản') || s.includes('coffee') || s.includes('ẩm thực')) {
       return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>';
     }
+    if (s.includes('làng nghề') || s.includes('thủ công')) {
+      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 10 4-6"/><path d="m19 10-4-6"/><path d="M2 10h20"/><path d="m3.5 10 1.6 9.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L20.5 10"/><path d="m9 14 6 3"/><path d="m15 14-6 3"/></svg>';
+    }
+    if (s.includes('tour') || s.includes('trải nghiệm')) {
+      return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 .8 4 .8 6 0s4-.8 6 0 4 .8 6 0"/><path d="M4 15l3 3h10l3-3Z"/><path d="M12 4v11"/><path d="m12 4 6 8h-6"/></svg>';
+    }
     return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>';
   };
 

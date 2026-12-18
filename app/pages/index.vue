@@ -260,41 +260,48 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       </div>
     </div>
 
-    <!-- Khối Spotlight Kép chuẩn Taste Skill 2.5: nền phẳng sang trọng, viền mảnh 1px, chuyển động tinh tế -->
+    <!-- Khối Spotlight Kép chuẩn Taste Skill 2.5: Art Map Việt Nam 34 tỉnh + Map Ninh Bình 3D kèm logo VINALENS -->
     <div class="vl-hero-enter mb-6 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-      <div class="lg:col-span-7 rounded-[22px] bg-[#1f2e16] dark:bg-[#182412] text-white px-5 sm:px-6 py-4.5 flex flex-col justify-between gap-3.5 ring-1 ring-white/12 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
-        <div class="space-y-2">
+      <div class="lg:col-span-7 group relative overflow-hidden rounded-[22px] bg-[#1a2815] text-white px-5 sm:px-6 py-4.5 min-h-[168px] lg:h-[184px] flex flex-col justify-between gap-3.5 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
+        <img
+          src="/images/vietnam-art-map-banner.jpg"
+          alt="Art Map Việt Nam 34 tỉnh thành"
+          class="absolute inset-0 w-full h-full object-cover object-[74%_center] vl-photo-zoom pointer-events-none select-none" />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#162211]/92 via-[#1a2815]/55 to-transparent pointer-events-none" />
+
+        <div class="relative z-10 space-y-2 max-w-md">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#181916] text-[10px] font-extrabold uppercase tracking-wider">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#181916] text-[10px] font-extrabold uppercase tracking-wider shadow-2xs">
               {{ $t('home.b2b_badge') }}
             </span>
-            <span class="text-[11px] font-medium text-white/70">
+            <span class="text-[11px] font-medium text-white/85 drop-shadow-2xs">
               34 tỉnh thành · 5 SMEs Ninh Bình · Demo thực tế
             </span>
           </div>
-          <p class="text-sm sm:text-[16px] font-semibold tracking-[-0.01em] text-[#fbfaf7] leading-snug">
+          <p class="text-sm sm:text-[16.5px] font-bold tracking-[-0.01em] text-[#fbfaf7] leading-snug drop-shadow-xs">
             {{ $t('home.b2b_desc') }}
           </p>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-white/10">
+
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-white/15">
           <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
             <NuxtLink
               :to="localePath('/business')"
-              class="group inline-flex items-center gap-1 text-[#fbe454] hover:text-white transition-colors">
+              class="group/lnk inline-flex items-center gap-1 text-[#fbe454] hover:text-white transition-colors drop-shadow-2xs">
               <span>5 SMEs Ninh Bình</span>
               <span aria-hidden="true" class="vl-arrow">→</span>
             </NuxtLink>
-            <span class="text-white/25">·</span>
+            <span class="text-white/35">·</span>
             <NuxtLink
               :to="localePath('/b2b/showcase')"
-              class="group inline-flex items-center gap-1 text-white/85 hover:text-[#fbe454] transition-colors">
+              class="group/lnk inline-flex items-center gap-1 text-white/95 hover:text-[#fbe454] transition-colors drop-shadow-2xs">
               <span>Kho Demo sản phẩm</span>
               <span aria-hidden="true" class="vl-arrow">→</span>
             </NuxtLink>
           </div>
           <NuxtLink
             :to="localePath('/b2b#packages')"
-            class="vl-btn group px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f4db3b] text-[#181916] text-xs font-extrabold whitespace-nowrap shadow-2xs inline-flex items-center gap-1">
+            class="vl-btn px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f4db3b] text-[#181916] text-xs font-extrabold whitespace-nowrap shadow-sm inline-flex items-center gap-1">
             <span>{{ $t('home.b2b_cta') }}</span>
           </NuxtLink>
         </div>
@@ -302,16 +309,15 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 
       <NuxtLink
         :to="localePath('/lens?view=ninh-binh-3d')"
-        class="lg:col-span-5 group relative h-40 sm:h-44 lg:h-[176px] rounded-[22px] overflow-hidden ring-1 ring-[#181916]/12 dark:ring-white/15 hover:ring-[#fbe454] shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)] vl-card-lift bg-[#162111]">
+        class="lg:col-span-5 group relative h-44 sm:h-48 lg:h-[184px] rounded-[22px] overflow-hidden ring-1 ring-[#181916]/12 dark:ring-white/15 hover:ring-[#fbe454] shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)] vl-card-lift bg-[#cfdfd5]">
         <img
-          src="/images/vinalens-ninh-binh-banner.jpg"
+          src="/images/ninh-binh-3d-map-banner.jpg"
           :alt="$t('home.nb3d_title')"
-          class="w-full h-full object-cover object-[center_45%] vl-photo-zoom block" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none" />
-        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#181916]/70 backdrop-blur-md border border-white/20 text-[#fbe454] text-[10px] font-extrabold uppercase tracking-wider">
+          class="w-full h-full object-cover object-center vl-photo-zoom block" />
+        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#181916]/80 backdrop-blur-md border border-white/20 text-[#fbe454] text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
           {{ $t('home.nb3d_badge') }}
         </span>
-        <span class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-[#181916]/85 group-hover:bg-[#fbe454] group-hover:text-[#181916] backdrop-blur-md border border-[#fbe454]/45 text-[#fbe454] text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap shadow-sm">
+        <span class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-[#181916]/88 group-hover:bg-[#fbe454] group-hover:text-[#181916] backdrop-blur-md border border-[#fbe454]/45 text-[#fbe454] text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap shadow-md">
           {{ $t('home.nb3d_cta') }}
         </span>
       </NuxtLink>

@@ -88,14 +88,14 @@ onClickOutside(onClickOutsideRef, () => {
         class="hidden sm:block h-7 lg:h-[30px] w-auto object-contain" />
     </NuxtLink>
 
-    <!-- Thanh tìm kiếm kiến trúc góc sắc gọn gàng kiểu Studio / Agency -->
+    <!-- Airbnb + Pinterest inspired tactile search pill -->
     <div class="flex flex-1 min-w-0">
       <div
         :class="[
-          'flex h-10 sm:h-10.5 w-full items-center px-3.5 gap-2.5 transition-colors duration-150 border-b',
+          'flex h-10 sm:h-11 w-full items-center rounded-full px-3.5 sm:px-4 gap-2.5 transition-all duration-150 border',
           suggestionMenu
-            ? 'bg-white dark:bg-[#171a16] border-[#4e6b38] dark:border-[#fbe454]'
-            : 'bg-transparent hover:bg-black/[0.025] dark:hover:bg-white/[0.03] border-[#181916]/20 dark:border-white/20 hover:border-[#181916]/45 dark:hover:border-white/45',
+            ? 'bg-white dark:bg-[#171a16] border-[#4e6b38] ring-4 ring-[#4e6b38]/12 dark:ring-[#fbe454]/12'
+            : 'bg-white dark:bg-[#171a16] border-[#181916]/[0.1] dark:border-white/[0.1] shadow-[0_2px_8px_rgba(24,25,22,0.035)] hover:border-[#181916]/25 dark:hover:border-white/25',
         ]">
         <UIcon name="i-iconamoon-search-bold" size="17" class="text-[#5e6057] dark:text-neutral-400 flex-shrink-0" aria-hidden="true" />
         <input
@@ -161,17 +161,17 @@ onClickOutside(onClickOutsideRef, () => {
         </button>
       </div>
 
-      <nav :aria-label="$t('header.b2b_services')" class="hidden md:flex items-center gap-4 mr-1">
+      <nav :aria-label="$t('header.b2b_services')" class="hidden md:flex items-center gap-1.5 mr-0.5">
         <NuxtLink
           :to="localePath('/b2b#about-us')"
-          class="text-xs font-bold uppercase tracking-wider text-[#33352f] dark:text-neutral-300 hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition-colors whitespace-nowrap">
+          class="vl-btn h-9 px-3.5 rounded-full text-xs font-semibold text-[#33352f] dark:text-neutral-200 hover:bg-[#f3f2ec] dark:hover:bg-white/10 flex items-center whitespace-nowrap">
           {{ $t('header.about_us') }}
         </NuxtLink>
         <NuxtLink
           :to="localePath('/b2b')"
-          class="text-xs font-extrabold uppercase tracking-wider text-[#4e6b38] dark:text-[#fbe454] hover:text-[#181916] dark:hover:text-white flex items-center gap-1 whitespace-nowrap transition-colors">
+          class="vl-btn group h-9 px-4 rounded-full bg-[#1f2e16] hover:bg-[#2d4220] dark:bg-[#fbe454] dark:hover:bg-[#f4db3b] text-[#fbe454] dark:text-[#181916] font-bold text-xs flex items-center gap-1.5 whitespace-nowrap shadow-2xs">
           <span>{{ $t('header.b2b_services') }}</span>
-          <span aria-hidden="true">↗</span>
+          <span aria-hidden="true" class="vl-arrow">→</span>
         </NuxtLink>
       </nav>
       <NuxtLink
@@ -225,7 +225,7 @@ onClickOutside(onClickOutsideRef, () => {
             v-for="(product, i) in searchResults"
             :key="i"
             class="group select-none vl-card-lift">
-            <div class="relative aspect-[2/3] rounded-none overflow-hidden bg-[#ecebe4] dark:bg-neutral-800">
+            <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#f3f2ec] dark:bg-neutral-800 ring-1 ring-black/[0.06] dark:ring-white/10">
               <img
                 :alt="product.name"
                 :src="product.image.sourceUrl"

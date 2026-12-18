@@ -71,19 +71,20 @@ const cleanMetricLabel = (label: string) => label.replace(/\s*\(mẫu\)\s*/gi, '
 <template>
   <div class="max-w-6xl mx-auto px-4 lg:px-8 py-6 pb-16 space-y-6">
     <!-- Top bar: Quay lại -->
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#181916]/12 dark:border-white/12 pb-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <NuxtLink
         :to="localePath('/b2b#packages')"
-        class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#181916] dark:text-neutral-200 hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition">
-        <span>← {{ $t('general.go_back') }}</span>
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#1a1a1a] border border-black/[0.08] dark:border-white/[0.1] text-sm font-bold text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
+        <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" />
+        <span>{{ $t('general.go_back') }}</span>
       </NuxtLink>
 
       <NuxtLink
         v-if="pkg"
         :to="localePath({ path: '/b2b', query: { pkg: pkg.slug }, hash: '#brief-form' })"
-        class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#4e6b38] dark:text-[#fbe454] hover:text-[#181916] dark:hover:text-white transition">
+        class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
         <span>{{ pkg.cta }}</span>
-        <span aria-hidden="true">↗</span>
+        <span aria-hidden="true">→</span>
       </NuxtLink>
     </div>
 
@@ -101,32 +102,34 @@ const cleanMetricLabel = (label: string) => label.replace(/\s*\(mẫu\)\s*/gi, '
 
     <!-- Chi tiết gói & Khung Demo Sản Phẩm Thực Tế (không còn phần Ví dụ minh hoạ) -->
     <template v-else>
-      <!-- Hero card của gói kiểu Agency Split góc vuông 0px -->
-      <section class="relative overflow-hidden rounded-none bg-[#0f140d] text-white border border-white/12">
+      <!-- Hero card của gói -->
+      <section class="relative overflow-hidden rounded-[32px] bg-[#1a2613] text-white border border-white/10 shadow-lg">
         <div class="grid grid-cols-1 lg:grid-cols-12">
-          <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-5">
+          <div class="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-between space-y-5">
             <div class="space-y-3">
-              <div class="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-widest text-[#fbe454]">
-                <span>{{ pkg.code }} / {{ pkg.tier }}</span>
-                <span>—</span>
-                <span class="text-white">{{ pkg.price }} {{ pkg.priceUnit || '' }}</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-white/15 text-[#fbe454] text-[11px] font-extrabold uppercase tracking-wider">
+                  {{ pkg.code }} / {{ pkg.tier }}
+                </span>
+                <span class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1a2613] text-[11px] font-extrabold">
+                  {{ pkg.price }} {{ pkg.priceUnit || '' }}
+                </span>
               </div>
-              <h1 class="text-2xl sm:text-4xl font-bold uppercase tracking-tight leading-tight">
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
                 Gói {{ pkg.code }} · {{ pkg.name }}
               </h1>
-              <div class="h-[1px] w-full bg-[#fbe454]/45" />
-              <p class="text-sm sm:text-base text-[#cfcfcf] leading-relaxed">
+              <p class="text-sm sm:text-base text-white/85 leading-relaxed">
                 {{ pkg.tagline }}
               </p>
             </div>
 
-            <div class="pt-3 border-t border-white/15">
-              <div class="text-xs uppercase tracking-widest font-bold text-[#fbe454] mb-3">
+            <div class="pt-2 border-t border-white/15">
+              <div class="text-xs uppercase tracking-wider font-bold text-[#fbe454] mb-2">
                 {{ $t('b2b.demo_deliverables') }}
               </div>
-              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-white/90">
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-white/90">
                 <li v-for="(item, idx) in pkg.deliverables" :key="idx" class="flex items-start gap-2">
-                  <span class="text-[#fbe454] font-bold">—</span>
+                  <UIcon name="i-heroicons-check-circle" class="w-4 h-4 text-[#fbe454] flex-shrink-0 mt-0.5" />
                   <span class="leading-relaxed">{{ item }}</span>
                 </li>
               </ul>
@@ -134,7 +137,8 @@ const cleanMetricLabel = (label: string) => label.replace(/\s*\(mẫu\)\s*/gi, '
           </div>
 
           <div class="lg:col-span-5 relative min-h-[260px]">
-            <img :src="getPackageImage(pkg.slug, pkg.image)" :alt="pkg.name" class="w-full h-full object-cover block" />
+            <img :src="getPackageImage(pkg.slug, pkg.image)" :alt="pkg.name" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#1a2613] via-transparent to-black/25"></div>
 
             <!-- Admin đổi ảnh gói -->
             <template v-if="isAdmin">
@@ -143,49 +147,66 @@ const cleanMetricLabel = (label: string) => label.replace(/\s*\(mẫu\)\s*/gi, '
                 type="button"
                 :disabled="uploadingPkgImg"
                 @click="pkgImgInputRef?.click()"
-                class="absolute top-3 right-3 z-10 px-3 py-1.5 bg-black/80 hover:bg-[#fbe454] text-white hover:text-[#181916] text-xs font-bold uppercase tracking-wider transition">
+                class="absolute top-3.5 right-3.5 z-10 px-3 py-1.5 rounded-full bg-black/75 hover:bg-[#fbe454] text-white hover:text-[#1c2b12] text-xs font-extrabold border border-white/25 backdrop-blur-md transition shadow">
                 {{ uploadingPkgImg ? 'Đang tải...' : '📷 Đổi ảnh gói' }}
               </button>
             </template>
+
+            <div class="absolute bottom-4 left-4 right-4 rounded-2xl bg-black/65 backdrop-blur-md border border-white/15 p-3.5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454]">
+                Mục tiêu triển khai
+              </div>
+              <div class="text-sm font-bold text-white mt-0.5">{{ pkg.goal }}</div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- KHUNG PORTFOLIO / DEMO SẢN PHẨM THỰC TẾ CỦA SMES kiểu SHOWREELS 5bitagency (0px sharp frame) -->
-      <section class="space-y-4 pt-2">
-        <div class="flex items-center gap-4">
-          <h2 class="text-base sm:text-xl font-bold uppercase tracking-wide whitespace-nowrap">
-            <span class="text-[#4e6b38] dark:text-[#fbe454]">SHOWREELS</span>
-            <span class="text-[#181916] dark:text-white ml-1.5">· NƠI DEMO SẢN PHẨM SMEs</span>
-          </h2>
-          <div class="h-[1px] flex-1 bg-[#4e6b38] dark:bg-[#fbe454]/60" />
+      <!-- KHUNG MỚI: NƠI DEMO SẢN PHẨM THỰC TẾ CỦA SMES (Nút ảnh trọng tâm VINALENS NINH BÌNH) -->
+      <section class="rounded-[30px] border border-[#54713d]/25 dark:border-[#fbe454]/25 bg-white dark:bg-[#181818] p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="space-y-1">
+            <span class="inline-block px-3 py-0.5 rounded-full bg-[#54713d]/12 dark:bg-[#fbe454]/15 text-[#54713d] dark:text-[#fbe454] text-[11px] font-extrabold uppercase tracking-wider">
+              NƠI DEMO SẢN PHẨM THỰC TẾ
+            </span>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-neutral-900 dark:text-white">
+              Trải Nghiệm Sản Phẩm Đã Triển Khai Của Đối Tác SMEs
+            </h2>
+            <p class="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
+              Bấm vào khung hình bên dưới để mở trang tổng hợp toàn bộ bài đăng hình ảnh &amp; video thực tế của các SMEs trên hệ thống VINALENS.
+            </p>
+          </div>
         </div>
 
-        <div class="relative group rounded-none overflow-hidden border border-[#181916]/15 dark:border-white/15 hover:border-[#4e6b38] dark:hover:border-[#fbe454] bg-[#0f140d] transition-colors">
+        <!-- Nút bấm hình ảnh trọng tâm VINALENS NINH BÌNH -->
+        <div class="relative group rounded-2xl sm:rounded-[26px] overflow-hidden border-2 border-[#54713d]/35 hover:border-[#fbe454] shadow-xl bg-[#162312] transition-all duration-300 hover:-translate-y-0.5">
           <NuxtLink
             :to="localePath('/b2b/showcase')"
-            class="block relative h-52 sm:h-68 lg:h-[280px] w-full cursor-pointer">
+            class="block relative h-48 sm:h-64 lg:h-[270px] w-full cursor-pointer">
             <img
               :src="demoBannerImage"
               alt="VINALENS Ninh Bình — Xem toàn bộ sản phẩm Demo SMEs"
-              class="w-full h-full object-cover object-[center_43%] vl-photo-zoom block" />
-            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent px-5 py-4 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-white/90">
-                Tổng hợp bài đăng hình ảnh &amp; video thực tế của 5 SMEs Ninh Bình
+              class="w-full h-full object-cover object-[center_43%] transition-transform duration-700 group-hover:scale-[1.03] block" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15 pointer-events-none" />
+
+            <div class="absolute bottom-3.5 left-4 right-4 sm:bottom-5 sm:left-6 sm:right-6 flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-xs font-bold">
+                Tổng hợp bài đăng hình ảnh &amp; video của 5 SMEs Ninh Bình
               </span>
-              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#fbe454] group-hover:text-white transition-colors">
-                MỞ PORTFOLIO DEMO SMES ↗
+              <span class="px-4 py-2 rounded-full bg-[#fbe454] group-hover:bg-white text-[#1c2b12] text-xs sm:text-sm font-extrabold shadow-md transition-colors">
+                Mở trang Demo sản phẩm SMEs →
               </span>
             </div>
           </NuxtLink>
 
+          <!-- Admin có quyền thay đổi ảnh nút Demo này -->
           <template v-if="isAdmin">
             <input ref="demoBtnInputRef" type="file" accept="image/*" class="hidden" @change="onPickDemoBtnImg" />
             <button
               type="button"
               :disabled="uploadingDemoBtn"
               @click.stop.prevent="demoBtnInputRef?.click()"
-              class="absolute top-3 right-3 z-10 px-3 py-1.5 bg-black/80 hover:bg-[#fbe454] text-white hover:text-[#181916] text-xs font-bold uppercase tracking-wider transition">
+              class="absolute top-3.5 right-3.5 z-10 px-3.5 py-1.5 rounded-full bg-black/75 hover:bg-[#fbe454] text-white hover:text-[#1c2b12] text-xs font-extrabold border border-white/25 backdrop-blur-md transition shadow">
               {{ uploadingDemoBtn ? 'Đang tải...' : '📷 Đổi ảnh nút Demo' }}
             </button>
           </template>

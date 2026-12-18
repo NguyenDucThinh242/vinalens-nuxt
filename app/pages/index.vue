@@ -41,6 +41,7 @@ const hasFetched = ref(false);
 const activeTabKey = computed(() => {
   const cat = route.query.category?.toString() || '';
   if (cat === 'about-us') return 'about-us';
+  if (cat === 'for-you') return '';
   if (TAB_KEYS.value.has(cat)) return cat;
   return '';
 });
@@ -49,7 +50,7 @@ const activeRegionOrProvince = computed(() => {
   const cat = route.query.category?.toString() || '';
   const prov = route.query.province?.toString() || '';
   if (prov) return prov;
-  if (cat && cat !== 'about-us' && !TAB_KEYS.value.has(cat)) return cat;
+  if (cat && cat !== 'about-us' && cat !== 'for-you' && !TAB_KEYS.value.has(cat)) return cat;
   return '';
 });
 
@@ -94,13 +95,22 @@ function buildSmeBoostedFeed(nodes: any[], randomize: boolean, shouldBoostSme: b
     return randomize ? shuffleArray(nodes) : nodes;
   }
 
-  const smeNodes = nodes.filter((p) => Boolean(p?.businessId));
-  const otherNodes = nodes.filter((p) => !p?.businessId);
+  // Luôn ghim 2 bài mới đăng gần nhất (từ bất kỳ tab con nào: Con người, Làng nghề, Ẩm thực, Di sản, Trải nghiệm, Lễ hội...)
+  // lên ngay hàng đầu của "Dành cho bạn" để bài vừa đăng ở bất kỳ phương diện nào cũng hiện tức thì ở khung cha Dành cho bạn.
+  const userCreatedSorted = [...nodes]
+    .filter((p) => p?.userId != null || p?.businessId != null)
+    .sort((a, b) => Number(b.databaseId || 0) - Number(a.databaseId || 0));
+  const pinnedNewest = userCreatedSorted.slice(0, 2);
+  const pinnedIds = new Set(pinnedNewest.map((p) => Number(p.databaseId)));
+
+  const remainingNodes = nodes.filter((p) => !pinnedIds.has(Number(p.databaseId)));
+  const smeNodes = remainingNodes.filter((p) => Boolean(p?.businessId));
+  const otherNodes = remainingNodes.filter((p) => !p?.businessId);
   if (!smeNodes.length) {
-    return randomize ? shuffleArray(nodes) : nodes;
+    return [...pinnedNewest, ...(randomize ? shuffleArray(otherNodes) : otherNodes)];
   }
 
-  // Xoay vòng đều 5 SMEs để cả 5 doanh nghiệp đều xuất hiện ngay ở nhóm bài đầu trang
+  // Xoay vòng đều 5 SMEs; giữ bài mới nhất của từng SME ở lượt đầu để bài mới luôn nổi trên trang đầu
   const byBiz = new Map<number, any[]>();
   for (const item of smeNodes) {
     const bid = Number(item.businessId);
@@ -109,7 +119,12 @@ function buildSmeBoostedFeed(nodes: any[], randomize: boolean, shouldBoostSme: b
   }
   const bizKeys = randomize ? shuffleArray(Array.from(byBiz.keys())) : Array.from(byBiz.keys());
   for (const k of bizKeys) {
-    if (randomize) byBiz.set(k, shuffleArray(byBiz.get(k)!));
+    const list = [...byBiz.get(k)!].sort((a, b) => Number(b.databaseId || 0) - Number(a.databaseId || 0));
+    if (randomize && list.length > 1) {
+      byBiz.set(k, [list[0]!, ...shuffleArray(list.slice(1))]);
+    } else {
+      byBiz.set(k, list);
+    }
   }
 
   const smeQueue: any[] = [];
@@ -127,8 +142,8 @@ function buildSmeBoostedFeed(nodes: any[], randomize: boolean, shouldBoostSme: b
   const otherQueue = randomize ? shuffleArray(otherNodes) : [...otherNodes];
   // Mẫu xen kẽ 6 bài SME / 10 bài đầu trang: [SME, SME, Khác, SME, Khác, SME, SME, Khác, SME, Khác]
   const pattern = [1, 1, 0, 1, 0, 1, 1, 0, 1, 0];
-  const result: any[] = [];
-  let patIdx = 0;
+  const result: any[] = [...pinnedNewest];
+  let patIdx = pinnedNewest.filter((p) => Boolean(p?.businessId)).length;
 
   while (smeQueue.length > 0 && otherQueue.length > 0) {
     const pickSme = pattern[patIdx % pattern.length] === 1;
@@ -202,8 +217,9 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 </script>
 
 <template>
-  <div class="px-3 sm:px-5 lg:px-7 pt-2 pb-6">
-    <div class="flex items-start justify-between gap-2 sm:gap-3 mb-4 sm:mb-6">
+  <div class="px-3 sm:px-5 lg:px-7 pt-3 pb-8">
+    <!-- Thanh danh mục kiểu Pinterest + Airbnb: nền trung tính, tương phản sắc nét -->
+    <div class="flex items-start justify-between gap-2 sm:gap-3 mb-4 sm:mb-5">
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
         <button
           v-for="tab in tabs"
@@ -211,17 +227,17 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           type="button"
           @click="setTab(tab.key)"
           :class="[
-            'px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold text-xs sm:text-sm whitespace-nowrap transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d]',
+            'vl-btn px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold text-xs sm:text-[13.5px] tracking-[-0.01em] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38]',
             activeTabKey === tab.key && !activeRegionOrProvince
-              ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111]'
-              : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 hover:text-neutral-900 dark:hover:text-white',
+              ? 'bg-[#181916] text-[#fbfaf7] dark:bg-[#f4f4ef] dark:text-[#181916] shadow-2xs'
+              : 'text-[#5e6057] dark:text-[#a3a69c] hover:bg-[#f3f2ec] dark:hover:bg-[#1c201b] hover:text-[#181916] dark:hover:text-white',
           ]">
           {{ tab.label }}
         </button>
 
         <div
           v-if="activeRegionOrProvince"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#54713d] text-white text-xs font-bold whitespace-nowrap max-w-full">
+          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#4e6b38] text-white text-xs font-bold whitespace-nowrap max-w-full shadow-2xs">
           <span class="truncate">{{ activeRegionOrProvince }}</span>
           <button type="button" @click="clearFilter" class="hover:opacity-75 ml-0.5 flex-shrink-0" :aria-label="$t('filter.clear_filter')">✕</button>
         </div>
@@ -230,56 +246,72 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
         <NuxtLink
           :to="localePath('/b2b')"
-          class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition-colors shadow-sm active:scale-95">
+          class="vl-btn md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1f2e16] text-[#fbe454] text-xs font-bold shadow-2xs">
           <span>{{ $t('header.b2b_store_mobile') }}</span>
-          <span aria-hidden="true">→</span>
+          <span aria-hidden="true" class="vl-arrow">→</span>
         </NuxtLink>
         <NuxtLink
           :to="localePath('/lens')"
-          class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#efefef] hover:bg-[#e2e2df] dark:bg-[#1e1e1e] dark:hover:bg-[#2a2a2a] text-xs font-bold text-neutral-800 dark:text-neutral-200 transition-colors">
+          class="vl-btn group hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#f3f2ec] dark:bg-[#171a16] dark:hover:bg-[#20241e] border border-[#181916]/[0.09] dark:border-white/10 text-xs font-bold text-[#181916] dark:text-neutral-200 shadow-2xs">
           <span>{{ $t('home.map_6_regions') }}</span>
-          <span aria-hidden="true">→</span>
+          <span aria-hidden="true" class="vl-arrow">→</span>
         </NuxtLink>
         <ButtonSortBy />
       </div>
     </div>
 
-    <div class="mb-5 grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-      <div class="lg:col-span-7 rounded-2xl bg-gradient-to-br from-[#233318] via-[#3b5229] to-[#54713d] text-white px-5 py-4 flex flex-col justify-between gap-3 shadow-sm border border-white/10">
-        <div class="space-y-1.5">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#1c2b12] text-[10px] font-black uppercase tracking-wider">
-            {{ $t('home.b2b_badge') }}
-          </span>
-          <p class="text-sm sm:text-[15px] font-bold text-white leading-snug">
+    <!-- Khối Spotlight Kép chuẩn Taste Skill 2.5: nền phẳng sang trọng, viền mảnh 1px, chuyển động tinh tế -->
+    <div class="vl-hero-enter mb-6 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+      <div class="lg:col-span-7 rounded-[22px] bg-[#1f2e16] dark:bg-[#182412] text-white px-5 sm:px-6 py-4.5 flex flex-col justify-between gap-3.5 ring-1 ring-white/12 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#181916] text-[10px] font-extrabold uppercase tracking-wider">
+              {{ $t('home.b2b_badge') }}
+            </span>
+            <span class="text-[11px] font-medium text-white/70">
+              34 tỉnh thành · 5 SMEs Ninh Bình · Demo thực tế
+            </span>
+          </div>
+          <p class="text-sm sm:text-[16px] font-semibold tracking-[-0.01em] text-[#fbfaf7] leading-snug">
             {{ $t('home.b2b_desc') }}
           </p>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <NuxtLink
-            :to="localePath('/business')"
-            class="text-xs font-bold text-[#fbe454] hover:underline">
-            Khám phá 5 SMEs Ninh Bình tiêu biểu →
-          </NuxtLink>
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-white/10">
+          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+            <NuxtLink
+              :to="localePath('/business')"
+              class="group inline-flex items-center gap-1 text-[#fbe454] hover:text-white transition-colors">
+              <span>5 SMEs Ninh Bình</span>
+              <span aria-hidden="true" class="vl-arrow">→</span>
+            </NuxtLink>
+            <span class="text-white/25">·</span>
+            <NuxtLink
+              :to="localePath('/b2b/showcase')"
+              class="group inline-flex items-center gap-1 text-white/85 hover:text-[#fbe454] transition-colors">
+              <span>Kho Demo sản phẩm</span>
+              <span aria-hidden="true" class="vl-arrow">→</span>
+            </NuxtLink>
+          </div>
           <NuxtLink
             :to="localePath('/b2b#packages')"
-            class="px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold transition active:scale-95 whitespace-nowrap shadow-xs">
-            {{ $t('home.b2b_cta') }}
+            class="vl-btn group px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f4db3b] text-[#181916] text-xs font-extrabold whitespace-nowrap shadow-2xs inline-flex items-center gap-1">
+            <span>{{ $t('home.b2b_cta') }}</span>
           </NuxtLink>
         </div>
       </div>
 
       <NuxtLink
         :to="localePath('/lens?view=ninh-binh-3d')"
-        class="lg:col-span-5 group relative h-40 sm:h-44 lg:h-[172px] rounded-2xl overflow-hidden border border-[#54713d]/40 hover:border-[#fbe454] shadow-md transition-all duration-300 hover:-translate-y-0.5 bg-[#1a2816]">
+        class="lg:col-span-5 group relative h-40 sm:h-44 lg:h-[176px] rounded-[22px] overflow-hidden ring-1 ring-[#181916]/12 dark:ring-white/15 hover:ring-[#fbe454] shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)] vl-card-lift bg-[#162111]">
         <img
           src="/images/vinalens-ninh-binh-banner.jpg"
           :alt="$t('home.nb3d_title')"
-          class="w-full h-full object-cover object-[center_45%] transition-transform duration-700 group-hover:scale-105 block" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
-        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-[#fbe454]/40 text-[#fbe454] text-[10px] font-black uppercase tracking-wider">
+          class="w-full h-full object-cover object-[center_45%] vl-photo-zoom block" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none" />
+        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#181916]/70 backdrop-blur-md border border-white/20 text-[#fbe454] text-[10px] font-extrabold uppercase tracking-wider">
           {{ $t('home.nb3d_badge') }}
         </span>
-        <span class="absolute bottom-2.5 right-2.5 px-3.5 py-1.5 rounded-full bg-[#1c2b12]/85 group-hover:bg-[#fbe454] group-hover:text-[#1c2b12] backdrop-blur-md border border-[#fbe454]/50 text-[#fbe454] text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap shadow-sm">
+        <span class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-[#181916]/85 group-hover:bg-[#fbe454] group-hover:text-[#181916] backdrop-blur-md border border-[#fbe454]/45 text-[#fbe454] text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap shadow-sm">
           {{ $t('home.nb3d_cta') }}
         </span>
       </NuxtLink>

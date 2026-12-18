@@ -29,10 +29,10 @@ const filteredBusinesses = computed(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] px-3 sm:px-5 lg:px-8 pt-3 pb-16">
+  <div class="min-h-screen bg-[#fbfaf7] dark:bg-[#10120f] px-3 sm:px-5 lg:px-8 pt-4 pb-16">
     <div class="max-w-7xl mx-auto space-y-8">
-      <!-- Hero Không gian Doanh nghiệp -->
-      <section class="rounded-[28px] sm:rounded-[34px] bg-gradient-to-br from-[#233318] via-[#3f572c] to-[#54713d] text-white p-6 sm:p-9 lg:p-11 border border-white/10 shadow-lg">
+      <!-- Hero Không gian Doanh nghiệp chuẩn Taste Skill 2.5 -->
+      <section class="vl-hero-enter rounded-[28px] sm:rounded-[32px] bg-[#1f2e16] dark:bg-[#172311] text-white p-6 sm:p-9 lg:p-11 ring-1 ring-white/12 shadow-[0_16px_40px_-16px_rgba(24,25,22,0.32)]">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div class="space-y-3 max-w-2xl">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-extrabold uppercase tracking-wider text-[#fbe454]">
@@ -176,14 +176,14 @@ const filteredBusinesses = computed(() => {
           v-for="biz in filteredBusinesses"
           :key="biz.id"
           :to="localePath(`/business/${biz.slug}`)"
-          class="group rounded-[28px] overflow-hidden bg-white dark:bg-[#181818] border border-black/[0.08] dark:border-white/[0.08] shadow-sm hover:shadow-xl transition-all duration-300 vl-card-lift flex flex-col sm:flex-row">
-          <div class="sm:w-2/5 aspect-[16/10] sm:aspect-auto relative overflow-hidden bg-[#233318] flex-shrink-0">
+          class="group rounded-[26px] overflow-hidden bg-white dark:bg-[#171a16] border border-[#181916]/[0.08] dark:border-white/[0.08] shadow-[0_2px_10px_rgba(24,25,22,0.03)] hover:shadow-[0_16px_36px_-12px_rgba(24,25,22,0.14)] hover:border-[#4e6b38]/40 vl-card-lift flex flex-col sm:flex-row">
+          <div class="sm:w-2/5 aspect-[16/10] sm:aspect-auto relative overflow-hidden bg-[#1f2e16] flex-shrink-0">
             <img
               v-if="biz.cover_url || biz.logo_url"
               :src="biz.cover_url || biz.logo_url"
               :alt="biz.name"
               loading="lazy"
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              class="w-full h-full object-cover vl-photo-zoom" />
             <div v-else class="w-full h-full flex items-center justify-center text-white/75 text-xs font-bold">
               {{ biz.name }}
             </div>
@@ -211,9 +211,9 @@ const filteredBusinesses = computed(() => {
                 {{ biz.address }}
               </p>
             </div>
-            <div class="flex items-center justify-between pt-3 border-t border-black/[0.06] dark:border-white/[0.07] text-xs font-extrabold text-[#54713d] dark:text-[#fbe454]">
+            <div class="flex items-center justify-between pt-3 border-t border-[#181916]/[0.06] dark:border-white/[0.07] text-xs font-extrabold text-[#4e6b38] dark:text-[#fbe454]">
               <span>{{ $t('business.view_profile') }}</span>
-              <span>→</span>
+              <span class="vl-arrow">→</span>
             </div>
           </div>
         </NuxtLink>

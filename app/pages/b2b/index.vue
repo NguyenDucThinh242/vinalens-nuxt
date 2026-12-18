@@ -149,8 +149,8 @@ async function copyBrief() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] text-[#181815] dark:text-neutral-100 pb-16">
-    <div class="border-b border-black/[0.06] dark:border-white/[0.08] bg-white/85 dark:bg-[#151515]/90 backdrop-blur-md">
+  <div class="min-h-screen bg-[#fbfaf7] dark:bg-[#10120f] text-[#181916] dark:text-[#f4f4ef] pb-16">
+    <div class="border-b border-[#181916]/[0.07] dark:border-white/[0.08] bg-[#fbfaf7]/90 dark:bg-[#10120f]/90 backdrop-blur-xl">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-bold">
           <a href="#packages" class="px-3.5 py-1.5 rounded-full bg-[#54713d] text-white transition hover:bg-[#435c30]">
@@ -179,16 +179,16 @@ async function copyBrief() {
     </div>
 
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-      <div class="relative overflow-hidden rounded-[28px] sm:rounded-[36px] bg-gradient-to-br from-[#233318] via-[#3d552b] to-[#54713d] text-white shadow-xl border border-white/10">
+      <div class="relative overflow-hidden rounded-[28px] sm:rounded-[34px] bg-[#1f2e16] dark:bg-[#172311] text-white shadow-[0_18px_44px_-16px_rgba(24,25,22,0.34)] ring-1 ring-white/12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 lg:p-12 items-center">
           <div class="lg:col-span-7 space-y-5 vl-hero-enter">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-widest text-[#fbe454]">
               <span>{{ $t('b2b.hero_badge') }}</span>
             </div>
 
-            <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.12] text-white">
+            <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.025em] leading-[1.12] text-white">
               {{ $t('b2b.hero_title_1') }}
-              <span class="text-[#fbe454]">{{ $t('b2b.hero_title_highlight') }}</span>
+              <span class="vl-editorial italic font-semibold text-[#fbe454]">{{ $t('b2b.hero_title_highlight') }}</span>
               {{ $t('b2b.hero_title_2') }}
             </h1>
 

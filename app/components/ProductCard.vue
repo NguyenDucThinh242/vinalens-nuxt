@@ -66,12 +66,12 @@ const getImages = (product: any): string[] => {
 const getCardMediaClasses = (rawEffect?: string | null) => {
   const cfg = parsePostFrameConfig(rawEffect);
   if (cfg.ratio === 'auto') {
-    return 'w-full h-auto block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.02]';
+    return 'w-full h-auto block vl-photo-zoom';
   }
   if (cfg.fit === 'contain') {
     return 'w-full h-full object-contain bg-neutral-950 block transition-transform duration-500';
   }
-  return 'w-full h-full object-cover block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.02]';
+  return 'w-full h-full object-cover block vl-photo-zoom';
 };
 
 const getSlideIndex = (productId: number) => activeSlide.value[productId] || 0;
@@ -129,15 +129,15 @@ const pauseCardVideo = (e: Event) => {
   <article
     v-for="product in visibleProducts"
     :key="product.databaseId"
-    class="break-inside-avoid mb-4 sm:mb-5 relative group select-none vl-card-lift">
+    class="break-inside-avoid mb-4.5 sm:mb-5.5 relative group select-none vl-card-lift">
     <NuxtLink
       :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
-      class="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111111]">
+      class="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#10120f]">
       <div
         @mouseenter="playCardVideo"
         @mouseleave="pauseCardVideo"
         :class="[
-          'relative rounded-2xl overflow-hidden bg-[#f6f6f3] dark:bg-[#1c1c1c]',
+          'relative rounded-[18px] overflow-hidden bg-[#f1f0ea] dark:bg-[#191c18] ring-1 ring-[#181916]/[0.07] dark:ring-white/[0.08] shadow-[0_2px_10px_rgba(24,25,22,0.04)] group-hover:shadow-[0_14px_32px_-12px_rgba(24,25,22,0.16)] transition-shadow duration-200',
           getFrameAspectClass(product.imageEffect),
         ]">
         <video
@@ -237,7 +237,7 @@ const pauseCardVideo = (e: Event) => {
 
       <div class="flex items-start justify-between gap-2 pt-2.5 px-0.5">
         <div class="min-w-0">
-          <h3 class="text-[13.5px] sm:text-sm font-semibold text-[#111111] dark:text-neutral-100 line-clamp-1 leading-snug">
+          <h3 class="text-[13.5px] sm:text-[14px] font-semibold tracking-[-0.01em] text-[#181916] dark:text-[#f4f4ef] group-hover:text-[#3f582d] dark:group-hover:text-[#fbe454] transition-colors line-clamp-1 leading-snug">
             {{ product.name }}
           </h3>
           <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
@@ -245,15 +245,15 @@ const pauseCardVideo = (e: Event) => {
               v-if="product.businessSlug"
               :to="localePath(`/business/${product.businessSlug}`)"
               @click.stop
-              class="inline-flex items-center gap-1 text-[11px] font-bold text-[#54713d] dark:text-[#fbe454] hover:underline truncate">
+              class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#4e6b38] dark:text-[#fbe454] hover:underline truncate">
               <img
                 v-if="product.businessLogo"
                 :src="product.businessLogo"
                 :alt="product.businessName"
-                class="w-3.5 h-3.5 rounded-full object-cover flex-shrink-0" />
+                class="w-4 h-4 rounded-full object-cover flex-shrink-0 ring-1 ring-black/10 dark:ring-white/15" />
               <span class="truncate">{{ product.businessName }}</span>
             </NuxtLink>
-            <p v-else class="text-xs text-[#62625b] dark:text-neutral-400 truncate">
+            <p v-else class="text-xs text-[#5e6057] dark:text-[#a3a69c] truncate">
               {{ product.province || product.location }}
             </p>
           </div>
@@ -264,7 +264,7 @@ const pauseCardVideo = (e: Event) => {
           @click="toggleMenu($event, product.databaseId)"
           :aria-label="$t('card.options_aria')"
           :title="$t('card.options_title')"
-          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-neutral-500 dark:text-neutral-400 hover:bg-[#efefef] dark:hover:bg-neutral-800 hover:text-[#111111] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54713d]">
+          class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-[#5e6057] dark:text-neutral-400 hover:bg-[#ecebe4] dark:hover:bg-white/10 hover:text-[#181916] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38]">
           <span aria-hidden="true" class="text-sm leading-none font-bold tracking-tighter">•••</span>
         </button>
       </div>

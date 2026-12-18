@@ -154,7 +154,10 @@ export async function fetchVinaPostsFromDb(
     const baseList = cleanDbRows !== null ? cleanDbRows.map(mapDbPost) : fallbackList;
 
     const q = normalizeVi(params?.search || '');
-    const cat = normalizeVi(params?.category || '');
+    const rawCat = normalizeVi(params?.category || '');
+    // Mọi danh mục con (Làng nghề, Ẩm thực, Di sản, Con người, Trải nghiệm, Lễ hội...) đều là con của "Dành cho bạn"
+    const isParentForYou = ['for-you', 'for you', 'danh-cho-ban', 'danh cho ban', 'kham-pha', 'kham pha', 'all', 'tat-ca', 'tat ca'].includes(rawCat);
+    const cat = isParentForYou ? '' : rawCat;
     const prov = normalizeVi(params?.province || '');
     const field = (params?.field || 'DATE').toUpperCase();
     const order = (params?.order || 'DESC').toUpperCase();

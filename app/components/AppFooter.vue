@@ -2,6 +2,7 @@
 <script setup>
 const config = useRuntimeConfig();
 const colorMode = useColorMode();
+const localePath = useLocalePath();
 const { locale, locales, setLocale } = useI18n();
 const router = useRouter();
 const route = useRoute();
@@ -14,7 +15,9 @@ const toggleDark = () => {
   colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark';
 };
 
-const colorModeIcon = computed(() => (colorMode.preference === 'dark' ? 'i-iconamoon-mode-dark-fill' : 'i-iconamoon-mode-light-fill'));
+const colorModeIcon = computed(() =>
+  colorMode.preference === 'dark' ? 'i-iconamoon-mode-dark-fill' : 'i-iconamoon-mode-light-fill'
+);
 
 onClickOutside(dropdownRef, () => (isOpen.value = false));
 
@@ -31,62 +34,79 @@ const chooseLocale = async (code) => {
 </script>
 
 <template>
-  <footer class="my-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 lg:px-6 text-[13px] font-semibold text-secondary-text dark:text-secondary-text-d">
-    <div class="min-w-0">
-      <span>VINALENS v{{ config.public.version }}</span>
-      —
-      {{ $t('footer.developed_by_author', { author: $t('footer.author_org') }) }}
-    </div>
+  <footer class="mt-10 border-t border-[#181916]/[0.08] dark:border-white/[0.08] bg-[#f6f5ef]/70 dark:bg-[#141713]/80 px-4 sm:px-6 lg:px-8 py-6 text-[13px] text-[#5e6057] dark:text-[#a3a69c]">
+    <div class="max-w-screen-2xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#181916] dark:text-[#f4f4ef]">
+          <NuxtLink :to="localePath('/')" class="hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition-colors">
+            {{ $t('tabs.for_you') }}
+          </NuxtLink>
+          <NuxtLink :to="localePath('/lens')" class="hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition-colors">
+            {{ $t('nav.lens') }}
+          </NuxtLink>
+          <NuxtLink :to="localePath('/lens?view=ninh-binh-3d')" class="hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition-colors">
+            Ninh Bình 3D
+          </NuxtLink>
+          <NuxtLink :to="localePath('/business')" class="hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition-colors">
+            SMEs Đối tác
+          </NuxtLink>
+          <NuxtLink :to="localePath('/b2b')" class="hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition-colors">
+            For Brands · B2B
+          </NuxtLink>
+          <NuxtLink :to="localePath('/b2b/showcase')" class="hover:text-[#4e6b38] dark:hover:text-[#fbe454] transition-colors">
+            Demo Sản phẩm
+          </NuxtLink>
+        </div>
+        <div class="text-xs text-[#5e6057] dark:text-[#a3a69c]">
+          <span class="font-semibold text-[#181916] dark:text-neutral-200">VINALENS v{{ config.public.version }}</span>
+          · {{ $t('footer.developed_by_author', { author: $t('footer.author_org') }) }}
+        </div>
+      </div>
 
-    <div class="flex flex-none items-center gap-3">
-      <div v-if="locales?.length > 1" class="relative" ref="dropdownRef">
-        <UTooltip :text="$t('footer.change_language')" :open-delay="800">
+      <div class="flex flex-none items-center gap-2.5">
+        <div v-if="locales?.length > 1" class="relative" ref="dropdownRef">
           <button
             type="button"
             @click="isOpen = !isOpen"
             :aria-expanded="isOpen"
             aria-haspopup="listbox"
-            class="flex h-8 items-center gap-1.5 rounded-lg p-2 transition-all bg-neutral-800/5 hover:bg-neutral-800/10 hover:text-black active:scale-95 dark:bg-white/10 hover:dark:bg-white/20 hover:dark:text-neutral-100">
-            {{ currentLocale.name }}
+            class="vl-btn flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold bg-white dark:bg-[#1c201b] border border-[#181916]/[0.09] dark:border-white/10 text-[#181916] dark:text-neutral-200 hover:border-[#4e6b38]/50">
+            <span>{{ currentLocale?.name }}</span>
           </button>
-        </UTooltip>
 
-        <Transition name="dropdown">
-          <div
-            v-if="isOpen"
-            class="absolute bottom-full right-0 z-10 mb-3 rounded-2xl bg-white text-base font-semibold shadow-[0_0_8px_rgba(0,0,0,.1)] dark:bg-[#262626]"
-            role="listbox">
-            <ul class="m-2 text-sm w-44">
-              <li
-                v-for="item in locales"
-                :key="item.code || item.name"
-                @click="chooseLocale(item.code)"
-                class="cursor-pointer rounded-[10px] px-3 py-2 transition-all duration-300 hover:bg-[#e9e9e9] text-black hover:dark:bg-[#3c3c3c] dark:text-white"
-                role="option"
-                :aria-selected="locale === item.code"
-                tabindex="0"
-                @keydown.enter.prevent="chooseLocale(item.code)">
-                <div class="flex items-center justify-between">
-                  <span class="mr-1 truncate">{{ item.name }}</span>
-                  <UIcon v-if="locale === item.code" name="i-iconamoon-check-circle-1-fill" size="20" />
-                </div>
-              </li>
-            </ul>
-          </div>
-        </Transition>
-      </div>
+          <Transition name="dropdown">
+            <div
+              v-if="isOpen"
+              class="absolute bottom-full right-0 z-20 mb-2.5 rounded-2xl bg-white dark:bg-[#1c201b] border border-[#181916]/10 dark:border-white/10 shadow-xl"
+              role="listbox">
+              <ul class="p-1.5 text-xs font-semibold w-40">
+                <li
+                  v-for="item in locales"
+                  :key="item.code || item.name"
+                  @click="chooseLocale(item.code)"
+                  class="cursor-pointer rounded-xl px-3 py-2 transition-colors hover:bg-[#f3f2ec] dark:hover:bg-white/10 text-[#181916] dark:text-white flex items-center justify-between"
+                  role="option"
+                  :aria-selected="locale === item.code"
+                  tabindex="0"
+                  @keydown.enter.prevent="chooseLocale(item.code)">
+                  <span class="truncate">{{ item.name }}</span>
+                  <UIcon v-if="locale === item.code" name="i-iconamoon-check-circle-1-fill" size="16" class="text-[#4e6b38] dark:text-[#fbe454]" />
+                </li>
+              </ul>
+            </div>
+          </Transition>
+        </div>
 
-      <UTooltip :text="$t('theme.toggle')" :open-delay="800">
         <button
           type="button"
           @click="toggleDark"
-          class="flex h-8 items-center gap-1.5 rounded-lg p-2 transition-all bg-neutral-800/5 hover:bg-neutral-800/10 hover:text-black active:scale-95 dark:bg-white/10 hover:dark:bg-white/20 hover:dark:text-neutral-100">
-          <UIcon :name="colorModeIcon" size="16" />
-          <span class="capitalize leading-3">
+          class="vl-btn flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold bg-white dark:bg-[#1c201b] border border-[#181916]/[0.09] dark:border-white/10 text-[#181916] dark:text-neutral-200 hover:border-[#4e6b38]/50">
+          <UIcon :name="colorModeIcon" size="15" />
+          <span class="capitalize leading-none">
             {{ $t('theme.' + colorMode.preference) }}
           </span>
         </button>
-      </UTooltip>
+      </div>
     </div>
   </footer>
 </template>

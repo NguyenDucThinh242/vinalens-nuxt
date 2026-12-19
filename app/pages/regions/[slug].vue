@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { findRegionBySlug } from '~/data/vietnamRegions';
 import { useAccountRole } from '~/composables/useAccountRole';
-import { localizeRegionName, localizeRegionHeritageTitle, localizeRegionDesc } from '~/utils/localeFormat';
+import { localizeRegionName, localizeRegionHeritageTitle, localizeRegionDesc, localizeRegionHeritagePoints } from '~/utils/localeFormat';
 
 const route = useRoute();
 const localePath = useLocalePath();
@@ -71,7 +71,7 @@ onMounted(async () => {
       <div class="lg:col-span-5 rounded-[28px] bg-[#f8f5f0] dark:bg-neutral-900 border border-neutral-200/70 dark:border-neutral-800 p-6 flex flex-col justify-center">
         <h2 class="text-xl font-bold text-neutral-900 dark:text-white mb-3">{{ localizeRegionHeritageTitle(region.slug, region.heritageTitle, locale) }}</h2>
         <ul class="space-y-2.5 text-sm text-neutral-600 dark:text-neutral-300">
-          <li v-for="(pt, idx) in region.heritagePoints" :key="idx" class="flex items-start gap-2.5">
+          <li v-for="(pt, idx) in localizeRegionHeritagePoints(region.slug, region.heritagePoints, locale)" :key="idx" class="flex items-start gap-2.5">
             <span class="w-2 h-2 rounded-full bg-[#54713d] mt-2 flex-shrink-0"></span>
             <span>{{ pt }}</span>
           </li>

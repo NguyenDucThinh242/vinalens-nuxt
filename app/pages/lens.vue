@@ -5,6 +5,7 @@ import {
   localizeRegionName,
   localizeRegionHeritageTitle,
   localizeRegionDesc,
+  localizeRegionHeritagePoints,
   localizeSector,
 } from '~/utils/localeFormat';
 import {
@@ -376,7 +377,7 @@ const collectionSpots = computed(() => {
 
               <ul v-if="activeRegionObj.heritagePoints?.length" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                 <li
-                  v-for="(pt, i) in activeRegionObj.heritagePoints"
+                  v-for="(pt, i) in localizeRegionHeritagePoints(activeRegionObj.slug, activeRegionObj.heritagePoints, locale)"
                   :key="i"
                   class="rounded-xl bg-[#f7f6f1] dark:bg-neutral-800/60 p-3 text-xs text-neutral-700 dark:text-neutral-200 leading-relaxed">
                   ✦ {{ pt }}

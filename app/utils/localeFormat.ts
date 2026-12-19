@@ -16,6 +16,33 @@ const REGION_HERITAGE_TITLE_EN_MAP: Record<string, string> = {
   'dong-bang-song-cuu-long': 'Floating Markets & Nine-Dragon Waterways',
 };
 
+const REGION_HERITAGE_POINTS_EN_MAP: Record<string, string[]> = {
+  'trung-du-mien-nui-bac-bo': [
+    'Conquer legendary mountain passes, chase morning clouds, and admire golden terraced rice fields.',
+    'Discover vibrant highland markets, savor local cuisine, and stay in cozy valley homestays.',
+  ],
+  'dong-bang-song-hong': [
+    'Explore iconic UNESCO heritage sites and thousand-year-old cultural landmarks.',
+    'Experience traditional craft villages, local arts, and the pulse of historic cities.',
+  ],
+  'bac-trung-bo': [
+    'Explore the Imperial Citadel of Hue, Nguyen dynasty tombs, and royal court music.',
+    'Venture into world-famous limestone cave systems across Quang Tri and Quang Binh.',
+  ],
+  'nam-trung-bo-tay-nguyen': [
+    'Journey from lantern-lit Hoi An and Son Tra Peninsula to the turquoise bays of Khanh Hoa.',
+    'Immerse yourself in UNESCO Central Highlands gong culture and the pine plateaus of Da Lat.',
+  ],
+  'dong-nam-bo': [
+    'Experience Saigon’s creative rhythm, street food culture, and colonial architectural heritage.',
+    'Unwind on weekend escapes to Cat Tien National Park, Ba Den Mountain, and Vung Tau coast.',
+  ],
+  'dong-bang-song-cuu-long': [
+    'Wake up at 5 AM to experience floating market life on Cai Rang River.',
+    'Catch glowing sunsets on Phu Quoc Island and glide through emerald Tra Su cajuput forests.',
+  ],
+};
+
 const REGION_DESC_EN_MAP: Record<string, string> = {
   'trung-du-mien-nui-bac-bo':
     'Majestic mountain passes, golden terraced rice fields, cloud-wrapped valleys, and vibrant highland cultures across Northern Vietnam.',
@@ -62,24 +89,36 @@ const CATEGORY_EN_MAP: Record<string, string> = {
   'Sự kiện nổi bật': 'Featured Events',
 };
 
-export function localizeRegionName(name: string, _locale?: string): string {
-  return name || '';
+export function localizeRegionName(name: string, locale?: string): string {
+  if (!name) return '';
+  if (locale === 'en' && REGION_EN_MAP[name]) return REGION_EN_MAP[name];
+  return name;
 }
 
-export function localizeRegionHeritageTitle(_slug: string, fallbackVi: string, _locale?: string): string {
+export function localizeRegionHeritageTitle(slug: string, fallbackVi: string, locale?: string): string {
+  if (locale === 'en' && REGION_HERITAGE_TITLE_EN_MAP[slug]) return REGION_HERITAGE_TITLE_EN_MAP[slug];
   return fallbackVi || '';
 }
 
-export function localizeRegionDesc(_slug: string, fallbackVi: string, _locale?: string): string {
+export function localizeRegionDesc(slug: string, fallbackVi: string, locale?: string): string {
+  if (locale === 'en' && REGION_DESC_EN_MAP[slug]) return REGION_DESC_EN_MAP[slug];
   return fallbackVi || '';
 }
 
-export function localizeSector(sector: string, _locale?: string): string {
-  return sector || '';
+export function localizeRegionHeritagePoints(slug: string, fallbackVi: string[], locale?: string): string[] {
+  if (locale === 'en' && REGION_HERITAGE_POINTS_EN_MAP[slug]) return REGION_HERITAGE_POINTS_EN_MAP[slug];
+  return fallbackVi || [];
 }
 
-export function localizeCategoryLabel(catOrLabel: string, _locale?: string): string {
-  if (!catOrLabel) return 'Khám phá';
-  if (catOrLabel === 'FOR YOU' || catOrLabel === 'for-you') return 'Khám phá';
+export function localizeSector(sector: string, locale?: string): string {
+  if (!sector) return '';
+  if (locale === 'en' && SECTOR_EN_MAP[sector]) return SECTOR_EN_MAP[sector];
+  return sector;
+}
+
+export function localizeCategoryLabel(catOrLabel: string, locale?: string): string {
+  if (!catOrLabel) return locale === 'en' ? 'Discover' : 'Khám phá';
+  if (locale === 'en' && CATEGORY_EN_MAP[catOrLabel]) return CATEGORY_EN_MAP[catOrLabel];
+  if (catOrLabel === 'FOR YOU' || catOrLabel === 'for-you') return locale === 'en' ? 'Discover' : 'Khám phá';
   return catOrLabel;
 }

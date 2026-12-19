@@ -34,8 +34,8 @@ const isActive = (path: string) => {
 <template>
   <aside
     :aria-label="$t('nav.main_aria')"
-    class="fixed md:sticky bottom-0 md:top-0 left-0 right-0 md:right-auto z-40 w-full md:w-[74px] min-h-[60px] pb-[env(safe-area-inset-bottom)] md:pb-5 md:h-screen bg-[#1f2e16]/96 md:bg-[#1f2e16] dark:bg-[#141c10]/96 md:dark:bg-[#141c10] backdrop-blur-lg md:backdrop-blur-none text-white border-t md:border-t-0 md:border-r border-white/10 flex md:flex-col items-center justify-around md:justify-between py-1.5 md:py-5 px-2 flex-shrink-0 transition-colors">
-    <div class="flex md:flex-col items-center justify-around md:justify-start w-full md:w-auto gap-1 md:gap-2.5">
+    class="fixed md:sticky bottom-0 md:top-0 left-0 right-0 md:right-auto z-40 w-full md:w-[74px] min-h-[58px] pb-[env(safe-area-inset-bottom)] md:pb-5 md:h-screen bg-[#1f2e16]/96 md:bg-[#1f2e16] dark:bg-[#141c10]/96 md:dark:bg-[#141c10] backdrop-blur-lg md:backdrop-blur-none text-white border-t md:border-t-0 md:border-r border-white/10 flex md:flex-col items-center justify-between py-1.5 md:py-5 px-1.5 sm:px-2 flex-shrink-0 transition-colors">
+    <div class="flex md:flex-col items-center justify-around md:justify-start flex-1 md:flex-none md:w-auto gap-0.5 sm:gap-1 md:gap-2.5">
       <NuxtLink
         :to="localePath('/')"
         :aria-label="$t('nav.home')"
@@ -150,14 +150,17 @@ const isActive = (path: string) => {
       </NuxtLink>
     </div>
 
-    <div class="flex md:flex-col items-center gap-1.5 sm:gap-2">
+    <div class="flex md:flex-col items-center gap-1 sm:gap-2 pl-1 md:pl-0 border-l md:border-l-0 border-white/10 flex-shrink-0">
       <button
         type="button"
         @click="toggleLocale"
         :aria-label="locale === 'vi' ? 'Chuyển sang Tiếng Anh (EN)' : 'Switch to Vietnamese (VI)'"
         :title="locale === 'vi' ? 'Đang xem Tiếng Việt — bấm để chuyển sang Tiếng Anh (EN)' : 'Viewing English — click to switch to Vietnamese (VI)'"
-        class="flex flex-col items-center justify-center w-10 sm:w-11 py-1 rounded-2xl bg-white/8 hover:bg-white/16 border border-white/15 text-white transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbe454]">
-        <span class="flex items-center gap-0.5 text-[10px] font-black leading-none tracking-tight">
+        class="flex flex-col items-center justify-center w-9 h-9 md:w-11 md:h-auto md:py-1 rounded-2xl bg-white/8 hover:bg-white/16 border border-white/15 text-white transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbe454]">
+        <span class="md:hidden text-[10px] font-black leading-none text-[#fbe454]">
+          {{ locale === 'vi' ? 'VI' : 'EN' }}
+        </span>
+        <span class="hidden md:flex items-center gap-0.5 text-[10px] font-black leading-none tracking-tight">
           <span :class="locale === 'vi' ? 'px-1 py-0.5 rounded bg-[#fbe454] text-[#1c2b12]' : 'px-1 py-0.5 text-white/60'">VI</span>
           <span :class="locale === 'en' ? 'px-1 py-0.5 rounded bg-[#fbe454] text-[#1c2b12]' : 'px-1 py-0.5 text-white/60'">EN</span>
         </span>
@@ -168,7 +171,7 @@ const isActive = (path: string) => {
         @click="toggleDark"
         :aria-label="$t('theme.toggle')"
         :title="$t('theme.toggle')"
-        class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-white/80 hover:bg-white/12 hover:text-white transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbe454]">
+        class="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-2xl flex items-center justify-center text-white/80 hover:bg-white/12 hover:text-white transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbe454]">
         <UIcon :name="isDark ? 'i-iconamoon-mode-light-fill' : 'i-iconamoon-mode-dark-fill'" size="20" aria-hidden="true" />
       </button>
 

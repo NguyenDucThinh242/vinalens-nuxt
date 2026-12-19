@@ -137,7 +137,7 @@ const pauseCardVideo = (e: Event) => {
       @click.stop
       :title="`${product.businessName || 'Đối tác SME Ninh Bình'} · Mở bản đồ Ninh Bình 3D`"
       :aria-label="'Mở bản đồ Ninh Bình 3D'"
-      class="absolute -top-3 -right-3 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.45)] ring-2 ring-[#fbfaf7] dark:ring-[#10120f] hover:ring-[#fbe454] cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95">
+      class="absolute -top-2 -right-1.5 sm:-top-3 sm:-right-3 z-30 w-7 h-7 sm:w-9 sm:h-9 rounded-full overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.45)] ring-2 ring-[#fbfaf7] dark:ring-[#10120f] hover:ring-[#fbe454] cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95">
       <img
         src="/images/ninh-binh-sme-sticker.png"
         :alt="product.businessName || 'VINALENS Ninh Bình'"

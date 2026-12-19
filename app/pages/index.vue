@@ -272,7 +272,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 
     <!-- Khối Spotlight Kép: Ghép 5 lát chéo / / / / / đại diện 5 Gói B2B + Map Ninh Bình 3D kèm nhãn rõ tương phản -->
     <div class="vl-hero-enter mb-6 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-      <div class="lg:col-span-7 relative overflow-hidden rounded-[22px] bg-[#162211] text-white px-5 sm:px-6 py-4.5 min-h-[172px] lg:h-[184px] flex flex-col justify-between gap-3.5 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
+      <div class="lg:col-span-7 relative overflow-hidden rounded-[22px] bg-[#162211] text-white px-4 sm:px-6 py-4 min-h-[168px] lg:h-[184px] flex flex-col justify-between gap-3 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
         <!-- 5 lát cắt chéo / / / / / tương ứng 5 gói B2B (bấm vào từng lát mở thẳng trang gói đó) -->
         <div
           class="absolute inset-y-0 right-[-26px] w-[72%] sm:w-[67%] flex -skew-x-[15deg] overflow-hidden select-none"
@@ -290,7 +290,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
               class="w-[155%] max-w-none h-full -ml-[27%] skew-x-[15deg] scale-[1.16] object-cover transition-transform duration-500 group-hover/sl:scale-[1.25] brightness-[0.94] group-hover/sl:brightness-105" />
             <span
               :class="[
-                'absolute top-2.5 skew-x-[15deg] px-1.5 py-0.5 rounded bg-[#181916]/80 text-[#fbe454] text-[9.5px] font-extrabold tracking-wider border border-[#fbe454]/35 opacity-90 group-hover/sl:opacity-100 group-hover/sl:bg-[#fbe454] group-hover/sl:text-[#181916] transition-colors',
+                'hidden sm:inline-block absolute top-2.5 skew-x-[15deg] px-1.5 py-0.5 rounded bg-[#181916]/80 text-[#fbe454] text-[9.5px] font-extrabold tracking-wider border border-[#fbe454]/35 opacity-90 group-hover/sl:opacity-100 group-hover/sl:bg-[#fbe454] group-hover/sl:text-[#181916] transition-colors',
                 idx === 4 ? 'left-2.5' : 'left-1/2 -translate-x-1/2',
               ]">
               {{ strip.code }}
@@ -303,7 +303,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           style="background: linear-gradient(90deg, #162211 0%, #162211 33%, rgba(22,34,17,0.72) 44%, rgba(22,34,17,0) 55%);"
           class="absolute inset-0 pointer-events-none" />
 
-        <div class="relative z-10 space-y-2 max-w-[54%] sm:max-w-[46%] pointer-events-none">
+        <div class="relative z-10 space-y-2 max-w-[74%] sm:max-w-[46%] pointer-events-none">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#181916] text-[10px] font-extrabold uppercase tracking-wider shadow-2xs">
               {{ $t('home.b2b_badge') }}
@@ -317,8 +317,8 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           </p>
         </div>
 
-        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-white/15 pointer-events-none">
-          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold pointer-events-auto">
+        <div class="relative z-10 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-2 border-t border-white/15 pointer-events-none">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs font-semibold pointer-events-auto">
             <NuxtLink
               :to="localePath('/business')"
               class="group/lnk inline-flex items-center gap-1 text-[#fbe454] hover:text-white transition-colors drop-shadow-xs">

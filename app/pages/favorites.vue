@@ -839,7 +839,7 @@ const quickSaveProvince = async (dest: (typeof featuredEmptyDestinations)[number
     <template v-if="wishlist.length">
       <!-- Header Hộ chiếu Di sản -->
       <div
-        class="relative overflow-hidden mb-4 rounded-3xl bg-gradient-to-br from-[#162412] via-[#1e3118] to-[#101c0e] text-white border border-[#8fb573]/30 px-5 py-4 sm:px-6 pb-6 shadow-[0_14px_38px_-14px_rgba(22,36,18,0.45)]">
+        class="relative overflow-hidden mb-4 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#162412] via-[#1e3118] to-[#101c0e] text-white border border-[#8fb573]/30 px-4 py-3.5 sm:px-6 sm:py-4 pb-6 shadow-[0_14px_38px_-14px_rgba(22,36,18,0.45)]">
         <div class="vl-mist-layer pointer-events-none" aria-hidden="true">
           <span class="vl-rays" />
           <span class="vl-vignette" />
@@ -1361,7 +1361,7 @@ const quickSaveProvince = async (dest: (typeof featuredEmptyDestinations)[number
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div class="grid grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-5">
                   <div
                     v-for="(product, idx) in cluster.items"
                     :key="`album-stamp-${product.databaseId}`"
@@ -1510,7 +1510,7 @@ const quickSaveProvince = async (dest: (typeof featuredEmptyDestinations)[number
             }}
           </p>
 
-          <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div class="mt-5 sm:mt-6 grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
             <div
               v-for="(dest, idx) in featuredEmptyDestinations"
               :key="dest.slug"

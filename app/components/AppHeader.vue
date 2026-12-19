@@ -71,7 +71,7 @@ onClickOutside(onClickOutsideRef, () => {
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 bg-[#fbfaf7]/92 dark:bg-[#10120f]/92 backdrop-blur-xl border-b border-[#181916]/[0.07] dark:border-white/[0.08] px-3 sm:px-5 lg:px-7 h-14 sm:h-[68px] flex items-center gap-2.5 sm:gap-3.5">
+  <header class="sticky top-0 z-30 bg-[#fbfaf7]/92 dark:bg-[#10120f]/92 backdrop-blur-xl border-b border-[#181916]/[0.07] dark:border-white/[0.08] px-2.5 sm:px-5 lg:px-7 h-14 sm:h-[68px] flex items-center gap-2 sm:gap-3.5">
     <NuxtLink
       :aria-label="$t('header.home_aria')"
       :to="localePath('/')"
@@ -134,7 +134,7 @@ onClickOutside(onClickOutsideRef, () => {
         role="group"
         :aria-label="$t('header.switch_lang_title')"
         :title="$t('header.switch_lang_title')"
-        class="inline-flex items-center p-0.5 rounded-full bg-[#f3f2ec] dark:bg-[#171a16] border border-[#181916]/[0.08] dark:border-white/10">
+        class="hidden sm:inline-flex items-center p-0.5 rounded-full bg-[#f3f2ec] dark:bg-[#171a16] border border-[#181916]/[0.08] dark:border-white/10">
         <button
           type="button"
           @click="switchLanguage('vi')"
@@ -196,7 +196,7 @@ onClickOutside(onClickOutsideRef, () => {
       <NuxtLink
         v-else
         :to="localePath('/login')"
-        class="vl-btn h-9 sm:h-10 px-4 rounded-full bg-[#4e6b38] hover:bg-[#3f582d] text-white font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38] focus-visible:ring-offset-2">
+        class="vl-btn h-9 sm:h-10 px-3 sm:px-4 rounded-full bg-[#4e6b38] hover:bg-[#3f582d] text-white font-bold text-xs sm:text-sm flex items-center justify-center whitespace-nowrap shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38] focus-visible:ring-offset-2">
         {{ $t('header.login') }}
       </NuxtLink>
     </div>

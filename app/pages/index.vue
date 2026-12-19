@@ -305,7 +305,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
               {{ $t('home.b2b_badge') }}
             </span>
             <span class="hidden xl:inline text-[11px] font-medium text-white/85">
-              5 gói · 0đ – 19,9tr+
+              {{ $t('home.b2b_tiers') }}
             </span>
           </div>
           <p class="text-sm sm:text-[16.5px] font-bold tracking-[-0.01em] text-[#fbfaf7] leading-snug drop-shadow-xs">
@@ -318,14 +318,14 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
             <NuxtLink
               :to="localePath('/business')"
               class="group/lnk inline-flex items-center gap-1 text-[#fbe454] hover:text-white transition-colors drop-shadow-xs">
-              <span>5 SMEs Ninh Bình</span>
+              <span>{{ $t('home.b2b_partners_link') }}</span>
               <span aria-hidden="true" class="vl-arrow">→</span>
             </NuxtLink>
             <span class="text-white/40">·</span>
             <NuxtLink
               :to="localePath('/b2b/showcase')"
               class="group/lnk inline-flex items-center gap-1 text-white hover:text-[#fbe454] transition-colors drop-shadow-xs">
-              <span>Kho Demo sản phẩm</span>
+              <span>{{ $t('home.b2b_showcase_link') }}</span>
               <span aria-hidden="true" class="vl-arrow">→</span>
             </NuxtLink>
           </div>

@@ -108,10 +108,13 @@
     "festival": "Lễ hội"
   },
   "home": {
-    "b2b_badge": "Dành cho Doanh nghiệp · B2B",
-    "b2b_desc": "Kể chuyện thương hiệu 34 tỉnh — Từ 0đ đến 19,9tr+",
-    "b2b_cta": "Xem 5 gói B2B →",
-    "nb3d_badge": "Tiêu điểm 3D",
+    "b2b_badge": "DÀNH CHO DOANH NGHIỆP · B2B",
+    "b2b_tiers": "5 gói hợp tác",
+    "b2b_desc": "Việt Nam qua những câu chuyện bản địa",
+    "b2b_partners_link": "Đối tác VinaLens · Ninh Bình",
+    "b2b_showcase_link": "Thư viện sản phẩm mẫu",
+    "b2b_cta": "Xem các gói hợp tác →",
+    "nb3d_badge": "TIÊU ĐIỂM 3D · NINH BÌNH",
     "nb3d_title": "Mùa Tiệc Ninh Bình",
     "nb3d_desc": "Bay từ bản đồ 2D xuống địa hình Cố đô 3D & điểm hẹn đối tác",
     "nb3d_cta": "Mở Bản đồ 3D →",

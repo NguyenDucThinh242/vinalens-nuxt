@@ -130,6 +130,20 @@ const pauseCardVideo = (e: Event) => {
     v-for="product in visibleProducts"
     :key="product.databaseId"
     class="break-inside-avoid mb-4.5 sm:mb-5.5 relative group select-none vl-card-lift">
+    <!-- Sticker tròn Ninh Bình 3D ghim hẳn ra góc ngoài trên phải, không đè nút Lưu bên trong ảnh -->
+    <NuxtLink
+      v-if="isNinhBinhSme(product)"
+      :to="localePath('/lens?view=ninh-binh-3d')"
+      @click.stop
+      :title="`${product.businessName || 'Đối tác SME Ninh Bình'} · Mở bản đồ Ninh Bình 3D`"
+      :aria-label="'Mở bản đồ Ninh Bình 3D'"
+      class="absolute -top-2.5 -right-2.5 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.45)] ring-2 ring-[#fbfaf7] dark:ring-[#10120f] hover:ring-[#fbe454] cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95">
+      <img
+        src="/images/ninh-binh-sme-sticker.png"
+        :alt="product.businessName || 'VINALENS Ninh Bình'"
+        class="w-full h-full object-cover block" />
+    </NuxtLink>
+
     <NuxtLink
       :to="localePath(`/product/${product.slug}-${product.sku.split('-')[0]}`)"
       class="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#10120f]">
@@ -171,19 +185,6 @@ const pauseCardVideo = (e: Event) => {
           <span>▶</span><span>{{ $t('card.video_badge') }}</span>
         </span>
 
-        <NuxtLink
-          v-if="isNinhBinhSme(product)"
-          :to="localePath('/lens?view=ninh-binh-3d')"
-          @click.stop
-          :title="`${product.businessName || 'Đối tác SME Ninh Bình'} · Mở bản đồ Ninh Bình 3D`"
-          :aria-label="'Mở bản đồ Ninh Bình 3D'"
-          class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.4)] ring-1 ring-white/60 hover:ring-2 hover:ring-[#fbe454] cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95">
-          <img
-            src="/images/ninh-binh-sme-sticker.png"
-            :alt="product.businessName || 'VINALENS Ninh Bình'"
-            class="w-full h-full object-cover block" />
-        </NuxtLink>
-
         <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
 
         <button
@@ -191,10 +192,7 @@ const pauseCardVideo = (e: Event) => {
           @click="handleQuickSave($event, product)"
           :aria-label="isSaved(product.databaseId) ? $t('card.unsave_place') : $t('card.save_place')"
           :class="[
-            'absolute z-20 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
-            isNinhBinhSme(product)
-              ? 'top-2 right-[50px] sm:top-3 sm:right-[56px]'
-              : 'top-2 right-2 sm:top-2.5 sm:right-2.5',
+            'absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
             isSaved(product.databaseId)
               ? 'bg-[#262622] text-white opacity-100'
               : 'bg-[#54713d] hover:bg-[#435c30] text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',

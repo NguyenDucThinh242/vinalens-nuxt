@@ -24,6 +24,7 @@ export interface VinaPinItem {
   category: string;
   categoryLabel: string;
   image: { sourceUrl: string };
+  videoUrl?: string | null;
   author: string;
   desc: string;
   allPaStyle: { nodes: Array<{ name: string }> };
@@ -105,6 +106,7 @@ export const useWishlist = () => {
           category: p.category,
           categoryLabel: categoryLabels[p.category] || 'Khám phá',
           image: { sourceUrl: imgs[0] || p.image_url },
+          videoUrl: p.video_url || null,
           author: p.author_name,
           desc: p.description,
           allPaStyle: { nodes: [{ name: `${p.location} · ${p.region}` }] },

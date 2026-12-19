@@ -11,6 +11,7 @@ const props = defineProps<{
   highlightedSlugs?: string[];
   provincePhotosMap?: Record<string, AtlasPhotoItem[]>;
   savedCounts?: Record<string, number>;
+  stampedCounts?: Record<string, number>;
   showJourneyLine?: boolean;
   dimmed?: boolean;
   hideNinhBinhCallout?: boolean;
@@ -90,6 +91,7 @@ const savedPinList = computed(() => {
       x: item.meta.svgX,
       y: item.meta.svgY,
       count: props.savedCounts![item.province.slug]!,
+      stampedCount: props.stampedCounts?.[item.province.slug] || 0,
     }))
     .sort((a, b) => a.y - b.y);
 });
@@ -123,11 +125,21 @@ const pathStyle = (slug: string) => {
   }
   if (isJourneyMode.value) {
     const count = props.savedCounts?.[slug] || 0;
+    const stamped = props.stampedCounts?.[slug] || 0;
     if (slug === props.modelValue && count > 0) {
       return {
-        fill: '#fbe454',
-        stroke: '#13291d',
-        strokeWidth: '2.4',
+        fill: stamped > 0 ? '#f0b429' : '#fbe454',
+        stroke: stamped > 0 ? '#9b1d18' : '#13291d',
+        strokeWidth: '2.6',
+        filter: stamped > 0 ? 'drop-shadow(0 0 8px rgba(251, 228, 84, 0.65))' : undefined,
+      };
+    }
+    if (stamped > 0) {
+      return {
+        fill: '#e6c24a',
+        stroke: '#9b1d18',
+        strokeWidth: '1.9',
+        filter: 'drop-shadow(0 0 6px rgba(201, 58, 47, 0.5))',
       };
     }
     if (count > 0) {
@@ -767,38 +779,100 @@ watch(
         </g>
       </g>
 
-      <!-- Pin phát sáng kèm số lượng (Journey Mode) -->
+      <!-- Pin phát sáng & DẤU MỘC HỘ CHIẾU (Journey Mode) -->
       <g v-if="isJourneyMode && savedPinList.length" class="journey-pins">
         <g
           v-for="pin in savedPinList"
           :key="`saved-pin-${pin.slug}`"
           class="cursor-pointer"
           @click.stop="$emit('update:modelValue', pin.slug)">
-          <circle
-            :cx="pin.x"
-            :cy="pin.y"
-            :r="modelValue === pin.slug ? 20 : 15"
-            fill="rgba(251,228,84,0.24)"
-            stroke="#fbe454"
-            stroke-width="1.4"
-            class="pulse-ring" />
-          <circle
-            :cx="pin.x"
-            :cy="pin.y"
-            :r="modelValue === pin.slug ? 12 : 10"
-            :fill="modelValue === pin.slug ? '#e15145' : '#162412'"
-            stroke="#fbe454"
-            stroke-width="2.2" />
-          <text
-            :x="pin.x"
-            :y="pin.y + 4"
-            text-anchor="middle"
-            :fill="modelValue === pin.slug ? '#ffffff' : '#fbe454'"
-            font-size="11.5"
-            font-weight="800">
-            {{ pin.count }}
-          </text>
-          <title>{{ pin.name }} · {{ pin.count }} điểm đã lưu</title>
+          <!-- ĐÃ ĐÓNG DẤU KỶ NIỆM: Dấu mộc đỏ – vàng hộ chiếu đóng trực tiếp lên tỉnh -->
+          <template v-if="pin.stampedCount > 0">
+            <circle
+              :cx="pin.x"
+              :cy="pin.y"
+              :r="modelValue === pin.slug ? 28 : 22"
+              fill="rgba(201,58,47,0.22)"
+              stroke="#fbe454"
+              stroke-width="1.6"
+              class="stamp-map-ring" />
+            <circle
+              :cx="pin.x"
+              :cy="pin.y"
+              r="22"
+              fill="none"
+              stroke="#c93a2f"
+              stroke-width="1.8"
+              class="stamp-map-ring-delayed" />
+            <g
+              :transform="`translate(${pin.x}, ${pin.y}) rotate(-12)`"
+              class="map-stamp-seal">
+              <circle
+                cx="0"
+                cy="0"
+                :r="modelValue === pin.slug ? 17 : 15"
+                fill="rgba(155, 29, 24, 0.92)"
+                stroke="#fbe454"
+                stroke-width="2" />
+              <circle
+                cx="0"
+                cy="0"
+                :r="modelValue === pin.slug ? 13 : 11.2"
+                fill="none"
+                stroke="#fbe454"
+                stroke-width="1.1"
+                stroke-dasharray="2.5 2" />
+              <text
+                x="0"
+                y="-1.5"
+                text-anchor="middle"
+                fill="#fbe454"
+                font-size="8.5"
+                font-weight="900">
+                ✓
+              </text>
+              <text
+                x="0"
+                y="7"
+                text-anchor="middle"
+                fill="#ffffff"
+                font-size="6.8"
+                font-weight="800"
+                letter-spacing="0.04em">
+                {{ pin.stampedCount }}/{{ pin.count }}
+              </text>
+            </g>
+            <title>{{ pin.name }} · Đã đóng dấu {{ pin.stampedCount }}/{{ pin.count }} kỷ niệm</title>
+          </template>
+
+          <!-- CHƯA ĐÓNG DẤU: Chấm ghim vàng chờ check-in -->
+          <template v-else>
+            <circle
+              :cx="pin.x"
+              :cy="pin.y"
+              :r="modelValue === pin.slug ? 20 : 15"
+              fill="rgba(251,228,84,0.24)"
+              stroke="#fbe454"
+              stroke-width="1.4"
+              class="pulse-ring" />
+            <circle
+              :cx="pin.x"
+              :cy="pin.y"
+              :r="modelValue === pin.slug ? 12 : 10"
+              :fill="modelValue === pin.slug ? '#e15145' : '#162412'"
+              stroke="#fbe454"
+              stroke-width="2.2" />
+            <text
+              :x="pin.x"
+              :y="pin.y + 4"
+              text-anchor="middle"
+              :fill="modelValue === pin.slug ? '#ffffff' : '#fbe454'"
+              font-size="11.5"
+              font-weight="800">
+              {{ pin.count }}
+            </text>
+            <title>{{ pin.name }} · {{ pin.count }} điểm đã lưu (chưa đóng dấu kỷ niệm)</title>
+          </template>
         </g>
       </g>
 
@@ -910,9 +984,31 @@ watch(
   transform-origin: center;
   animation: mapPulse 2.2s ease-out infinite;
 }
+.stamp-map-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapStampRipple 2.4s ease-out infinite;
+}
+.stamp-map-ring-delayed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapStampRipple 2.4s ease-out 1.2s infinite;
+}
+.map-stamp-seal {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  animation: mapStampPop 0.55s cubic-bezier(0.22, 1.45, 0.36, 1) both;
+}
 @keyframes mapPulse {
   0% { transform: scale(0.85); opacity: 0.9; }
   100% { transform: scale(1.75); opacity: 0; }
+}
+@keyframes mapStampRipple {
+  0% { transform: scale(0.75); opacity: 0.92; }
+  100% { transform: scale(2.05); opacity: 0; }
+}
+@keyframes mapStampPop {
+  0% { opacity: 0; filter: drop-shadow(0 0 18px rgba(251, 228, 84, 0.9)); }
+  100% { opacity: 1; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55)); }
 }
 .nb-callout-group {
   cursor: pointer;

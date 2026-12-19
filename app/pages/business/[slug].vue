@@ -682,7 +682,7 @@ const formatPrice = (val: number | string) => {
 
       <Transition name="vl-tab-switch" mode="out-in">
         <div v-if="activeProfileTab === 'created'" key="tab-created" class="space-y-5">
-          <div v-if="asProductCards.length" class="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 sm:gap-4">
+          <div v-if="asProductCards.length" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 items-start">
             <ProductCard :products="asProductCards" />
           </div>
           <div

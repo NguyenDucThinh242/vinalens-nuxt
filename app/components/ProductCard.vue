@@ -151,7 +151,7 @@ const pauseCardVideo = (e: Event) => {
         @mouseenter="playCardVideo"
         @mouseleave="pauseCardVideo"
         :class="[
-          'relative rounded-[18px] overflow-hidden bg-[#f1f0ea] dark:bg-[#191c18] ring-1 ring-[#181916]/[0.07] dark:ring-white/[0.08] shadow-[0_2px_10px_rgba(24,25,22,0.04)] group-hover:shadow-[0_14px_32px_-12px_rgba(24,25,22,0.16)] transition-shadow duration-200',
+          'relative min-h-[160px] rounded-[18px] overflow-hidden bg-[#f1f0ea] dark:bg-[#191c18] ring-1 ring-[#181916]/[0.07] dark:ring-white/[0.08] shadow-[0_2px_10px_rgba(24,25,22,0.04)] group-hover:shadow-[0_14px_32px_-12px_rgba(24,25,22,0.16)] transition-shadow duration-200',
           getFrameAspectClass(product.imageEffect),
         ]">
         <video

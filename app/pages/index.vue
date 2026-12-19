@@ -275,10 +275,10 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
       <div class="lg:col-span-7 relative overflow-hidden rounded-[22px] bg-[#162211] text-white px-5 sm:px-6 py-4.5 min-h-[172px] lg:h-[184px] flex flex-col justify-between gap-3.5 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
         <!-- 5 lát cắt chéo / / / / / tương ứng 5 gói B2B (bấm vào từng lát mở thẳng trang gói đó) -->
         <div
-          class="absolute inset-y-0 right-[-24px] w-[64%] sm:w-[60%] flex -skew-x-[15deg] overflow-hidden select-none"
+          class="absolute inset-y-0 right-[-26px] w-[72%] sm:w-[67%] flex -skew-x-[15deg] overflow-hidden select-none"
           aria-label="5 gói giải pháp B2B">
           <NuxtLink
-            v-for="strip in b2bSlashStrips"
+            v-for="(strip, idx) in b2bSlashStrips"
             :key="strip.code"
             :to="localePath(`/b2b/demo/${strip.slug}`)"
             :title="strip.label"
@@ -288,7 +288,11 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
               :alt="strip.label"
               loading="eager"
               class="w-[155%] max-w-none h-full -ml-[27%] skew-x-[15deg] scale-[1.16] object-cover transition-transform duration-500 group-hover/sl:scale-[1.25] brightness-[0.94] group-hover/sl:brightness-105" />
-            <span class="absolute top-2.5 right-2 skew-x-[15deg] px-1.5 py-0.5 rounded bg-[#181916]/80 text-[#fbe454] text-[9.5px] font-extrabold tracking-wider border border-[#fbe454]/35 opacity-85 group-hover/sl:opacity-100 group-hover/sl:bg-[#fbe454] group-hover/sl:text-[#181916] transition-colors">
+            <span
+              :class="[
+                'absolute top-2.5 skew-x-[15deg] px-1.5 py-0.5 rounded bg-[#181916]/80 text-[#fbe454] text-[9.5px] font-extrabold tracking-wider border border-[#fbe454]/35 opacity-90 group-hover/sl:opacity-100 group-hover/sl:bg-[#fbe454] group-hover/sl:text-[#181916] transition-colors',
+                idx === 4 ? 'left-2.5' : 'left-1/2 -translate-x-1/2',
+              ]">
               {{ strip.code }}
             </span>
           </NuxtLink>
@@ -296,7 +300,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 
         <!-- Lớp chuyển mềm bên trái để chữ luôn nổi rõ mà vẫn khoe trọn 5 lát chéo / / / / / bên phải -->
         <div
-          style="background: linear-gradient(90deg, #162211 0%, #162211 36%, rgba(22,34,17,0.78) 47%, rgba(22,34,17,0) 58%);"
+          style="background: linear-gradient(90deg, #162211 0%, #162211 33%, rgba(22,34,17,0.72) 44%, rgba(22,34,17,0) 55%);"
           class="absolute inset-0 pointer-events-none" />
 
         <div class="relative z-10 space-y-2 max-w-[54%] sm:max-w-[46%] pointer-events-none">

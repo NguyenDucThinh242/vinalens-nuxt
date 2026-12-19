@@ -171,15 +171,18 @@ const pauseCardVideo = (e: Event) => {
           <span>▶</span><span>{{ $t('card.video_badge') }}</span>
         </span>
 
-        <span
+        <NuxtLink
           v-if="isNinhBinhSme(product)"
-          :title="`${product.businessName || 'Đối tác SME Ninh Bình'} · VINALENS Ninh Bình`"
-          class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.35)] ring-1 ring-white/40 pointer-events-none transition-transform duration-300 group-hover:scale-105">
+          :to="localePath('/lens?view=ninh-binh-3d')"
+          @click.stop
+          :title="`${product.businessName || 'Đối tác SME Ninh Bình'} · Mở bản đồ Ninh Bình 3D`"
+          :aria-label="'Mở bản đồ Ninh Bình 3D'"
+          class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.4)] ring-1 ring-white/60 hover:ring-2 hover:ring-[#fbe454] cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95">
           <img
             src="/images/ninh-binh-sme-sticker.png"
             :alt="product.businessName || 'VINALENS Ninh Bình'"
             class="w-full h-full object-cover block" />
-        </span>
+        </NuxtLink>
 
         <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
 
@@ -188,8 +191,10 @@ const pauseCardVideo = (e: Event) => {
           @click="handleQuickSave($event, product)"
           :aria-label="isSaved(product.databaseId) ? $t('card.unsave_place') : $t('card.save_place')"
           :class="[
-            'absolute z-10 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
-            isNinhBinhSme(product) ? 'bottom-2.5 right-2.5' : 'top-2 right-2 sm:top-2.5 sm:right-2.5',
+            'absolute z-20 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+            isNinhBinhSme(product)
+              ? 'top-2 right-[50px] sm:top-3 sm:right-[56px]'
+              : 'top-2 right-2 sm:top-2.5 sm:right-2.5',
             isSaved(product.databaseId)
               ? 'bg-[#262622] text-white opacity-100'
               : 'bg-[#54713d] hover:bg-[#435c30] text-white opacity-0 group-hover:opacity-100 max-lg:opacity-95',

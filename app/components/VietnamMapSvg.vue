@@ -842,7 +842,7 @@ watch(
                 {{ pin.stampedCount }}/{{ pin.count }}
               </text>
             </g>
-            <title>{{ pin.name }} · Đã đóng dấu {{ pin.stampedCount }}/{{ pin.count }} kỷ niệm</title>
+            <title>{{ locale === 'en' ? `${pin.name} · Sealed ${pin.stampedCount}/${pin.count} memories` : `${pin.name} · Đã đóng dấu ${pin.stampedCount}/${pin.count} kỷ niệm` }}</title>
           </template>
 
           <!-- CHƯA ĐÓNG DẤU: Chấm ghim vàng chờ check-in -->
@@ -871,7 +871,7 @@ watch(
               font-weight="800">
               {{ pin.count }}
             </text>
-            <title>{{ pin.name }} · {{ pin.count }} điểm đã lưu (chưa đóng dấu kỷ niệm)</title>
+            <title>{{ locale === 'en' ? `${pin.name} · ${pin.count} saved pins (not sealed yet)` : `${pin.name} · ${pin.count} điểm đã lưu (chưa đóng dấu kỷ niệm)` }}</title>
           </template>
         </g>
       </g>

@@ -664,6 +664,7 @@ const handleExportDesk = async () => {
         locale.value === 'en'
           ? `${archivedCount.value}/${wishlist.value.length} memories officially sealed`
           : `${archivedCount.value}/${wishlist.value.length} kỷ niệm đã đóng dấu`,
+      locale: locale.value,
       stamps: stampsPayload,
     });
 
@@ -1023,7 +1024,7 @@ const quickSaveProvince = async (dest: (typeof featuredEmptyDestinations)[number
             <div class="relative z-20 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[#8fb573]/20 bg-[#132014]/90 dark:bg-[#0f1910]/92 backdrop-blur-md">
               <!-- ĐỒNG HỒ GIỜ VIỆT NAM (Analog + Digital GMT+7) -->
               <div class="flex items-center gap-3">
-                <div class="vl-brass-clock" :title="`Việt Nam · ${vnClock.timeStr}`">
+                <div class="vl-brass-clock" :title="locale === 'en' ? `Vietnam · ${vnClock.timeStr}` : `Việt Nam · ${vnClock.timeStr}`">
                   <svg viewBox="0 0 64 64" class="w-11 h-11 block">
                     <defs>
                       <radialGradient id="vlClockFace" cx="50%" cy="40%" r="60%">
@@ -1046,7 +1047,7 @@ const quickSaveProvince = async (dest: (typeof featuredEmptyDestinations)[number
                 <div class="leading-tight">
                   <div class="flex items-center gap-1.5">
                     <span class="text-[10px] font-extrabold tracking-[0.14em] uppercase text-[#fbe454]">
-                      VIỆT NAM · GMT+7
+                      {{ locale === 'en' ? 'VIETNAM · GMT+7' : 'VIỆT NAM · GMT+7' }}
                     </span>
                     <span class="w-1.5 h-1.5 rounded-full bg-[#8fb573] animate-pulse" />
                   </div>
@@ -1349,7 +1350,7 @@ const quickSaveProvince = async (dest: (typeof featuredEmptyDestinations)[number
                       :to="localePath('/lens?view=ninh-binh-3d')"
                       class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#fbe454] text-[#162412] text-[11px] font-extrabold hover:brightness-95 transition">
                       <UIcon name="i-lucide-box" class="w-3.5 h-3.5" />
-                      <span>Ninh Bình 3D →</span>
+                      <span>{{ locale === 'en' ? 'Ninh Binh 3D →' : 'Ninh Bình 3D →' }}</span>
                     </NuxtLink>
                     <NuxtLink
                       v-if="cluster.isMatchedProvince"

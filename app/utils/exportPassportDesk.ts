@@ -28,6 +28,7 @@ export interface ExportDeskOptions {
   totalStamps: number;
   heading: string;
   subheading: string;
+  locale?: string;
   stamps: ExportStampItem[];
 }
 
@@ -364,10 +365,11 @@ export async function exportPassportDeskPng(options: ExportDeskOptions): Promise
 
   drawAnalogClock(ctx, 40, headerH / 2, 22, options.timeStr);
 
+  const isEn = options.locale === 'en';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fbe454';
   ctx.font = '800 10px system-ui, sans-serif';
-  ctx.fillText('VIỆT NAM · GMT+7', 74, 27);
+  ctx.fillText(isEn ? 'VIETNAM · GMT+7' : 'VIỆT NAM · GMT+7', 74, 27);
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 18px ui-monospace, SFMono-Regular, monospace';
   ctx.fillText(options.timeStr, 74, 49);
@@ -478,11 +480,15 @@ export async function exportPassportDeskPng(options: ExportDeskOptions): Promise
     }
     ctx.textAlign = 'center';
     ctx.font = '900 6px system-ui, sans-serif';
-    ctx.fillText(stamp.isArchived ? 'ĐÃ LƯU' : 'CHƯA ĐÓNG', 0, -6);
+    ctx.fillText(
+      stamp.isArchived ? (isEn ? 'SEALED' : 'ĐÃ LƯU') : isEn ? 'PENDING' : 'CHƯA ĐÓNG',
+      0,
+      -6
+    );
     ctx.font = '900 8.5px system-ui, sans-serif';
     ctx.fillText(stamp.stampCode, 0, 4);
     ctx.font = '700 5.5px system-ui, sans-serif';
-    ctx.fillText(stamp.archivedDate || (stamp.isArchived ? 'ARCHIVED' : 'PENDING'), 0, 12);
+    ctx.fillText(stamp.archivedDate || (stamp.isArchived ? 'ARCHIVED' : isEn ? 'NO PHOTO' : 'PENDING'), 0, 12);
     ctx.restore();
 
     // Chân tem: Tên tỉnh + trạng thái
@@ -494,7 +500,11 @@ export async function exportPassportDeskPng(options: ExportDeskOptions): Promise
     ctx.textAlign = 'right';
     ctx.fillStyle = stamp.isArchived ? '#9b1d18' : '#5e6057';
     ctx.font = '800 9px system-ui, sans-serif';
-    ctx.fillText(stamp.isArchived ? '✓ ĐÃ LƯU TRỮ' : 'CHƯA CHECK-IN', ix + iw - 2, iy + imgH + 19);
+    ctx.fillText(
+      stamp.isArchived ? (isEn ? '✓ ARCHIVED' : '✓ ĐÃ LƯU TRỮ') : isEn ? 'PENDING CHECK-IN' : 'CHƯA CHECK-IN',
+      ix + iw - 2,
+      iy + imgH + 19
+    );
 
     // Ghim đinh tán gắn tem trên mặt bàn
     drawPushPin(ctx, 0, -sh / 2 + 12, stamp.isArchived);
@@ -515,7 +525,9 @@ export async function exportPassportDeskPng(options: ExportDeskOptions): Promise
   ctx.fillStyle = '#cbe39b';
   ctx.font = '700 10.5px system-ui, sans-serif';
   ctx.fillText(
-    `VINALENS · Hộ Chiếu Di Sản (${options.litProvinces}/${options.totalProvinces} tỉnh · ${options.archivedCount}/${options.totalStamps} kỷ niệm đã đóng dấu)`,
+    isEn
+      ? `VINALENS · Heritage Passport (${options.litProvinces}/${options.totalProvinces} provinces · ${options.archivedCount}/${options.totalStamps} memories sealed)`
+      : `VINALENS · Hộ Chiếu Di Sản (${options.litProvinces}/${options.totalProvinces} tỉnh · ${options.archivedCount}/${options.totalStamps} kỷ niệm đã đóng dấu)`,
     22,
     H - 17
   );

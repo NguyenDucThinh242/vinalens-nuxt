@@ -802,8 +802,8 @@ export const B2B_PACKAGES_EN: B2BPackage[] = [
   },
 ];
 
-export function getLocalizedB2BPackages(_locale?: string): B2BPackage[] {
-  return B2B_PACKAGES;
+export function getLocalizedB2BPackages(locale?: string): B2BPackage[] {
+  return locale === 'en' ? B2B_PACKAGES_EN : B2B_PACKAGES;
 }
 
 export function findB2BPackage(param: string, locale = 'vi'): B2BPackage | undefined {

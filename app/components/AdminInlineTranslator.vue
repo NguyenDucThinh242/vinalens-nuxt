@@ -252,14 +252,21 @@ const onDocumentClickCapture = (e: MouseEvent) => {
 };
 
 const handleSave = async () => {
-  if (!activeSourceKey.value) return;
+  if (!activeSourceKey.value || saving.value) return;
+  const key = activeSourceKey.value;
+  const vi = viDraft.value;
+  const en = enDraft.value;
+
+  // Đóng hộp thoại ngay để chữ đổi tức thì trên trang
+  modalOpen.value = false;
   saving.value = true;
   try {
-    await saveTranslation(activeSourceKey.value, viDraft.value, enDraft.value);
-    modalOpen.value = false;
+    const savePromise = saveTranslation(key, vi, en);
     scheduleApplyAll();
+    await savePromise;
     push.success('Đã lưu nội dung Tiếng Việt & Tiếng Anh!');
   } catch (err: any) {
+    scheduleApplyAll();
     push.error(err?.message || 'Không thể lưu bản dịch lên Supabase.');
   } finally {
     saving.value = false;

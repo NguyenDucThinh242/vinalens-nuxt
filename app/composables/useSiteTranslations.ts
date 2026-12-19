@@ -90,22 +90,38 @@ export const useSiteTranslations = () => {
       updated_at: new Date().toISOString(),
     };
 
-    const { error } = await supabase
-      .from('site_translations')
-      .upsert(payload, { onConflict: 'source_key' });
+    const prevEntry = dict.value[key];
+    const nextEntry: SiteTranslationEntry = {
+      source_key: key,
+      vi_text: payload.vi_text,
+      en_text: payload.en_text,
+      updated_at: payload.updated_at,
+    };
 
-    if (error) throw error;
-
+    // Cập nhật ngay trên giao diện (optimistic) để Admin không phải chờ mạng
     dict.value = {
       ...dict.value,
-      [key]: {
-        source_key: key,
-        vi_text: payload.vi_text,
-        en_text: payload.en_text,
-        updated_at: payload.updated_at,
-      },
+      [key]: nextEntry,
     };
     version.value++;
+
+    try {
+      const result: any = await Promise.race([
+        supabase.from('site_translations').upsert(payload, { onConflict: 'source_key' }),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Lưu quá lâu (quá 10 giây). Vui lòng thử lại.')), 10000)
+        ),
+      ]);
+      if (result?.error) throw result.error;
+    } catch (err) {
+      // Hoàn tác nếu Supabase báo lỗi
+      const copy = { ...dict.value };
+      if (prevEntry) copy[key] = prevEntry;
+      else delete copy[key];
+      dict.value = copy;
+      version.value++;
+      throw err;
+    }
   };
 
   const resetTranslation = async (sourceKey: string) => {

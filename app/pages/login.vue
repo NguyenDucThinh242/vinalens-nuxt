@@ -19,6 +19,7 @@ const email = ref('');
 const password = ref('');
 const displayName = ref('');
 const loading = ref(false);
+const redirecting = ref(false);
 const errorMsg = ref('');
 const infoMsg = ref('');
 
@@ -26,47 +27,102 @@ const selectRole = (role: VinaAccountRole) => {
   accountRole.value = role;
 };
 
-const finishRedirect = () => {
-  const path = redirectInfo.pluck();
-  return navigateTo(path || localePath('/'));
+const withTimeout = <T,>(promise: Promise<T>, ms: number, timeoutMessage: string): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(timeoutMessage)), ms);
+    promise
+      .then((res) => {
+        clearTimeout(timer);
+        resolve(res);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+
+const friendlyAuthError = (err: any): string => {
+  const msg = String(err?.message || '').toLowerCase();
+  if (msg.includes('invalid login credentials')) {
+    return 'Email hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại.';
+  }
+  if (msg.includes('email not confirmed')) {
+    return 'Tài khoản chưa được xác nhận email. Vui lòng kiểm tra hộp thư đến.';
+  }
+  if (msg.includes('rate limit') || msg.includes('too many requests')) {
+    return 'Bạn thử đăng nhập quá nhiều lần. Vui lòng chờ 1 phút rồi thử lại.';
+  }
+  return err?.message || t('auth.auth_error');
+};
+
+const finishRedirect = async () => {
+  if (redirecting.value) return;
+  redirecting.value = true;
+  const rawPath = redirectInfo.pluck();
+  const safePath =
+    rawPath && !rawPath.includes('/login') && !rawPath.includes('/confirm')
+      ? rawPath
+      : localePath('/');
+  try {
+    await navigateTo(safePath, { replace: true });
+  } catch {
+    if (import.meta.client) {
+      window.location.href = safePath;
+    }
+  }
 };
 
 watch(
   () => user.value || session.value?.user,
   (u) => {
-    if (u) finishRedirect();
+    if (u && !loading.value) {
+      finishRedirect();
+    }
   },
   { immediate: true }
 );
 
 const handleSubmit = async () => {
+  if (loading.value) return;
   errorMsg.value = '';
   infoMsg.value = '';
   loading.value = true;
 
   try {
     if (mode.value === 'login') {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.value.trim(),
-        password: password.value,
-      });
+      const { error } = await withTimeout(
+        supabase.auth.signInWithPassword({
+          email: email.value.trim(),
+          password: password.value,
+        }),
+        12000,
+        'Kết nối đăng nhập quá lâu. Vui lòng kiểm tra mạng và thử lại.'
+      );
       if (error) throw error;
 
-      await refreshRoleAndAdmin(true);
+      // Không để việc tải quyền bị treo làm kẹt nút đăng nhập
+      await Promise.race([
+        refreshRoleAndAdmin(true).catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 3500)),
+      ]);
       push.success(t('auth.login_success'));
       await finishRedirect();
     } else if (mode.value === 'register') {
-      const { data, error } = await supabase.auth.signUp({
-        email: email.value.trim(),
-        password: password.value,
-        options: {
-          emailRedirectTo: `${window.location.origin}/confirm`,
-          data: {
-            display_name: displayName.value.trim() || email.value.split('@')[0],
-            account_type: accountRole.value,
+      const { data, error } = await withTimeout(
+        supabase.auth.signUp({
+          email: email.value.trim(),
+          password: password.value,
+          options: {
+            emailRedirectTo: `${window.location.origin}/confirm`,
+            data: {
+              display_name: displayName.value.trim() || email.value.split('@')[0],
+              account_type: accountRole.value,
+            },
           },
-        },
-      });
+        }),
+        12000,
+        'Kết nối đăng ký quá lâu. Vui lòng thử lại.'
+      );
       if (error) throw error;
 
       if (data.session) {
@@ -80,7 +136,10 @@ const handleSubmit = async () => {
             { onConflict: 'id', ignoreDuplicates: true }
           );
         }
-        await refreshRoleAndAdmin(true);
+        await Promise.race([
+          refreshRoleAndAdmin(true).catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 3500)),
+        ]);
         push.success(
           t('auth.register_success', {
             role: accountRole.value === 'business' ? t('roles.business') : t('roles.traveler'),
@@ -91,17 +150,21 @@ const handleSubmit = async () => {
         infoMsg.value = t('auth.verify_email_sent');
       }
     } else {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.value.trim(),
-        options: {
-          emailRedirectTo: `${window.location.origin}/confirm`,
-        },
-      });
+      const { error } = await withTimeout(
+        supabase.auth.signInWithOtp({
+          email: email.value.trim(),
+          options: {
+            emailRedirectTo: `${window.location.origin}/confirm`,
+          },
+        }),
+        12000,
+        'Kết nối gửi liên kết quá lâu. Vui lòng thử lại.'
+      );
       if (error) throw error;
       infoMsg.value = t('auth.magic_link_sent');
     }
   } catch (err: any) {
-    errorMsg.value = err?.message || t('auth.auth_error');
+    errorMsg.value = friendlyAuthError(err);
   } finally {
     loading.value = false;
   }
@@ -232,6 +295,7 @@ const handleSubmit = async () => {
           :disabled="loading"
           class="w-full h-12 rounded-full bg-[#54713d] hover:bg-[#435c30] disabled:opacity-60 text-white font-bold text-sm transition active:scale-[0.99] flex items-center justify-center gap-2">
           <UIcon v-if="loading" name="i-svg-spinners-90-ring-with-bg" size="20" />
+          <span v-if="loading">{{ mode === 'register' ? 'Đang tạo tài khoản...' : mode === 'magic' ? 'Đang gửi liên kết...' : 'Đang đăng nhập...' }}</span>
           <span v-else>
             {{
               mode === 'login'

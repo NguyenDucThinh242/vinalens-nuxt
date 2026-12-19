@@ -12,6 +12,8 @@ export const useAccountRole = () => {
   const isAdmin = useState<boolean>('vinalens_is_admin', () => false);
   const dbRole = useState<VinaAccountRole | null>('vinalens_db_role', () => null);
   const checkedForUser = useState<string | null>('vinalens_role_checked_for', () => null);
+  const roleLoading = useState<boolean>('vinalens_role_loading', () => false);
+  const watcherAttached = useState<boolean>('vinalens_role_watcher_attached', () => false);
 
   const accountRole = computed<VinaAccountRole>(() => {
     if (dbRole.value === 'business' || dbRole.value === 'traveler') return dbRole.value;
@@ -40,7 +42,8 @@ export const useAccountRole = () => {
       checkedForUser.value = null;
       return;
     }
-    if (!force && checkedForUser.value === userId.value) return;
+    if (!force && (checkedForUser.value === userId.value || roleLoading.value)) return;
+    roleLoading.value = true;
 
     try {
       const [{ data: adminFlag }, { data: profile, error: profErr }] = await Promise.all([
@@ -61,10 +64,12 @@ export const useAccountRole = () => {
       dbRole.value = null;
     } finally {
       checkedForUser.value = userId.value;
+      roleLoading.value = false;
     }
   };
 
-  if (import.meta.client) {
+  if (import.meta.client && !watcherAttached.value) {
+    watcherAttached.value = true;
     watch(
       userId,
       (val) => {
@@ -73,6 +78,7 @@ export const useAccountRole = () => {
           isAdmin.value = false;
           dbRole.value = null;
           checkedForUser.value = null;
+          roleLoading.value = false;
         }
       },
       { immediate: true }

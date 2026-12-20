@@ -60,7 +60,7 @@ export const B2B_PACKAGES: B2BPackage[] = [
     name: 'Khám Phá Bản Địa',
     price: '0đ',
     tagline: 'Mở hồ sơ nhận diện & Đánh giá tiềm năng câu chuyện bản địa cho doanh nghiệp địa phương.',
-    goal: 'Thu hút SME, homestay, quán bản địa & làng nghề gia nhập hệ sinh thái VINALENS.',
+    goal: 'Dành cho homestay, tour, làng nghề và doanh nghiệp địa phương tham gia VINALENS.',
     image: '/images/packages/01-local-explore.jpg',
     cta: 'Đăng ký hồ sơ 0đ',
     deliverables: [
@@ -128,7 +128,7 @@ export const B2B_PACKAGES: B2BPackage[] = [
     price: '4,9 triệu',
     priceUnit: '/ gói sản xuất',
     tagline: 'Sản xuất thử nghiệm gọn nhẹ, có ngay bộ tư liệu hình ảnh & video chuẩn điện ảnh để kiểm chứng phản hồi B2C.',
-    goal: 'Chuyển đổi khách hàng B2B lần đầu với chi phí dễ quyết định.',
+    goal: 'Chào khách B2B lần đầu với mức giá dễ bắt đầu.',
     image: '/images/packages/02-local-starter.jpg',
     cta: 'Chọn gói Khởi Động',
     deliverables: [
@@ -208,8 +208,8 @@ export const B2B_PACKAGES: B2BPackage[] = [
     price: '9,9 triệu',
     priceUnit: '/ trọn gói chiến dịch',
     featured: true,
-    tagline: 'Hệ thống kể chuyện toàn diện từ chiến lược trục nội dung, phim flagship đến phân phối & báo cáo chuyển đổi B2C.',
-    goal: 'Gói chủ lực tối ưu độ phủ thương hiệu, lưu ghim và chuyển đổi khách thật.',
+    tagline: 'Bộ ảnh & video đăng được nhiều nơi, từ lên ý tưởng, quay phim chính đến đăng bài & báo cáo lượt xem.',
+    goal: 'Gói chủ lực giúp nhiều người biết tới, lưu bài và nhắn tin đặt dịch vụ.',
     image: '/images/packages/03-local-story.jpg',
     cta: 'Đặt lịch gói Chủ Lực',
     deliverables: [

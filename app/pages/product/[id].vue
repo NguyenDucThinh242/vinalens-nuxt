@@ -189,14 +189,6 @@ const goBack = () => {
                   'w-full h-auto max-h-[80vh] object-contain rounded-2xl shadow-sm bg-black',
                   getEffectFilterClass(product.imageEffect),
                 ]" />
-              <button
-                v-if="product.videoUrl && showVideo && soundBlockedHint"
-                type="button"
-                @click.stop="unmuteDetailVideo"
-                class="absolute top-4 right-4 z-20 px-3.5 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold shadow-lg flex items-center gap-1.5 transition active:scale-95">
-                <span>🔊</span>
-                <span>{{ locale === 'en' ? 'Tap for sound' : 'Bật âm thanh' }}</span>
-              </button>
               <img
                 v-else
                 @click="isOpenImageSliderModal = true"
@@ -206,6 +198,15 @@ const goBack = () => {
                   getEffectFilterClass(product.imageEffect),
                 ]"
                 :src="images[activeImageIdx] || product.image?.sourceUrl" />
+
+              <button
+                v-if="product.videoUrl && showVideo && soundBlockedHint"
+                type="button"
+                @click.stop="unmuteDetailVideo"
+                class="absolute top-4 right-4 z-20 px-3.5 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold shadow-lg flex items-center gap-1.5 transition active:scale-95">
+                <span>🔊</span>
+                <span>{{ locale === 'en' ? 'Tap for sound' : 'Bật âm thanh' }}</span>
+              </button>
 
               <button
                 v-if="!product.videoUrl || !showVideo"

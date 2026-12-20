@@ -20,6 +20,48 @@ const slug = parts.join('-');
 const productResult = ref<any>({});
 const activeImageIdx = ref(0);
 const showVideo = ref(true);
+const detailVideoRef = ref<HTMLVideoElement | null>(null);
+const soundBlockedHint = ref(false);
+
+const tryPlayWithSound = async () => {
+  const el = detailVideoRef.value;
+  if (!el) return;
+  soundBlockedHint.value = false;
+  el.muted = false;
+  try {
+    await el.play();
+  } catch {
+    // Một số trình duyệt chặn tự phát có tiếng khi mở trực tiếp tab mới → phát tạm không tiếng kèm nút bật tiếng 1 chạm
+    el.muted = true;
+    soundBlockedHint.value = true;
+    el.play().catch(() => {});
+  }
+};
+
+const unmuteDetailVideo = () => {
+  const el = detailVideoRef.value;
+  if (!el) return;
+  el.muted = false;
+  soundBlockedHint.value = false;
+  el.play().catch(() => {});
+};
+
+const onDetailVolumeChange = () => {
+  if (detailVideoRef.value && !detailVideoRef.value.muted) {
+    soundBlockedHint.value = false;
+  }
+};
+
+watch(
+  () => [productResult.value?.videoUrl, showVideo.value],
+  ([url, visible]) => {
+    if (url && visible && import.meta.client) {
+      nextTick(() => {
+        tryPlayWithSound();
+      });
+    }
+  }
+);
 const comments = ref<Array<{ author: string; text: string; time: string }>>([]);
 const newComment = ref('');
 const liked = ref(false);
@@ -135,17 +177,26 @@ const goBack = () => {
             <div class="relative w-full flex items-center justify-center group">
               <video
                 v-if="product.videoUrl && showVideo"
+                ref="detailVideoRef"
                 :src="product.videoUrl"
                 :poster="images[0] || product.image?.sourceUrl"
                 controls
                 autoplay
-                muted
                 loop
                 playsinline
+                @volumechange="onDetailVolumeChange"
                 :class="[
                   'w-full h-auto max-h-[80vh] object-contain rounded-2xl shadow-sm bg-black',
                   getEffectFilterClass(product.imageEffect),
                 ]" />
+              <button
+                v-if="product.videoUrl && showVideo && soundBlockedHint"
+                type="button"
+                @click.stop="unmuteDetailVideo"
+                class="absolute top-4 right-4 z-20 px-3.5 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold shadow-lg flex items-center gap-1.5 transition active:scale-95">
+                <span>🔊</span>
+                <span>{{ locale === 'en' ? 'Tap for sound' : 'Bật âm thanh' }}</span>
+              </button>
               <img
                 v-else
                 @click="isOpenImageSliderModal = true"

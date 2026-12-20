@@ -151,42 +151,42 @@ async function copyBrief() {
 <template>
   <div class="min-h-screen bg-[#fbfaf7] dark:bg-[#10120f] text-[#181916] dark:text-[#f4f4ef] pb-16">
     <div class="border-b border-[#181916]/[0.07] dark:border-white/[0.08] bg-[#fbfaf7]/90 dark:bg-[#10120f]/90 backdrop-blur-xl">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-bold">
-          <a href="#packages" class="px-3.5 py-1.5 rounded-full bg-[#54713d] text-white transition hover:bg-[#435c30]">
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 font-bold overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+          <a href="#packages" class="flex-shrink-0 px-3.5 py-1.5 rounded-full bg-[#54713d] text-white transition hover:bg-[#435c30] whitespace-nowrap">
             {{ $t('b2b.nav_packages') }}
           </a>
-          <a href="#about-us" class="px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition">
+          <a href="#about-us" class="flex-shrink-0 px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition whitespace-nowrap">
             {{ $t('b2b.nav_about') }}
           </a>
-          <a href="#journey" class="px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition">
+          <a href="#journey" class="flex-shrink-0 px-3.5 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition whitespace-nowrap">
             {{ $t('b2b.nav_journey') }}
           </a>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between sm:justify-end gap-2">
           <NuxtLink
             :to="localePath('/')"
-            class="px-3 py-1.5 rounded-full text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-[#54713d] dark:hover:text-[#fbe454] transition">
+            class="px-3 py-1.5 rounded-full text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-[#54713d] dark:hover:text-[#fbe454] transition whitespace-nowrap">
             {{ $t('b2b.back_to_feed') }}
           </NuxtLink>
           <a
             href="#brief-form"
-            class="px-3.5 py-1.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold transition active:scale-95">
+            class="px-3.5 py-1.5 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold transition active:scale-95 whitespace-nowrap">
             {{ $t('b2b.send_request_now') }}
           </a>
         </div>
       </div>
     </div>
 
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-      <div class="relative overflow-hidden rounded-[28px] sm:rounded-[34px] bg-[#1f2e16] dark:bg-[#172311] text-white shadow-[0_18px_44px_-16px_rgba(24,25,22,0.34)] ring-1 ring-white/12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 lg:p-12 items-center">
-          <div class="lg:col-span-7 space-y-5 vl-hero-enter">
+    <section class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-8">
+      <div class="relative overflow-hidden rounded-[26px] sm:rounded-[34px] bg-[#1f2e16] dark:bg-[#172311] text-white shadow-[0_18px_44px_-16px_rgba(24,25,22,0.34)] ring-1 ring-white/12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 p-5 sm:p-10 lg:p-12 items-center">
+          <div class="lg:col-span-7 space-y-4 sm:space-y-5 vl-hero-enter">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-widest text-[#fbe454]">
               <span>{{ $t('b2b.hero_badge') }}</span>
             </div>
 
-            <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.025em] leading-[1.12] text-white">
+            <h1 class="text-2xl sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.025em] leading-[1.15] text-white">
               {{ $t('b2b.hero_title_1') }}
               <span class="vl-editorial italic font-semibold text-[#fbe454]">{{ $t('b2b.hero_title_highlight') }}</span>
               {{ $t('b2b.hero_title_2') }}
@@ -196,33 +196,33 @@ async function copyBrief() {
               {{ $t('b2b.hero_desc') }}
             </p>
 
-            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
               <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-3.5">
                 <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step1_tag') }}</div>
                 <div class="text-xs sm:text-sm font-bold mt-1">{{ $t('b2b.step1_title') }}</div>
-                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">{{ $t('b2b.step1_desc') }}</p>
+                <p class="text-[11px] text-white/75 mt-0.5">{{ $t('b2b.step1_desc') }}</p>
               </div>
               <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-3.5">
                 <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step2_tag') }}</div>
                 <div class="text-xs sm:text-sm font-bold mt-1">{{ $t('b2b.step2_title') }}</div>
-                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">{{ $t('b2b.step2_desc') }}</p>
+                <p class="text-[11px] text-white/75 mt-0.5">{{ $t('b2b.step2_desc') }}</p>
               </div>
               <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-3 sm:p-3.5">
                 <div class="text-[11px] font-extrabold text-[#fbe454] uppercase tracking-wider">{{ $t('b2b.step3_tag') }}</div>
                 <div class="text-xs sm:text-sm font-bold mt-1">{{ $t('b2b.step3_title') }}</div>
-                <p class="text-[11px] text-white/75 mt-0.5 hidden sm:block">{{ $t('b2b.step3_desc') }}</p>
+                <p class="text-[11px] text-white/75 mt-0.5">{{ $t('b2b.step3_desc') }}</p>
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-3 pt-2">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3 pt-1">
               <a
                 href="#packages"
-                class="px-5 py-3 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] font-extrabold text-sm transition active:scale-95 shadow-sm">
+                class="w-full sm:w-auto text-center px-5 py-3 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] font-extrabold text-sm transition active:scale-95 shadow-sm">
                 {{ $t('b2b.cta_view_packages') }}
               </a>
               <a
                 href="#brief-form"
-                class="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm transition active:scale-95">
+                class="w-full sm:w-auto text-center px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm transition active:scale-95">
                 {{ $t('b2b.cta_consult') }}
               </a>
             </div>

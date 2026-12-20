@@ -129,7 +129,7 @@ const pauseCardVideo = (e: Event) => {
   <article
     v-for="product in visibleProducts"
     :key="product.databaseId"
-    class="break-inside-avoid mb-4.5 sm:mb-5.5 relative group select-none vl-card-lift">
+    class="break-inside-avoid mb-3.5 sm:mb-5.5 relative group select-none vl-card-lift">
     <!-- Sticker tròn Ninh Bình 3D ghim hẳn ra góc ngoài trên phải, không đè nút Lưu bên trong ảnh -->
     <NuxtLink
       v-if="isNinhBinhSme(product)"

@@ -181,15 +181,15 @@ const collectionSpots = computed(() => {
   <div class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] px-3 sm:px-5 lg:px-7 py-4 pb-12">
     <div class="max-w-screen-2xl mx-auto space-y-4">
       <!-- Thanh 6 Vùng miền đẩy lên trên cùng + Toggle 2D/3D trong Lens -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div v-if="!is3DMode" class="flex flex-wrap items-center gap-1.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div v-if="!is3DMode" class="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto sm:overflow-visible no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 pb-0.5 sm:pb-0">
           <button
             v-for="reg in VIETNAM_REGIONS"
             :key="reg.slug"
             type="button"
             @click="provinceSearch = ''; selectRegion(reg.index)"
             :class="[
-              'px-3.5 py-1.5 rounded-full text-xs font-bold transition active:scale-95',
+              'flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition active:scale-95 whitespace-nowrap',
               selectedRegionIndex === reg.index
                 ? 'bg-[#54713d] text-white shadow-sm'
                 : 'bg-white dark:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-300 border border-black/[0.08] dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800',
@@ -198,19 +198,19 @@ const collectionSpots = computed(() => {
             <span class="opacity-70 ml-1">({{ reg.provinces.length }})</span>
           </button>
         </div>
-        <div v-else class="flex items-center gap-2">
+        <div v-else class="flex items-center justify-center sm:justify-start gap-2">
           <span class="px-3 py-1 rounded-full bg-[#fbe454] text-[#1c2b12] text-xs font-black tracking-wide">
             {{ $t('lens.mode_3d_badge') }}
           </span>
         </div>
 
-        <div class="flex items-center gap-2">
-          <div class="inline-flex items-center p-1 rounded-full bg-white dark:bg-[#1a1a1a] border border-black/[0.08] dark:border-white/10 shadow-sm">
+        <div class="flex items-center gap-2 w-full sm:w-auto flex-shrink-0">
+          <div class="grid grid-cols-2 sm:inline-flex items-center w-full sm:w-auto p-1 rounded-full bg-white dark:bg-[#1a1a1a] border border-black/[0.08] dark:border-white/10 shadow-sm">
             <button
               type="button"
               @click="close3DInLens"
               :class="[
-                'px-3 py-1 rounded-full text-xs font-bold transition',
+                'px-3 py-1.5 sm:py-1 rounded-full text-xs font-bold transition text-center whitespace-nowrap',
                 !is3DMode
                   ? 'bg-[#54713d] text-white'
                   : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white',
@@ -221,7 +221,7 @@ const collectionSpots = computed(() => {
               type="button"
               @click="open3DInLens"
               :class="[
-                'px-3 py-1 rounded-full text-xs font-bold transition inline-flex items-center gap-1',
+                'px-3 py-1.5 sm:py-1 rounded-full text-xs font-bold transition inline-flex items-center justify-center gap-1 whitespace-nowrap',
                 is3DMode
                   ? 'bg-[#fbe454] text-[#1c2b12]'
                   : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white',

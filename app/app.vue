@@ -103,6 +103,14 @@ html {
   font-family: var(--font-editorial);
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Taste Skill 2.5 Hero Entrance */
 @keyframes vlHeroEnter {
   from {

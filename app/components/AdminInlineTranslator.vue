@@ -345,9 +345,9 @@ watch(isAdmin, (val) => {
   <!-- Toàn bộ giao diện sửa chữ chỉ xuất hiện khi tài khoản là ADMIN -->
   <div v-if="isAdmin" data-vl-admin-editor="1">
     <!-- Thanh công cụ nổi dành riêng cho Admin: Sửa chữ VI/EN + Nút Trao quyền & Quản trị toàn quyền -->
-    <div class="fixed left-3 md:left-[84px] bottom-[74px] md:bottom-5 z-50 flex flex-wrap items-center gap-2">
+    <div class="fixed left-3 right-16 md:right-auto md:left-[84px] bottom-[74px] md:bottom-5 z-50 flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-[calc(100vw-80px)] md:max-w-none">
       <div
-        class="flex items-center gap-2 rounded-full px-3.5 py-2 shadow-2xl border transition-all"
+        class="flex items-center gap-1.5 sm:gap-2 rounded-full px-3 sm:px-3.5 py-2 shadow-2xl border transition-all"
         :class="
           editMode
             ? 'bg-[#fbe454] text-[#1c2b12] border-[#1c2b12]/20 ring-4 ring-[#fbe454]/35'
@@ -356,11 +356,14 @@ watch(isAdmin, (val) => {
         <button
           type="button"
           @click="toggleEditMode"
-          class="flex items-center gap-2 text-xs font-extrabold tracking-wide">
+          class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-extrabold tracking-wide whitespace-nowrap">
           <span
-            class="w-2.5 h-2.5 rounded-full"
+            class="w-2.5 h-2.5 rounded-full flex-shrink-0"
             :class="editMode ? 'bg-red-600 animate-ping' : 'bg-[#fbe454]'"></span>
-          <span>
+          <span class="sm:hidden">
+            {{ editMode ? 'Đang sửa' : '✎ Sửa chữ' }}
+          </span>
+          <span class="hidden sm:inline">
             {{ editMode ? 'ĐANG BẬT SỬA CHỮ (Bấm vào chữ bất kỳ)' : '✎ Admin: Sửa chữ VI / EN' }}
           </span>
         </button>

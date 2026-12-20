@@ -229,15 +229,15 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 <template>
   <div class="px-3 sm:px-5 lg:px-7 pt-3 pb-8">
     <!-- Thanh danh mục kiểu Pinterest + Airbnb: nền trung tính, tương phản sắc nét -->
-    <div class="flex items-start justify-between gap-2 sm:gap-3 mb-4 sm:mb-5">
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 mb-4 sm:mb-5">
+      <div class="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto sm:overflow-visible no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 pb-0.5 sm:pb-0 flex-1 min-w-0">
         <button
           v-for="tab in tabs"
           :key="tab.key"
           type="button"
           @click="setTab(tab.key)"
           :class="[
-            'vl-btn px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold text-xs sm:text-[13.5px] tracking-[-0.01em] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38]',
+            'vl-btn flex-shrink-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold text-xs sm:text-[13.5px] tracking-[-0.01em] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e6b38]',
             activeTabKey === tab.key && !activeRegionOrProvince
               ? 'bg-[#181916] text-[#fbfaf7] dark:bg-[#f4f4ef] dark:text-[#181916] shadow-2xs'
               : 'text-[#5e6057] dark:text-[#a3a69c] hover:bg-[#f3f2ec] dark:hover:bg-[#1c201b] hover:text-[#181916] dark:hover:text-white',
@@ -247,16 +247,16 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
 
         <div
           v-if="activeRegionOrProvince"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#4e6b38] text-white text-xs font-bold whitespace-nowrap max-w-full shadow-2xs">
+          class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#4e6b38] text-white text-xs font-bold whitespace-nowrap max-w-full shadow-2xs">
           <span class="truncate">{{ activeRegionOrProvince }}</span>
           <button type="button" @click="clearFilter" class="hover:opacity-75 ml-0.5 flex-shrink-0" :aria-label="$t('filter.clear_filter')">✕</button>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+      <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 flex-shrink-0 w-full sm:w-auto">
         <NuxtLink
           :to="localePath('/b2b')"
-          class="vl-btn md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1f2e16] text-[#fbe454] text-xs font-bold shadow-2xs">
+          class="vl-btn md:hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1f2e16] text-[#fbe454] text-xs font-bold shadow-2xs">
           <span>{{ $t('header.b2b_store_mobile') }}</span>
           <span aria-hidden="true" class="vl-arrow">→</span>
         </NuxtLink>
@@ -271,11 +271,32 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
     </div>
 
     <!-- Khối Spotlight Kép: Ghép 5 lát chéo / / / / / đại diện 5 Gói B2B + Map Ninh Bình 3D kèm nhãn rõ tương phản -->
-    <div class="vl-hero-enter mb-6 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-      <div class="lg:col-span-7 relative overflow-hidden rounded-[22px] bg-[#162211] text-white px-4 sm:px-6 py-4 min-h-[168px] lg:h-[184px] flex flex-col justify-between gap-3 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
-        <!-- 5 lát cắt chéo / / / / / tương ứng 5 gói B2B (bấm vào từng lát mở thẳng trang gói đó) -->
+    <div class="vl-hero-enter mb-5 sm:mb-6 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+      <div class="lg:col-span-7 relative overflow-hidden rounded-[22px] bg-[#162211] text-white sm:px-6 sm:py-4 min-h-[168px] lg:h-[184px] flex flex-col justify-between gap-0 sm:gap-3 ring-1 ring-white/15 shadow-[0_10px_28px_-12px_rgba(24,25,22,0.28)]">
+        <!-- Mobile: Dải 5 ảnh xếp ngang gọn phía trên, không đè chữ -->
         <div
-          class="absolute inset-y-0 right-[-26px] w-[72%] sm:w-[67%] flex -skew-x-[15deg] overflow-hidden select-none"
+          class="grid grid-cols-5 h-24 w-full sm:hidden border-b border-white/10 select-none"
+          aria-label="5 gói giải pháp B2B">
+          <NuxtLink
+            v-for="strip in b2bSlashStrips"
+            :key="'m-' + strip.code"
+            :to="localePath(`/b2b/demo/${strip.slug}`)"
+            :title="strip.label"
+            class="relative h-full overflow-hidden border-l border-[#162211] first:border-l-0">
+            <img
+              :src="getPackageImage(strip.slug, strip.fallback)"
+              :alt="strip.label"
+              loading="eager"
+              class="w-full h-full object-cover" />
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#181916]/85 text-[#fbe454] text-[9px] font-extrabold tracking-wider border border-[#fbe454]/35">
+              {{ strip.code }}
+            </span>
+          </NuxtLink>
+        </div>
+
+        <!-- Desktop/Tablet: 5 lát cắt chéo / / / / / tương ứng 5 gói B2B -->
+        <div
+          class="hidden sm:flex absolute inset-y-0 right-[-26px] w-[67%] -skew-x-[15deg] overflow-hidden select-none"
           aria-label="5 gói giải pháp B2B">
           <NuxtLink
             v-for="(strip, idx) in b2bSlashStrips"
@@ -290,7 +311,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
               class="w-[155%] max-w-none h-full -ml-[27%] skew-x-[15deg] scale-[1.16] object-cover transition-transform duration-500 group-hover/sl:scale-[1.25] brightness-[0.94] group-hover/sl:brightness-105" />
             <span
               :class="[
-                'hidden sm:inline-block absolute top-2.5 skew-x-[15deg] px-1.5 py-0.5 rounded bg-[#181916]/80 text-[#fbe454] text-[9.5px] font-extrabold tracking-wider border border-[#fbe454]/35 opacity-90 group-hover/sl:opacity-100 group-hover/sl:bg-[#fbe454] group-hover/sl:text-[#181916] transition-colors',
+                'inline-block absolute top-2.5 skew-x-[15deg] px-1.5 py-0.5 rounded bg-[#181916]/80 text-[#fbe454] text-[9.5px] font-extrabold tracking-wider border border-[#fbe454]/35 opacity-90 group-hover/sl:opacity-100 group-hover/sl:bg-[#fbe454] group-hover/sl:text-[#181916] transition-colors',
                 idx === 4 ? 'left-2.5' : 'left-1/2 -translate-x-1/2',
               ]">
               {{ strip.code }}
@@ -301,24 +322,24 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
         <!-- Lớp chuyển mềm bên trái để chữ luôn nổi rõ mà vẫn khoe trọn 5 lát chéo / / / / / bên phải -->
         <div
           style="background: linear-gradient(90deg, #162211 0%, #162211 33%, rgba(22,34,17,0.72) 44%, rgba(22,34,17,0) 55%);"
-          class="absolute inset-0 pointer-events-none" />
+          class="hidden sm:block absolute inset-0 pointer-events-none" />
 
-        <div class="relative z-10 space-y-2 max-w-[74%] sm:max-w-[46%] pointer-events-none">
+        <div class="relative z-10 px-4 pt-3.5 pb-2.5 sm:p-0 space-y-1.5 sm:space-y-2 sm:max-w-[46%] pointer-events-none">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#fbe454] text-[#181916] text-[10px] font-extrabold uppercase tracking-wider shadow-2xs">
               {{ $t('home.b2b_badge') }}
             </span>
-            <span class="hidden xl:inline text-[11px] font-medium text-white/85">
+            <span class="inline sm:hidden xl:inline text-[11px] font-medium text-white/80">
               {{ $t('home.b2b_tiers') }}
             </span>
           </div>
-          <p class="text-sm sm:text-[16.5px] font-bold tracking-[-0.01em] text-[#fbfaf7] leading-snug drop-shadow-xs">
+          <p class="text-[15px] sm:text-[16.5px] font-bold tracking-[-0.01em] text-[#fbfaf7] leading-snug drop-shadow-xs">
             {{ $t('home.b2b_desc') }}
           </p>
         </div>
 
-        <div class="relative z-10 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-2 border-t border-white/15 pointer-events-none">
-          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs font-semibold pointer-events-auto">
+        <div class="relative z-10 px-4 pb-4 pt-2.5 sm:p-0 sm:pt-2 mx-0 flex flex-col items-stretch sm:flex-row sm:items-center sm:justify-between gap-2.5 border-t border-white/15 pointer-events-none">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1 text-[11.5px] sm:text-xs font-semibold pointer-events-auto">
             <NuxtLink
               :to="localePath('/business')"
               class="group/lnk inline-flex items-center gap-1 text-[#fbe454] hover:text-white transition-colors drop-shadow-xs">
@@ -335,7 +356,7 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
           </div>
           <NuxtLink
             :to="localePath('/b2b#packages')"
-            class="vl-btn pointer-events-auto px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f4db3b] text-[#181916] text-xs font-extrabold whitespace-nowrap shadow-md inline-flex items-center gap-1">
+            class="vl-btn pointer-events-auto w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 rounded-full bg-[#fbe454] hover:bg-[#f4db3b] text-[#181916] text-xs font-extrabold whitespace-nowrap shadow-md inline-flex items-center gap-1">
             <span>{{ $t('home.b2b_cta') }}</span>
           </NuxtLink>
         </div>
@@ -351,17 +372,17 @@ const productsEmpty = computed(() => hasFetched.value && !isLoading.value && pro
         <!-- Nút/nhãn TIÊU ĐIỂM 3D nền đậm đặc 100% (#1c2817) tương phản rõ nét với chữ vàng #fbe454 -->
         <span
           style="background-color: #1c2817; color: #fbe454;"
-          class="absolute top-3.5 left-3.5 z-10 px-3 py-1 rounded-full border border-[#181916]/40 text-[10.5px] font-extrabold uppercase tracking-wider shadow-md">
+          class="absolute top-3 left-3 sm:top-3.5 sm:left-3.5 z-10 px-2.5 py-1 sm:px-3 rounded-full border border-[#181916]/40 text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-wider shadow-md">
           {{ $t('home.nb3d_badge') }}
         </span>
         <!-- Logo VINALENS kéo xuống rõ nét trong khung -->
         <div
           style="background-color: #1c2817;"
-          class="absolute top-3.5 right-3.5 z-10 px-2.5 py-1 rounded-xl border border-[#fbe454]/35 shadow-md pointer-events-none">
+          class="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 z-10 px-2 py-1 sm:px-2.5 rounded-xl border border-[#fbe454]/35 shadow-md pointer-events-none">
           <img
             src="/logo-full.png"
             alt="VINALENS"
-            class="h-6 sm:h-7 w-auto object-contain block" />
+            class="h-5 sm:h-7 w-auto object-contain block" />
         </div>
         <span
           style="background-color: #1c2817;"

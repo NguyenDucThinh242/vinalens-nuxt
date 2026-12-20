@@ -361,23 +361,32 @@ const formatPrice = (val: number | string) => {
   <div v-else class="min-h-screen bg-[#faf9f5] dark:bg-[#111111] px-3 sm:px-5 lg:px-8 pt-4 pb-16">
     <div class="max-w-7xl mx-auto space-y-6">
       <!-- Top bar: Back / Directory + Share + Owner Actions -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <NuxtLink
-          :to="localePath('/business')"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
-          ← {{ $t('business.directory_title') }}
-        </NuxtLink>
+      <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <NuxtLink
+            :to="localePath('/business')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
+            ← {{ $t('business.directory_title') }}
+          </NuxtLink>
+          <button
+            type="button"
+            @click="shareProfile"
+            :title="$t('profile.share')"
+            class="sm:hidden w-9 h-9 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
+            <UIcon name="i-heroicons-arrow-up-tray" class="w-4 h-4" />
+          </button>
+        </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span
             v-if="isPendingOwner"
-            class="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 text-xs font-extrabold">
+            class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 text-[11px] sm:text-xs font-extrabold">
             ⏳ Hồ sơ đang chờ Admin duyệt hợp tác
           </span>
-          <div v-if="canManage" class="flex flex-wrap items-center gap-2">
+          <div v-if="canManage" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span
               :class="[
-                'px-3 py-1.5 rounded-full text-[11px] font-extrabold',
+                'px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-extrabold',
                 isOwner
                   ? 'bg-[#fbe454] text-[#1c2b12]'
                   : 'bg-[#1c2b12] text-[#fbe454]',
@@ -387,32 +396,32 @@ const formatPrice = (val: number | string) => {
             <NuxtLink
               v-if="isOwner"
               :to="localePath(`/settings?slug=${business.slug}&tab=insights`)"
-              class="px-4 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold shadow-xs transition">
+              class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-[11px] sm:text-xs font-extrabold shadow-xs transition">
               📊 Quản lý Page &amp; Lượt xem
             </NuxtLink>
             <button
               type="button"
               @click="editing ? (editing = false) : openEditor()"
-              class="px-4 py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-extrabold transition">
+              class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-[11px] sm:text-xs font-extrabold transition">
               {{ editing ? $t('business.close_editor') : '✎ Sửa nhanh Page & Bảng giá' }}
             </button>
             <NuxtLink
               :to="localePath(`/create?businessId=${business.id}&province=${encodeURIComponent(business.province)}`)"
-              class="px-4 py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-xs font-extrabold transition">
+              class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#54713d] hover:bg-[#435c30] text-white text-[11px] sm:text-xs font-extrabold transition">
               + {{ $t('business.publish_from_profile') }}
             </NuxtLink>
             <button
               v-if="viewerIsAdmin"
               type="button"
               @click="adminConsoleOpen = true"
-              class="px-3.5 py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-xs font-extrabold transition">
+              class="px-3 py-1.5 sm:py-2 rounded-full bg-[#fbe454] hover:bg-[#f2d635] text-[#1c2b12] text-[11px] sm:text-xs font-extrabold transition">
               👑 Trao quyền
             </button>
             <button
               v-if="viewerIsAdmin"
               type="button"
               @click="deleteThisBusiness"
-              class="px-3.5 py-2 rounded-full bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-950/70 dark:text-red-300 text-xs font-extrabold transition">
+              class="px-3 py-1.5 sm:py-2 rounded-full bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-950/70 dark:text-red-300 text-[11px] sm:text-xs font-extrabold transition">
               🗑 Xoá Page
             </button>
           </div>
@@ -420,7 +429,7 @@ const formatPrice = (val: number | string) => {
             type="button"
             @click="shareProfile"
             :title="$t('profile.share')"
-            class="w-9 h-9 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
+            class="hidden sm:flex w-9 h-9 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/10 items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
             <UIcon name="i-heroicons-arrow-up-tray" class="w-4 h-4" />
           </button>
         </div>

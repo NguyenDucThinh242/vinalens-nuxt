@@ -331,6 +331,10 @@ watch([locale, version, () => route.fullPath], () => {
   nextTick(() => {
     scheduleApplyAll();
   });
+  // Chờ hiệu ứng chuyển trang (<Transition mode="out-in">) gắn xong DOM mới rồi áp lại bản dịch từ Supabase
+  if (import.meta.client) {
+    setTimeout(() => scheduleApplyAll(), 280);
+  }
 });
 
 watch(isAdmin, (val) => {
